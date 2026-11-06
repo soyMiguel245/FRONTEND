@@ -1,24 +1,290 @@
+/* ==========================================
+   MiCAMPUS - Login
+   Diseño UI/UX - IESTP Pampas
+   Referencia: 1655 x 931
+========================================== */
+
+/* PANTALLA FIJA */
+.viewport {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #f7f8fb;
+}
+
+/* CONTENEDOR DEL DISEÑO */
+.marco {
+  display: grid;
+  grid-template-columns: 60% 40%;
+  width: min(100%, 1655px);
+  height: min(100%, 931px);
+  overflow: hidden;
+}
+
+/* LADO IZQUIERDO */
 .fotoZona {
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 0;
   overflow: hidden;
 }
 
 .foto {
-  display: block;
-  width: 100%;
-  height: 100%;
   object-fit: cover;
   object-position: center;
 }
 
+/* LADO DERECHO */
+.formularioZona {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 24px;
+  overflow: hidden;
+  background: #f7f8fb;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 440px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+/* LOGO */
 .logo {
   display: block;
-  width: 300px;
+  width: 310px;
   max-width: 100%;
   height: auto;
-  margin: 0 auto;
   object-fit: contain;
+}
+
+/* TITULO */
+.titulo {
+  margin: 8px 0 0;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #111827;
+}
+
+/* SUBTITULO */
+.subtitulo {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: #94a0b8;
+}
+
+/* TARJETA BLANCA */
+.tarjeta {
+  width: 100%;
+  margin-top: 30px;
+  padding: 25px;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 12px 35px rgba(20, 35, 60, 0.06);
+  text-align: left;
+}
+
+/* ETIQUETAS */
+.etiqueta {
+  display: block;
+  margin: 20px 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.tarjeta .etiqueta:first-child {
+  margin-top: 0;
+}
+
+/* CONTENEDORES INPUT */
+.campo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 60px;
+  padding: 0 15px;
+  border: 1px solid #d8dfea;
+  border-radius: 9px;
+  background: #ffffff;
+}
+
+.campo:focus-within {
+  border-color: #007668;
+}
+
+/* ICONOS */
+.icono {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: #8492aa;
+}
+
+/* INPUTS */
+.input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #111827;
+}
+
+.input::placeholder {
+  color: #9daac0;
+}
+
+/* MOSTRAR CONTRASEÑA */
+.ojo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8492aa;
+}
+
+.ojo svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* RECUPERACION */
+.recuperar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.enlace {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #c60000;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* BOTON PRINCIPAL */
+.boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  height: 60px;
+  margin-top: 25px;
+  border: 0;
+  border-radius: 9px;
+  background: #007668;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boton span {
+  font-size: 23px;
+  font-weight: 400;
+}
+
+/* ERRORES PARA EL PROGRAMADOR 3 */
+.error {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #c60000;
+}
+
+.campoError {
+  border-color: #c60000;
+}
+
+.aviso {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #9a6700;
+  text-align: center;
+}
+
+/* PIE DE PAGINA */
+.pie {
+  margin-top: 32px;
+  font-size: 12px;
+  color: #9aa6bd;
+}
+
+/* SIN ANIMACIONES NI MOVIMIENTOS */
+.viewport *,
+.viewport *::before,
+.viewport *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* AJUSTES DE ALTURA */
+@media (min-width: 901px) and (max-height: 760px) {
+  .panel {
+    transform: scale(0.82);
+  }
+}
+
+@media (min-width: 901px) and (max-height: 620px) {
+  .panel {
+    transform: scale(0.66);
+  }
+}
+
+/* TABLETS Y MOVILES */
+@media (max-width: 900px) {
+  .marco {
+    grid-template-columns: 1fr;
+  }
+
+  .fotoZona {
+    display: none;
+  }
+
+  .formularioZona {
+    padding: 16px;
+  }
+
+  .panel {
+    max-width: 440px;
+  }
+}
+
+@media (max-width: 900px) and (max-height: 760px) {
+  .panel {
+    transform: scale(0.8);
+  }
+}
+
+@media (max-width: 900px) and (max-height: 540px) {
+  .panel {
+    transform: scale(0.58);
+  }
 }
