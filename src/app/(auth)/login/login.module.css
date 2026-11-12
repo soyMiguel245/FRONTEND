@@ -1,0 +1,135 @@
+/* Hoja compartida de todas las pantallas de autenticación MiCAMPUS.
+   Ajustar medidas y colores contra las capturas originales de Figma. */
+.viewport {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: 60% 40%;
+  color: #141b2b;
+  background: #f7f8fb;
+  font-family: Arial, Helvetica, sans-serif;
+  overflow: hidden;
+}
+.viewport *, .viewport *::before, .viewport *::after { box-sizing: border-box; }
+.photoZone { position: relative; width: 100%; height: 100%; overflow: hidden; background: #93b5b4; }
+.photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center center; }
+.rightZone {
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow-y: auto;
+  padding: 24px 20px;
+  background: #f7f8fb;
+}
+.content { width: min(100%, 346px); margin: auto; display: flex; flex-direction: column; align-items: stretch; }
+.header { text-align: center; margin-bottom: 19px; }
+.logo { display: block; width: min(100%, 235px); height: auto; margin: 0 auto 5px; object-fit: contain; }
+.appTitle { font-size: 23px; font-weight: 800; letter-spacing: -.65px; margin: 0 0 8px; color: #141b2b; line-height: 1.15; }
+.appSubtitle { font-size: 11px; color: #97a2ba; margin: 0; }
+.card { background: #fff; border-radius: 14px; padding: 22px 19px 21px; box-shadow: 0 10px 28px rgba(38,54,65,.065); }
+.cardTitle { text-align: center; font-size: 16px; margin: 0 0 9px; line-height: 1.3; font-weight: 800; color: #1a2130; }
+.cardSubtitle { text-align: center; font-size: 10px; line-height: 1.6; color: #91a0b8; margin: 0 0 22px; }
+.label { display: block; font-size: 11px; color: #171d2b; font-weight: 700; margin-bottom: 7px; margin-top: 14px; }
+.card form .label:first-child { margin-top: 2px; }
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  border: 1px solid #e1e7f0;
+  border-radius: 6px;
+  background: #fff;
+  padding: 0 11px;
+  color: #8492ae;
+}
+.field:focus-within, .captchaField:focus-within { border-color: #006d62; box-shadow: 0 0 0 2px rgba(0,109,98,.09); }
+.fieldIcon { flex: 0 0 16px; height: 16px; color: #7e8ca7; }
+.input { border: none; outline: none; min-width: 0; flex: 1; background: transparent; color: #1d273a; font-family: inherit; font-size: 11px; height: 100%; width: 100%; }
+.input::placeholder { color: #9ba6ba; opacity: 1; }
+.input:disabled { color: #6e7890; cursor: not-allowed; }
+.field:has(.input:disabled) { background: #f3f5f9; }
+.iconButton { border: 0; background: transparent; color: #7789a6; cursor: pointer; padding: 3px; line-height: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; }
+.iconButton:hover, .showText:hover, .linkRow a:hover, .backLink:hover { color: #005a51; }
+.captchaField { height: 42px; display: flex; align-items: center; gap: 9px; padding: 0 9px; background: #f7f8fa; border: 1px solid #e1e6ef; border-radius: 5px; color: #7e8eaa; }
+.captchaField > svg { flex: 0 0 17px; }
+.captchaField > span { flex: 1; font-size: 9px; color: #5d6980; line-height: 1.2; }
+.captchaField strong { font-size: 11px; color: #34445a; }
+.captchaField input { width: 41px; height: 26px; font-size: 11px; text-align: center; color: #1c2839; background: white; border: 1px solid #dce2ec; border-radius: 4px; outline: none; }
+.linkRow { display: flex; justify-content: flex-end; margin: 11px 0 15px; }
+.linkRow a, .backLink { font-size: 10px; color: #006d63; text-decoration: none; }
+.primaryButton, .primaryLink {
+  width: 100%;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 5px;
+  background: #006c60;
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 3px 7px rgba(0,75,66,.12);
+}
+.primaryButton:hover:not(:disabled), .primaryLink:hover { background: #00594f; }
+.primaryButton:disabled { cursor: not-allowed; opacity: .65; }
+.primaryLink { margin-top: 16px; }
+.backLink { display: block; text-align: center; margin-top: 17px; }
+.footer { text-align: center; color: #8c9bb4; font-size: 10px; margin: 21px 0 0; }
+.error { font-size: 10px; line-height: 1.45; margin: 6px 0 0; color: #e34e5e; }
+.hint { font-size: 9px; color: #8b99b0; margin: 11px 0 0; }
+.resendButton { display: block; padding: 0; border: 0; margin: 9px 0 13px; color: #dc354a; background: none; font-size: 10px; text-align: left; cursor: pointer; }
+.resendButton:disabled { cursor: default; opacity: .95; }
+.devCode { padding: 8px 9px; background: #fffbeb; border-radius: 6px; border: 1px solid #e8dbab; font-size: 10px; color: #77592a; }
+.dateInput { font-family: inherit; color: #64748b; }
+.codeInput { padding-left: 2px; }
+.showText { border: 0; padding: 0; color: #006e62; background: none; font-size: 10px; cursor: pointer; }
+.lockAlert { display: flex; flex-direction: column; gap: 5px; color: #a32437; background: #fff2f4; padding: 11px; font-size: 10px; border-radius: 6px; border: 1px solid #f7c5ce; line-height: 1.4; margin-bottom: 13px; }
+.lockAlert span { color: #8a6d77; font-size: 9px; }
+.lockCountdown { text-align: center; background: #e6eaf0; color: #66738b; margin-top: 20px; font-size: 10px; padding: 8px 0; border-radius: 5px; }
+.lockCountdown strong { font-size: 16px; color: #536079; }
+.toast { position: fixed; z-index: 10; right: 20px; bottom: 22px; max-width: min(350px, calc(100vw - 40px)); display: flex; align-items: flex-start; gap: 9px; padding: 12px; border: 1px solid #f4c7ce; background: #fff5f5; box-shadow: 0 8px 20px rgba(35,32,35,.1); color: #b92b43; border-radius: 7px; font-size: 10px; line-height: 1.4; }
+.toast > span:first-child { display: flex; align-items: center; justify-content: center; width: 17px; height: 17px; flex: 0 0 17px; border: 1px solid currentColor; border-radius: 50%; font-weight: 800; }
+.toast > button { border: 0; padding: 0 0 0 5px; background: transparent; color: inherit; cursor: pointer; }
+.toastSuccess { border-color: #bce6d0; color: #15784c; background: #f0fff7; }
+@media (max-width: 800px) {
+  .viewport { grid-template-columns: 1fr; }
+  .photoZone { display: none; }
+  .rightZone { padding: 18px; }
+  .content { max-width: 380px; }
+  .toast { right: 12px; bottom: 12px; }
+}
+@media (max-height: 650px) and (min-width: 801px) {
+  .rightZone { align-items: flex-start; }
+  .logo { width: 180px; }
+  .appTitle { font-size: 20px; }
+  .header { margin-bottom: 10px; }
+  .card { padding-top: 13px; padding-bottom: 13px; }
+  .label { margin-top: 8px; }
+  .footer { margin-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .viewport *, .viewport *::before, .viewport *::after { transition: none !important; animation: none !important; }
+}
+
+/* Compatibilidad temporal con LoginForm.tsx del Programador 1.
+   El Programador 2 puede integrar el diseño antes de que el 3 agregue validaciones. */
+.tarjeta { background: #fff; border-radius: 14px; padding: 22px 19px 21px; box-shadow: 0 10px 28px rgba(38,54,65,.065); }
+.etiqueta { display: block; font-size: 11px; color: #171d2b; font-weight: 700; margin-bottom: 7px; margin-top: 14px; }
+.tarjeta .etiqueta:first-child { margin-top: 2px; }
+.campo { display: flex; align-items: center; gap: 8px; height: 44px; border: 1px solid #e1e7f0; border-radius: 6px; padding: 0 11px; color: #8492ae; }
+.campo:focus-within { border-color: #006d62; box-shadow: 0 0 0 2px rgba(0,109,98,.09); }
+.icono { flex: 0 0 16px; width: 16px; height: 16px; color: #7e8ca7; }
+.ojo { width: 18px; height: 18px; display: flex; align-items: center; color: #7e8ca7; }
+.recuperar { text-align: right; margin: 11px 0 15px; }
+.enlace { font-size: 10px; color: #006d63; }
+.boton { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; height: 43px; border: 0; border-radius: 5px; background: #006c60; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+.boton:hover { background: #00594f; }
