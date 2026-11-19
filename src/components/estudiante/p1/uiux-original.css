@@ -746,3 +746,98 @@ body{background:#f8fafb!important}
 #academicApp #acFormContacto .ac-action{margin-top:0}
 #academicApp #acContenido .mc26-record-dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}#academicApp .mc26-record-dl div{padding:10px;background:#fff;border:1px solid #e1e9f0;border-radius:8px}#academicApp .mc26-record-dl dd{margin:5px 0 0;font-weight:650}
 @media(max-width:620px){#academicApp #acContenido .mc26-catalog{height:438px}#academicApp #acContenido .mc26-catalog td{padding:6px;font-size:12px}#academicApp .mc26-catalog th{font-size:11px}#academicApp #acContenido .mc26-record-dl{grid-template-columns:1fr}#academicApp #mc26ContactoEditar{margin-left:0}}
+
+/* MiCAMPUS - FIX SCROLL P1 - 2026-11-19
+   El encabezado y el logo permanecen en su lugar.
+   Solo el contenido central y la lista interior del menu se desplazan.
+   No altera dimensiones del logo, paleta ni componentes UI/UX. */
+@media (min-width: 721px) {
+  #academicApp {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    display: grid !important;
+    grid-template-rows: 78px minmax(0, 1fr) !important;
+    overflow: hidden !important;
+  }
+
+  #academicApp .ac-top {
+    grid-row: 1;
+    position: relative !important;
+    top: auto !important;
+    min-width: 0;
+  }
+
+  #academicApp .ac-shell {
+    grid-row: 2;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+  }
+
+  #academicApp .ac-side {
+    position: relative !important;
+    top: auto !important;
+    margin-top: -78px !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+  }
+
+  #academicApp .ac-content {
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior-y: contain;
+  }
+}
+
+@media (max-width: 720px) {
+  #academicApp {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    display: grid !important;
+    grid-template-rows: 67px minmax(0, 1fr) !important;
+    overflow: hidden !important;
+  }
+
+  #academicApp .ac-top {
+    grid-row: 1;
+    position: relative !important;
+    top: auto !important;
+  }
+
+  #academicApp .ac-shell {
+    grid-row: 2;
+    display: block !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  #academicApp .ac-side {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    margin-top: 0 !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+  }
+
+  #academicApp .ac-content {
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior-y: contain;
+  }
+}
