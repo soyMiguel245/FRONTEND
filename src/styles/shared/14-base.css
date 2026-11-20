@@ -1,0 +1,11 @@
+/* Escritorios estrechos: reducir proporciones sin superponer controles. */
+@media (min-width: 721px) and (max-width:1050px) {
+  #academicApp .ac-top {display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:nowrap!important;padding-inline:12px!important;}
+  #academicApp .mc-header-identity {flex:1 1 auto!important;min-width:120px!important;}
+  #academicApp .mc-header-identity>strong {font-size:15px!important;}
+  #academicApp .mc-top-role {order:0!important;white-space:nowrap!important;margin:0!important;font-size:10px!important;}
+  #academicApp .mc-top-search {order:0!important;width:clamp(140px,18vw,220px)!important;flex:0 1 220px!important;margin:0!important;height:40px!important;}
+  #academicApp .ac-topright {order:0!important;gap:6px!important;margin:0!important;}
+  #academicApp .mc-user-button {max-width:155px!important;}
+  #academicApp #acSalir {padding-inline:8px!important;}
+}

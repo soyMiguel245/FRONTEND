@@ -1,0 +1,55 @@
+/* Perfil: vista/edición diferenciadas y carga SISFOH */
+#academicApp .mc-socio-title{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+#academicApp .mc-socio-title h3{margin-top:10px}
+#academicApp .mc-socio-title .ac-action{margin:0;white-space:nowrap}
+#academicApp .mc-socio-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;margin-top:17px}
+#academicApp .mc-socio-form[hidden],#academicApp #mcSocioVista[hidden]{display:none!important}
+#academicApp .mc-socio-form label{display:flex;flex-direction:column;gap:7px;font-weight:650;color:#183047;font-size:13px;min-width:0}
+#academicApp .mc-socio-form input,#academicApp .mc-socio-form select{width:100%;min-width:0;border:1px solid #d4dfeb;border-radius:10px;background:#fff;color:#193047;padding:12px;min-height:46px;font:inherit}
+#academicApp .mc-sisfoh-upload{grid-column:1/-1;display:grid;gap:9px;background:#f6fafc;border:1px solid #dbe6f0;padding:18px;border-radius:12px}
+#academicApp .mc-sisfoh-upload p{margin:0;color:#587084;font-size:13px}
+#academicApp .mc-sisfoh-upload small{display:block;color:#5c7082}
+#academicApp .mc-sisfoh-upload input{border-style:dashed;cursor:pointer}
+#academicApp .mc-socio-actions{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#academicApp .mc-socio-actions .ac-action{margin:0}
+#academicApp .mc-sisfoh-view{display:flex;align-items:center;gap:14px;margin-top:18px;padding:15px 17px;background:#f6f9fc;border:1px solid #dce6ef;border-radius:12px}
+#academicApp .mc-sisfoh-view strong{font-size:13px;color:#19344c}
+#academicApp .mc-sisfoh-view p{margin:5px 0 0;color:#61768a;font-size:12px}
+#academicApp .mc-sisfoh-view .mc-pill-neutral{margin-left:auto}
+#academicApp .mc-socio-file-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;background:#e5eff8;color:#295c8a;font-size:20px}
+#academicApp .mc-socio-feedback{margin:8px 0 0;color:#17654d;font-size:13px}
+@media(max-width:980px){#academicApp .mc-cycle-grid,#academicApp .mc-socio-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#academicApp .mc-cycle-grid,#academicApp .mc-socio-form{grid-template-columns:1fr}#academicApp .mc-history-groups>section{padding:12px}#academicApp .mc-history-heading strong{font-size:17px}#academicApp .mc-sisfoh-view{flex-wrap:wrap}#academicApp .mc-sisfoh-view .mc-pill-neutral{margin-left:0}}
+
+#academicApp [hidden]{display:none!important}
+#academicApp #acContenido{min-width:0}
+#academicApp #acContenido .ac-heading{font-family:inherit;font-size:clamp(25px,2vw,32px);font-weight:780;line-height:1.25}
+#academicApp #acContenido .ac-lead,#academicApp #acContenido .ac-card p{font-size:14px;line-height:1.6}
+#academicApp #acContenido .ac-card h3{font-size:18px;line-height:1.4;font-weight:750;letter-spacing:0}
+#academicApp #acContenido .ac-card h4{font-size:15px;line-height:1.4;font-weight:700}
+#academicApp #acContenido label,#academicApp #acContenido th{font-size:13px;font-weight:700}
+#academicApp #acContenido input,#academicApp #acContenido select,#academicApp #acContenido textarea,#academicApp #acContenido td,#academicApp #acContenido dd{font-family:inherit;font-size:14px;line-height:1.4}
+#academicApp #acContenido .ac-card{min-width:0}
+#academicApp #acContenido .mc26-period{display:flex;flex-direction:column;gap:7px;width:min(100%,300px);margin:16px 0 20px;text-align:left}
+#academicApp #acContenido .mc26-period select{width:100%;padding:11px;border:1px solid #d4dfeb;border-radius:9px;background:#fff;color:#20354c}
+#academicApp .mc26-schedule-heading{display:block}
+#academicApp #acContenido .mc26-catalog{height:438px;overflow:auto;scrollbar-gutter:stable;max-width:100%;border:1px solid #dce6ef;border-radius:10px}
+#academicApp #acContenido .mc26-catalog .ac-table{width:100%;min-width:0;table-layout:fixed;border-collapse:separate;border-spacing:0}
+#academicApp .mc26-catalog th{position:sticky;top:0;z-index:1;background:#e5eff9}
+#academicApp .mc26-catalog th:nth-child(1){width:18%}#academicApp .mc26-catalog th:nth-child(2){width:54%}#academicApp .mc26-catalog th:nth-child(3){width:28%}
+#academicApp #acContenido .mc26-catalog td{height:52px;padding:8px 12px;vertical-align:middle;overflow:hidden}
+#academicApp .mc26-catalog td>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:18px;max-height:36px}
+#academicApp .mc-state-badge{display:inline-flex;padding:6px 11px;border-radius:999px;align-items:center;justify-content:center;font-size:12px;font-weight:750;white-space:nowrap;border:1px solid transparent}
+#academicApp .mc-state-ok{background:#e1f5e9;border-color:#a6ddbb;color:#16663d}
+#academicApp .mc-state-review{background:#fff3d9;border-color:#f0d38c;color:#855600}
+#academicApp .mc-state-denied{background:#fde9e9;border-color:#f6b8b8;color:#a72d34}
+#academicApp .mc-state-unsubmitted{background:#eceff3;border-color:#cdd5df;color:#596575}
+#academicApp .mc-state-info{background:#e5f1fb;border-color:#b5d4ed;color:#225e8e}
+#academicApp #mc26PlanCompleto .ac-table th:first-child,#academicApp #mc26PlanCompleto .ac-table td:first-child{width:12%;text-align:center}
+#academicApp #mc26PlanCompleto .ac-table th:nth-child(2),#academicApp #mc26PlanCompleto .ac-table td:nth-child(2){width:88%;text-align:left}
+#academicApp #mc26PlanCompleto .mc-history-heading h4{margin:0;color:#164a67}
+#academicApp #mcPerfilDatos .mc-profile-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}#academicApp #mcPerfilDatos .mc-profile-title p{flex:1;min-width:180px}#academicApp #mc26ContactoEditar{margin:0 0 0 auto}
+#academicApp #acFormContacto .ac-action{margin-top:0}
+#academicApp #acContenido .mc26-record-dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}#academicApp .mc26-record-dl div{padding:10px;background:#fff;border:1px solid #e1e9f0;border-radius:8px}#academicApp .mc26-record-dl dd{margin:5px 0 0;font-weight:650}
+@media(max-width:620px){#academicApp #acContenido .mc26-catalog{height:438px}#academicApp #acContenido .mc26-catalog td{padding:6px;font-size:12px}#academicApp .mc26-catalog th{font-size:11px}#academicApp #acContenido .mc26-record-dl{grid-template-columns:1fr}#academicApp #mc26ContactoEditar{margin-left:0}}
+

@@ -1,0 +1,11 @@
+/* Collapsed: keep a true icon rail instead of hiding the navigation. */
+#academicApp.ac-collapsed .ac-side{padding-left:5px!important;padding-right:5px!important}
+#academicApp.ac-collapsed .mc-sidebar-brand{height:78px;min-height:78px;padding:8px 2px;margin-bottom:9px}
+#academicApp.ac-collapsed .mc-side-logo{display:none!important}
+#academicApp.ac-collapsed .mc-mini-crest{display:block!important}
+#academicApp.ac-collapsed .ac-side-head{padding:4px 0 12px;justify-content:center}
+#academicApp.ac-collapsed .ac-side-head-title{display:none!important}
+#academicApp.ac-collapsed .ac-nav{padding:10px 2px!important;min-height:42px;border-radius:9px}
+#academicApp.ac-collapsed .ac-nav-icon{width:22px!important;height:22px!important}
+#academicApp.ac-collapsed .ac-menu-items{gap:1px}
+#academicApp.ac-collapsed .ac-topright{margin-left:5px}

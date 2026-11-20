@@ -1,0 +1,48 @@
+/* Estilos ORIGINALES del portal UI/UX (solo área académica).
+   El orden de las reglas es importante; no redimensionar logo ni alterar colores. */
+/* Área académica del estudiante. */
+.layout[hidden]{display:none!important}
+#academicApp[hidden]{display:none!important}
+#academicApp{min-height:100svh;background:#f7f8fb;color:#121622;font-family:Inter,'Segoe UI',Arial,sans-serif}
+.ac-top{height:88px;display:flex;align-items:center;gap:22px;padding:12px clamp(18px,3vw,46px);background:white;border-bottom:1px solid #e4e9f1;position:sticky;top:0;z-index:10}
+.ac-top .ac-logo{width:185px;max-height:65px;object-fit:contain}
+.ac-title{font-size:18px;font-weight:730;border-left:1px solid #d9dfeb;padding-left:20px}
+.ac-topright{margin-left:auto;display:flex;align-items:center;gap:16px}
+.ac-user{background:#edf6f3;border:1px solid #cce3dd;border-radius:20px;padding:9px 14px;font-size:13px;color:var(--mc-primary);font-weight:650}
+.ac-shell{display:grid;grid-template-columns:258px minmax(0,1fr);min-height:calc(100svh - 88px)}
+.ac-side{background:#fff;border-right:1px solid #e4e9f1;padding:28px 17px;display:flex;flex-direction:column;gap:7px}
+.ac-side small{display:block;padding:0 16px 12px;color:#7d879d;font-size:12px;letter-spacing:.07em;font-weight:700}
+.ac-nav{display:flex;gap:12px;align-items:center;text-align:left;color:#3d4b5f;border:0;background:transparent;border-radius:11px;padding:14px 16px;cursor:pointer;font:600 15px Inter,'Segoe UI',Arial,sans-serif;width:100%}
+.ac-nav:hover,.ac-nav:focus-visible{background:#edf6f4;color:var(--mc-primary)}
+.ac-nav[aria-current="page"]{background:var(--mc-primary);color:#fff}
+.ac-nav-icon{width:20px;height:20px;flex:0 0 20px;display:inline-flex;align-items:center;justify-content:center;color:inherit}.ac-nav-icon svg{display:block;width:19px;height:19px;flex:none}
+.ac-side-foot{margin-top:auto;border-top:1px solid #e9edf4;padding:18px 10px 4px;color:#7d879d;font-size:12px;line-height:1.6}
+.ac-content{padding:clamp(22px,3.4vw,52px);max-width:1450px;width:100%;margin:0 auto}
+.ac-section[hidden]{display:none!important}
+.ac-breadcrumb{color:#6e7b90;font-size:14px;margin:0 0 12px}
+.ac-heading{margin:0;font-size:clamp(25px,2vw,34px);font-weight:780;letter-spacing:-.03em}
+.ac-lead{font-size:16px;color:#68748a;line-height:1.6;margin:10px 0 25px}
+.ac-banner{border:1px solid #cce2dc;background:#eef8f5;border-radius:14px;padding:18px 22px;margin-bottom:25px;color:#135e53;line-height:1.6}
+.ac-demo{border-radius:8px;font-size:12px;font-weight:720;color:#815509;background:#fff3d5;border:1px solid #f5d795;padding:5px 9px;display:inline-flex;align-items:center;gap:4px}
+.ac-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.ac-card{padding:22px;border-radius:17px;background:#fff;border:1px solid #e6eaf2;box-shadow:0 8px 28px rgba(21,39,64,.035)}
+.ac-card h3{margin:0 0 10px;font-size:19px;line-height:1.4}
+.ac-card p{margin:0 0 20px;color:#68758b;line-height:1.6;font-size:14px}
+.ac-card .ac-symbol{font-size:27px;display:block;margin-bottom:18px}
+.ac-action{background:var(--mc-primary);color:#fff;border:0;border-radius:9px;cursor:pointer;padding:11px 16px;font:680 14px Inter,'Segoe UI',Arial,sans-serif;display:inline-flex;align-items:center;gap:7px;text-decoration:none}
+.ac-action:hover{background:#008F80}
+.ac-action.secondary{background:#eef7f4;color:var(--mc-primary)}
+.ac-action.secondary:hover{background:#ddefe9}
+.ac-status{display:inline-block;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:670;background:#fff4e2;color:#906013}
+.ac-row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.ac-table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+.ac-table th,.ac-table td{border-bottom:1px solid #e9edf3;padding:16px 10px;vertical-align:top}
+.ac-table th{font-weight:720;color:#47566d;background:#f6f8fb}
+.ac-table td{color:#48576a}
+.ac-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.ac-label{font-size:13px;color:#7c8798;margin-bottom:5px}
+.ac-value{font-weight:680;font-size:16px}
+.ac-muted{font-size:13px;color:#68758b}
+@media(max-width:1080px){.ac-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ac-shell{grid-template-columns:225px minmax(0,1fr)}}
+@media(max-width:720px){.ac-shell{display:block}.ac-top{height:auto;flex-wrap:wrap;gap:9px;padding:12px 16px}.ac-title{font-size:14px;padding-left:12px}.ac-top .ac-logo{width:135px}.ac-topright{width:100%;justify-content:space-between;margin-left:0}.ac-side{border-right:0;border-bottom:1px solid #e4e9f1;padding:10px 12px;display:flex;flex-direction:row;overflow-x:auto;gap:4px}.ac-side small,.ac-side-foot{display:none}.ac-nav{white-space:nowrap;width:auto;padding:12px;font-size:13px}.ac-content{padding:22px 16px}.ac-grid,.ac-pair{grid-template-columns:1fr}.ac-table{font-size:12px}.ac-table th,.ac-table td{padding:10px 6px}}
+

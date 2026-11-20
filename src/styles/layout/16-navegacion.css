@@ -1,0 +1,5 @@
+/* MiCAMPUS: refinamiento cromático de CONTENIDOS; se conservan intactos los colores de la navegación */
+#academicApp .mc-sidebar-brand{height:151px!important;min-height:151px!important;padding:10px 12px!important;gap:0!important}
+#academicApp .mc-sidebar-brand .mc-side-logo{height:119px!important;max-height:119px!important;width:100%!important;object-fit:contain!important}
+#academicApp.ac-collapsed .mc-sidebar-brand{height:70px!important;min-height:70px!important;padding:6px!important}
+#academicApp.ac-collapsed .mc-mini-crest{display:block!important;width:50px!important;height:53px!important;max-width:100%!important;object-fit:contain!important;margin:0 auto!important}

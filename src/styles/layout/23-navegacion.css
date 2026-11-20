@@ -1,0 +1,35 @@
+/* Nombre completo conservado en atributo title y vistas de perfil; solo se recorta visualmente en cabecera. */
+#academicApp .mc-user-button {
+  width: 184px !important;
+  max-width: 184px !important;
+  min-width: 0 !important;
+  flex: 0 0 184px !important;
+  overflow: hidden !important;
+}
+#academicApp .mc-user-button > span:last-child {
+  display:block !important;
+  min-width:0 !important;
+  max-width:112px !important;
+  width:112px !important;
+  overflow:hidden !important;
+}
+#academicApp .mc-user-button #acNombre {
+  display:block !important;
+  width:112px !important;
+  max-width:112px !important;
+  overflow:hidden !important;
+  white-space:nowrap !important;
+  text-overflow:ellipsis !important;
+  font-size:11px !important;
+  font-weight:750 !important;
+}
+@media(max-width:720px) {
+  #academicApp .mc-user-button{width:145px !important;max-width:145px !important;flex:0 1 145px !important;}
+  #academicApp .mc-user-button>span:last-child,#academicApp .mc-user-button #acNombre{width:80px !important;max-width:80px !important;}
+}
+@media(max-width:430px) {
+  #academicApp .mc-user-button{width:115px !important;max-width:115px !important;flex:0 1 115px !important;}
+  #academicApp .mc-user-button>span:last-child,#academicApp .mc-user-button #acNombre{width:60px !important;max-width:60px !important;}
+}
+
+

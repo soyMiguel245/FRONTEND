@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 // Pruebas de reglas del prototipo (sin servidor web ni base de datos).
 const fs = require("node:fs");
 const path = require("node:path");

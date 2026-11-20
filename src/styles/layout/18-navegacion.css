@@ -1,0 +1,5 @@
+/* El buscador superior es el único; se reduce proporcionalmente sin empujar el perfil. */
+@media(min-width:1051px){#academicApp .mc-top-search{width:215px!important;min-width:0!important;max-width:215px!important;flex:0 0 215px!important}#academicApp .ac-topright .mc-user-button{max-width:207px!important}}
+@media(min-width:721px) and (max-width:1050px){#academicApp .mc-top-search{width:165px!important;max-width:165px!important;flex:0 1 165px!important;min-width:0!important}#academicApp .mc-user-button{max-width:155px!important}}
+@media(max-width:720px){#academicApp .mc-top-search{width:100%!important;max-width:none!important;flex:1 1 100%!important}#academicApp .mc-user-button{max-width:145px!important}#academicApp .mc-user-button #acNombre{max-width:95px!important}}
+@media(max-width:430px){#academicApp .mc-user-button{max-width:115px!important}#academicApp .mc-user-button #acNombre{max-width:70px!important}}

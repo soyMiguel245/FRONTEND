@@ -1,0 +1,4 @@
+const fs=require('node:fs'); const path=require('node:path'); const assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'); const exists=p=>fs.existsSync(path.join(root,p));
+for(const file of ['src/components/layout/PortalShell.tsx','src/components/layout/ProtectedStudentPortal.tsx','src/features/dashboard/Dashboard.tsx','src/features/situacion-academica/SituacionAcademica.tsx','src/features/tramites/Tramites.tsx','src/styles/portal.css','public/images/logo-micampus-uiux.png','public/images/escudo-iestp-uiux.png','src/app/(sistema)/layout.tsx','src/app/(sistema)/dashboard/page.tsx','src/app/(sistema)/situacion-academica/page.tsx','src/app/(sistema)/tramites/page.tsx']) assert(exists(file),'Falta '+file);
+console.log('OK: rutas, componentes y estilos de los modulos Dashboard, Situacion Academica y Tramites.');

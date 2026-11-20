@@ -1,0 +1,57 @@
+/* Ajustes de cabecera confirmados. Preserva todos los módulos del HTML original. */
+#academicApp .mc-top-search {
+  width:260px!important; flex:0 1 260px!important; max-width:260px!important;
+  min-width:170px!important; height:40px!important; margin-left:auto!important;
+}
+#academicApp .mc-top-role {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  flex:0 0 auto; white-space:nowrap; color:#eafbf8;
+  font:800 11px Inter,'Segoe UI',Arial,sans-serif; letter-spacing:.12em;
+}
+#academicApp .mc-role-light {
+  width:9px;height:9px;border-radius:50%;background:#17dfb2;
+  box-shadow:0 0 0 4px #16dcb528,0 0 13px #16e3b8; flex:0 0 9px;
+}
+#academicApp .mc-user-button {
+  background:#ffffff12!important;border:1px solid #ffffff38!important;
+  box-shadow:none!important; min-width:0!important;
+}
+#academicApp .mc-user-button strong,
+#academicApp .mc-user-button #acNombre {
+  color:#FFFFFF!important; opacity:1!important; text-shadow:none!important;
+  font-weight:750!important;
+}
+#academicApp .mc-user-button:hover,
+#academicApp .mc-user-button:focus-visible {
+  background:#DDF3ED!important;border-color:#DDF3ED!important;
+}
+#academicApp .mc-user-button:hover strong,
+#academicApp .mc-user-button:hover #acNombre,
+#academicApp .mc-user-button:focus-visible strong,
+#academicApp .mc-user-button:focus-visible #acNombre {color:#053F3D!important;}
+#academicApp .mc-user-button:hover .ac-user-avatar,
+#academicApp .mc-user-button:focus-visible .ac-user-avatar {background:var(--mc-primary)!important;color:white!important;}
+#academicApp .mc-logout-icon {width:18px;height:18px;flex:0 0 18px;}
+#academicApp #acSalir{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;}
+#academicApp .mc-greeting h1 {display:flex;align-items:center;gap:10px;}
+#academicApp .mc-greeting .mc-welcome-icon {width:24px;height:24px;color:var(--mc-primary);flex-shrink:0;}
+@media (max-width:1180px) and (min-width:721px) {
+  #academicApp .mc-top-search {width:210px!important;flex-basis:210px!important;min-width:150px!important;}
+  #academicApp .mc-top-role {font-size:10px;gap:6px;}
+  #academicApp .ac-top {gap:9px!important;}
+  #academicApp .mc-user-button {max-width:190px!important;}
+}
+@media (max-width:720px) {
+  #academicApp .mc-top-role {order:4;font-size:10px;}
+  #academicApp .mc-top-search {order:5;width:100%!important;max-width:none!important;flex:1 1 100%!important;min-width:0!important;margin-left:0!important;height:40px!important;}
+  #academicApp .ac-topright{order:3;}
+  #academicApp .mc-user-button {max-width:150px!important;}
+  #academicApp .mc-user-button strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important;display:block;}
+  #academicApp .mc-greeting .mc-welcome-icon{width:21px;height:21px;}
+}
+@media (max-width:430px) {
+  #academicApp .mc-top-role {font-size:9px;gap:6px;}
+  #academicApp .mc-user-button {max-width:115px!important;}
+}
+
+

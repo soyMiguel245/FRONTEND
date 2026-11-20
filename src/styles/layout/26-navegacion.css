@@ -1,0 +1,20 @@
+/* Una sola línea con puntos suspensivos para todas las etiquetas del menú y submenú. */
+#academicApp .ac-nav-label,
+#academicApp .ac-subnav > span:not(.ac-sub-dot) {
+ display:block!important;white-space:nowrap!important;overflow:hidden!important;
+ text-overflow:ellipsis!important;min-width:0!important;max-width:100%;line-height:1.4;
+}
+#academicApp .ac-nav {min-width:0!important;}
+#academicApp .ac-subnav {align-items:center!important;min-width:0!important;}
+#academicApp .ac-subnav > span:not(.ac-sub-dot){flex:1 1 auto;}
+@media (max-width: 900px) {
+ #academicApp #acContenido .mc-notes-topline {grid-template-columns:minmax(0,1fr);gap:13px;}
+}
+@media (max-width: 720px) {
+ #academicApp #acContenido .ac-grid.ac-grid-2.mc-single-panel,
+ #academicApp #acContenido .ac-grid.ac-grid-2.mc-full-panel-group {grid-template-columns:minmax(0,1fr)!important;}
+ #academicApp #acContenido .mc-notes-topline {grid-template-columns:minmax(0,1fr);}
+ #academicApp #acContenido .mc-notes-info {padding:15px;}
+}
+
+

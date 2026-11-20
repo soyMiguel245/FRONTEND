@@ -1,0 +1,20 @@
+/* Otros módulos: tratamientos discretos y consistentes de encabezados, etiquetas y tablas. */
+#academicApp .ac-section:not(#ac-inicio){--module-accent:#245984;--module-accent-bg:#e6f0fa}
+#academicApp #ac-situacion{--module-accent:#245984;--module-accent-bg:#e6f0fa}
+#academicApp #ac-matricula{--module-accent:#147b60;--module-accent-bg:#e3f5ec}
+#academicApp #ac-oferta{--module-accent:#7253a6;--module-accent-bg:#f0ebfc}
+#academicApp #ac-plan{--module-accent:#2563a6;--module-accent-bg:#e8f1fc}
+#academicApp #ac-notas{--module-accent:#7053a6;--module-accent-bg:#f0ecfc}
+#academicApp #ac-tramites{--module-accent:#a36b12;--module-accent-bg:#fff2da}
+#academicApp #ac-perfil{--module-accent:#245984;--module-accent-bg:#e6f0fa}
+#academicApp .ac-section:not(#ac-inicio) .ac-card-brow{color:var(--module-accent)!important}
+#academicApp .ac-section:not(#ac-inicio) .ac-section-intro{border-top:3px solid var(--module-accent)!important}
+#academicApp .ac-section:not(#ac-inicio) .ac-table th{background:var(--module-accent-bg)!important;color:#243d50!important}
+#academicApp .ac-section:not(#ac-inicio) .ac-link:not(:hover){color:var(--module-accent)!important}
+#academicApp .ac-section:not(#ac-inicio) .ac-pill{background:#fff3da!important;color:#94600b!important}
+#academicApp .ac-section:not(#ac-inicio) .ac-status{background:#fff3da!important;color:#94600b!important}
+#academicApp .mc-status-card:first-child .mc-kicker{color:#245984!important}
+#academicApp .mc-status-card:last-child .mc-kicker{color:#a36b12!important}
+#academicApp .mc-requirement span{color:#245984!important}
+#academicApp .mc-inline-link{background:#e6f0fa!important;color:#245984!important}
+#academicApp .mc-inline-link:hover{background:#d4e5f6!important}

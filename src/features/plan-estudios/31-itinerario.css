@@ -1,0 +1,14 @@
+/* Itinerario real y funcional por programa, sin resúmenes inventados */
+#academicApp .mc-itinerary-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:8px 0 18px}
+#academicApp .mc-itinerary-heading p{margin:6px 0 0;color:#587084;font-size:14px}
+#academicApp .mc-pill-neutral{display:inline-flex;align-items:center;background:#edf3f7;border:1px solid #d6e2ec;border-radius:999px;padding:7px 12px;color:#34546d;font-size:12px;font-weight:700;white-space:nowrap}
+#academicApp .mc-cycle-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#academicApp .mc-cycle-grid .mc-itinerary-card{min-width:0;min-height:132px;text-align:left;display:flex;flex-direction:column;gap:8px;cursor:pointer;border:1px solid #dce7f0;border-radius:12px;background:#f8fbfe;padding:16px;transition:border-color .15s,background .15s,box-shadow .15s;font:inherit}
+#academicApp .mc-itinerary-card:hover,#academicApp .mc-itinerary-card:focus-visible{border-color:#3b85b0;background:#eff8ff;outline:none;box-shadow:0 0 0 2px #cbe7f7}
+#academicApp .mc-itinerary-card.is-current{border-color:var(--mc-primary);background:#eaf8f3;box-shadow:inset 4px 0 var(--mc-primary)}
+#academicApp .mc-itinerary-card strong{font-size:19px;color:#133c58}
+#academicApp .mc-itinerary-card small{font-size:13px;color:#44697e}
+#academicApp .mc-itinerary-card .mc-itinerary-unit{font-size:12px;color:#526c81;line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#academicApp #plTabla td:first-child{font-weight:800;color:#1d6485;width:130px}
+#academicApp #plTabla td{vertical-align:middle}
+#academicApp #plTotal{background:#e5f0fa;color:#245984}

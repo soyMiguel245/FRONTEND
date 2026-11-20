@@ -1,0 +1,4 @@
+/* Forzar que no exista un segundo buscador de Inicio aunque se recuperen estilos antiguos. */
+#academicApp #ac-inicio .mc-search-panel{display:none!important}
+
+

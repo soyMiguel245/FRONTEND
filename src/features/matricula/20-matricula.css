@@ -1,0 +1,11 @@
+/* Proceso de matrícula: cada etapa distinguible, sin perder la lista original */
+#academicApp .ac-process article{position:relative;--tone:#245984;--tone-bg:#e6f0fa;border-color:#dae4eb!important}
+#academicApp .ac-process .mc-process-tone-1{--tone:#245984;--tone-bg:#e6f0fa}
+#academicApp .ac-process .mc-process-tone-2{--tone:#a36b12;--tone-bg:#fff2da}
+#academicApp .ac-process .mc-process-tone-3{--tone:#a34770;--tone-bg:#fce9f0}
+#academicApp .ac-process .mc-process-tone-4{--tone:#7253a6;--tone-bg:#f0ebfc}
+#academicApp .ac-process .mc-process-tone-5{--tone:#147b60;--tone-bg:#e3f5ec}
+#academicApp .ac-process .mc-process-tone-6{--tone:#286a9a;--tone-bg:#e6f1fa}
+#academicApp .ac-process article>span:first-child{background:var(--tone-bg)!important;color:var(--tone)!important;border:1px solid color-mix(in srgb,var(--tone) 13%,transparent)!important}
+#academicApp .ac-process article .ac-link{color:var(--tone)!important}
+#academicApp .ac-process article:hover{border-color:color-mix(in srgb,var(--tone) 42%,#ffffff)!important}

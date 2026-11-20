@@ -1,0 +1,8 @@
+/* Teléfonos: conservar el menú responsivo y el buscador en su fila adaptable. */
+@media (max-width:720px) {
+  #academicApp .mc-top-role {order:3!important;}
+  #academicApp .ac-topright {order:4!important;}
+  #academicApp .mc-top-search {order:5!important;width:100%!important;max-width:none!important;margin:0!important;}
+}
+
+

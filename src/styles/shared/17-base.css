@@ -1,0 +1,4 @@
+/* Conservar todo el nombre para lectores de pantalla pero abreviarlo visualmente en una sola línea. */
+#academicApp .mc-user-button{min-width:0!important;max-width:207px!important;gap:8px!important}
+#academicApp .mc-user-button>span:last-child{flex:1!important;min-width:0!important;max-width:153px!important;overflow:hidden!important}
+#academicApp .mc-user-button #acNombre{display:block!important;max-width:153px!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:12px!important}

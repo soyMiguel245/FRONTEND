@@ -1,0 +1,29 @@
+/* Perfil institucional unificado: dos submenús y ficha con cuatro categorías */
+#academicApp #ac-perfil .mc-profile-stack{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:22px!important}
+#academicApp #ac-perfil .mc-profile-stack>.ac-card{width:100%!important;max-width:none!important;min-width:0!important;margin:0!important}
+#academicApp #ac-perfil .mc-profile-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:24px}
+#academicApp #ac-perfil .mc-profile-subsection{min-width:0}
+#academicApp #ac-perfil .mc-profile-subsection h3,#academicApp #ac-perfil .mc-socio-card h3{display:flex;align-items:center;gap:8px;font-size:17px;margin:0 0 14px;border-bottom:1px solid #e1e9f0;padding-bottom:12px;color:#152a3b}
+#academicApp #ac-perfil .mc-profile-sym{display:inline-flex;align-items:center;justify-content:center;color:#245984;font-size:19px;width:25px;height:25px;flex-shrink:0}
+#academicApp #ac-perfil .mc-profile-subsection:nth-child(2) .mc-profile-sym{color:#7253a6}
+#academicApp #ac-perfil .mc-profile-subsection:nth-child(3) .mc-profile-sym{color:#147b60}
+#academicApp #ac-perfil .mc-socio-card .mc-profile-sym{color:#a66b12}
+#academicApp #ac-perfil .mc-profile-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0}
+#academicApp #ac-perfil .mc-profile-fields>div{display:flex;flex-direction:column;gap:3px;padding:10px 0;border-bottom:1px solid #e8edf3;min-width:0}
+#academicApp #ac-perfil .mc-profile-fields dt{font-size:13px;color:#657c91}
+#academicApp #ac-perfil .mc-profile-fields dd{font-size:14px;font-weight:700;color:#132a3e;margin:0;overflow-wrap:anywhere}
+#academicApp #ac-perfil .mc-profile-fields .mc-unavailable{font-weight:500;color:#6b7e8d}
+#academicApp #ac-perfil .mc-socio-fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;margin:16px 0}
+#academicApp #ac-perfil .mc-contact-form{display:flex;flex-direction:column;gap:12px}
+#academicApp #ac-perfil .mc-contact-form label{font-size:13px}
+#academicApp #ac-perfil .mc-contact-form input{max-width:100%;width:100%;box-sizing:border-box;margin-top:6px}
+#academicApp #ac-perfil .mc-contact-form .ac-action{align-self:flex-start;max-width:100%;white-space:normal}
+#academicApp #ac-perfil .mc-profile-title p{color:#627d8c;font-size:14px;margin-top:4px}
+#academicApp #ac-perfil .mc-official-note,#academicApp #ac-perfil .mc-sensitive-note{margin-top:19px}
+#academicApp #ac-perfil .mc-profile-password{width:100%!important;max-width:none!important}
+#academicApp #ac-perfil .mc-profile-password[hidden],#academicApp #ac-perfil .mc-profile-stack[hidden],#academicApp #ac-perfil .mc-profile-stack>.ac-card[hidden]{display:none!important}
+#academicApp #ac-perfil .mc-contact-disclaimer{font-size:12px}
+@media(max-width:1180px){#academicApp #ac-perfil .mc-profile-columns{grid-template-columns:repeat(2,minmax(0,1fr))}#academicApp #ac-perfil .mc-socio-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#academicApp #ac-perfil .mc-profile-columns,#academicApp #ac-perfil .mc-socio-fields{grid-template-columns:minmax(0,1fr)}#academicApp #ac-perfil .mc-profile-columns{gap:20px}}
+
+

@@ -7,7 +7,13 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:auth": "node scripts/test-demo-auth.cjs"
+    "test:auth": "node scripts/test-demo-auth.cjs",
+    "typecheck": "tsc --noEmit",
+    "test:portal": "node scripts/test-portal-layout.cjs",
+    "test:academico": "node scripts/test-gestion-academica.cjs",
+    "test:matricula": "node scripts/test-matricula-perfil.cjs",
+    "test:architecture": "node scripts/test-micampus-architecture.cjs",
+    "test:all": "npm run test:architecture && npm run test:portal && npm run test:academico && npm run test:matricula && npm run test:auth && npm run typecheck"
   },
   "dependencies": {
     "next": "16.4.5",

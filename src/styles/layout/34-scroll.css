@@ -1,0 +1,94 @@
+/* MiCAMPUS - FIX SCROLL P1 - 2026-11-19
+   El encabezado y el logo permanecen en su lugar.
+   Solo el contenido central y la lista interior del menu se desplazan.
+   No altera dimensiones del logo, paleta ni componentes UI/UX. */
+@media (min-width: 721px) {
+  #academicApp {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    display: grid !important;
+    grid-template-rows: 78px minmax(0, 1fr) !important;
+    overflow: hidden !important;
+  }
+
+  #academicApp .ac-top {
+    grid-row: 1;
+    position: relative !important;
+    top: auto !important;
+    min-width: 0;
+  }
+
+  #academicApp .ac-shell {
+    grid-row: 2;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+  }
+
+  #academicApp .ac-side {
+    position: relative !important;
+    top: auto !important;
+    margin-top: -78px !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+  }
+
+  #academicApp .ac-content {
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior-y: contain;
+  }
+}
+
+@media (max-width: 720px) {
+  #academicApp {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    display: grid !important;
+    grid-template-rows: 67px minmax(0, 1fr) !important;
+    overflow: hidden !important;
+  }
+
+  #academicApp .ac-top {
+    grid-row: 1;
+    position: relative !important;
+    top: auto !important;
+  }
+
+  #academicApp .ac-shell {
+    grid-row: 2;
+    display: block !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  #academicApp .ac-side {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    margin-top: 0 !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+  }
+
+  #academicApp .ac-content {
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior-y: contain;
+  }
+}

@@ -1,0 +1,9 @@
+/* Barra superior: cada elemento ocupa su propia zona, en una sola línea en PC. */
+@media (min-width: 1051px) {
+  #academicApp .ac-top {display:flex!important;align-items:center!important;gap:clamp(10px,1.1vw,20px)!important;flex-wrap:nowrap!important;}
+  #academicApp .mc-header-identity {flex:1 1 auto!important;min-width:180px!important;}
+  #academicApp .mc-top-role {order:0!important;flex:0 0 auto!important;margin:0!important;white-space:nowrap!important;}
+  #academicApp .mc-top-search {order:0!important;flex:0 0 260px!important;width:260px!important;min-width:0!important;max-width:260px!important;margin:0!important;height:40px!important;}
+  #academicApp .ac-topright {order:0!important;flex:0 0 auto!important;display:flex!important;gap:12px!important;margin:0!important;white-space:nowrap!important;}
+  #academicApp .ac-topright .mc-user-button {max-width:245px!important;}
+}

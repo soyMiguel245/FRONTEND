@@ -1,0 +1,10 @@
+/* Variedad de acentos solamente en tarjetas internas. Mantener fondos blancos y semántica de estados. */
+#academicApp .mc-fast-grid .mc-fast:nth-child(1){--tone:#245984;--tone-bg:#e6f0fa}
+#academicApp .mc-fast-grid .mc-fast:nth-child(2){--tone:#147b60;--tone-bg:#e3f5ec}
+#academicApp .mc-fast-grid .mc-fast:nth-child(3){--tone:#2563a6;--tone-bg:#e8f1fc}
+#academicApp .mc-fast-grid .mc-fast:nth-child(4){--tone:#a36b12;--tone-bg:#fff2da}
+#academicApp .mc-fast-grid .mc-fast:nth-child(5){--tone:#7053a6;--tone-bg:#f0ecfc}
+#academicApp .mc-fast-grid .mc-fast:nth-child(6){--tone:#a74468;--tone-bg:#fcebf0}
+#academicApp .mc-fast-icon{background:var(--tone-bg)!important;color:var(--tone)!important;font-size:inherit!important}
+#academicApp .mc-fast b{color:var(--tone)!important}
+#academicApp .mc-fast:hover{border-color:var(--tone)!important;box-shadow:0 8px 20px #162f4720!important}

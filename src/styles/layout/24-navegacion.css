@@ -1,0 +1,12 @@
+/* MiCAMPUS · tarjetas a lo ancho y navegación de texto corto — revisión de interfaz */
+@media (min-width: 721px) {
+ #academicApp #acContenido .ac-grid.ac-grid-2.mc-single-panel,
+ #academicApp #acContenido .ac-grid.ac-grid-2.mc-full-panel-group {
+   grid-template-columns: minmax(0,1fr) !important;
+ }
+ #academicApp #acContenido .ac-grid.ac-grid-2.mc-single-panel > .ac-card:not([hidden]),
+ #academicApp #acContenido .ac-grid.ac-grid-2.mc-full-panel-group > .ac-card:not([hidden]) {
+   grid-column: 1 / -1 !important;
+   width: 100%; max-width: none;
+ }
+}

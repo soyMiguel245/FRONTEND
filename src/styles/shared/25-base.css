@@ -1,0 +1,15 @@
+/* Cuando se muestra sólo una tarjeta, no debe quedarse en la mitad de la pantalla. */
+#academicApp #acContenido .ac-grid.mc-single-panel > .ac-card:not([hidden]) {width:100%;min-width:0;}
+#academicApp #acContenido .ac-section:not(#ac-inicio) > .ac-card.ac-block {width:100%;max-width:none;}
+#academicApp #acContenido .mc-notes-card {min-width:0;}
+#academicApp #acContenido .mc-notes-topline {display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.8fr);gap:24px;align-items:stretch;margin-bottom:20px;}
+#academicApp #acContenido .mc-notes-topline .mc-notes-field {min-width:0;}
+#academicApp #acContenido .mc-notes-topline .mc-notes-field .ac-field {max-width:520px;}
+#academicApp #acContenido .mc-notes-info {background:#e6f0fa;border:1px solid #d2e1f3;border-radius:14px;padding:20px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:8px;}
+#academicApp #acContenido .mc-notes-info-label {color:#245984;font-size:11px;font-weight:800;letter-spacing:.075em;}
+#academicApp #acContenido .mc-notes-info strong {color:#173b54;font-size:17px;}
+#academicApp #acContenido .mc-notes-info p {font-size:13px;line-height:1.5;color:#52718b;margin:0;}
+#academicApp #acContenido .mc-notes-empty {padding:32px 14px;min-height:100px;display:flex;align-items:center;justify-content:center;gap:12px;}
+#academicApp #acContenido .mc-empty-symbol {display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;background:#e6f0fa;color:#245984;border-radius:10px;font-size:23px;}
+#academicApp #acContenido .mc-notes-table {width:100%;min-width:560px;}
+#academicApp #acContenido .mc-empty-row {display:block;padding:15px 0;}

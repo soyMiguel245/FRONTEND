@@ -1,0 +1,7 @@
+/* Estados con semántica uniforme */
+#academicApp .mc-state-badge{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;max-width:100%;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:750;border:1px solid transparent}
+#academicApp .mc-state-ok{background:#e1f5e9;border-color:#a6ddbb;color:#16663d}
+#academicApp .mc-state-review{background:#fff3d9;border-color:#f0d38c;color:#855600}
+#academicApp .mc-state-denied{background:#fde9e9;border-color:#f6b8b8;color:#a72d34}
+#academicApp .mc-state-unsubmitted{background:#eceff3;border-color:#cdd5df;color:#596575}
+#academicApp .mc-state-info{background:#e5f1fb;border-color:#b5d4ed;color:#225e8e}

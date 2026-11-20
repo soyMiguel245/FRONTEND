@@ -1,0 +1,12 @@
+/* Historial: columnas consistentes y ciclo claramente separado del periodo */
+
+#academicApp .mc-history-groups>section{width:100%;min-width:0;padding:20px 22px}
+#academicApp .mc-history-heading{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:16px}
+#academicApp .mc-history-heading strong{font-weight:800;font-size:20px;color:#0b344b}
+#academicApp .mc-history-heading span{display:inline-flex;align-items:center;padding:8px 14px;font-weight:800;font-size:13px;color:#164a67;background:#dceffb;border:1px solid #9ac4e0;border-radius:10px}
+#academicApp .mc-history-groups .ac-table{width:100%;table-layout:fixed}
+#academicApp .mc-history-groups th:nth-child(1),#academicApp .mc-history-groups td:nth-child(1){width:62%;text-align:left}
+#academicApp .mc-history-groups th:nth-child(2),#academicApp .mc-history-groups td:nth-child(2){width:16%;text-align:center}
+#academicApp .mc-history-groups th:nth-child(3),#academicApp .mc-history-groups td:nth-child(3){width:22%;text-align:center}
+#academicApp .mc-history-groups .ac-table th{background:#e5eff9}
+#academicApp .mc-history-groups td{height:49px;vertical-align:middle}
