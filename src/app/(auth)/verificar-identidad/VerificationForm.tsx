@@ -35,7 +35,7 @@ export default function VerificationForm() {
     const result = await authApi({ action: "recovery-verify", requestId: draft.requestId, code });
     setBusy(false);
     if (!result.ok) { alert(String(result.error ?? "Código incorrecto.")); return; }
-    saveDraft({ ...draft, resetToken: String(result.resetToken), devCode: undefined });
+    saveDraft({ ...draft, verified: true, devCode: undefined });
     router.push("/restablecer-contrasena");
   }
   async function resend() {

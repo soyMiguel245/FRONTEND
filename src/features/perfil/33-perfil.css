@@ -53,3 +53,6 @@
 #academicApp #acContenido .mc26-record-dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}#academicApp .mc26-record-dl div{padding:10px;background:#fff;border:1px solid #e1e9f0;border-radius:8px}#academicApp .mc26-record-dl dd{margin:5px 0 0;font-weight:650}
 @media(max-width:620px){#academicApp #acContenido .mc26-catalog{height:438px}#academicApp #acContenido .mc26-catalog td{padding:6px;font-size:12px}#academicApp .mc26-catalog th{font-size:11px}#academicApp #acContenido .mc26-record-dl{grid-template-columns:1fr}#academicApp #mc26ContactoEditar{margin-left:0}}
 
+
+#academicApp #ac-perfil .mc-profile-stack { grid-template-columns: minmax(0, 1fr); }
+#academicApp #ac-perfil :is(.mc-profile-main, .mc-socio-card) { min-width: 0; }

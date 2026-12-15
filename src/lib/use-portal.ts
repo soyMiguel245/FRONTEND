@@ -1,0 +1,36 @@
+"use client";
+import {useEffect,useState} from "react";
+import {cerrarSesion, salirPorSesion} from "./auth-client";
+import {usePathname} from "next/navigation";
+
+export function usePortal(role:"student"|"teacher") {
+  const [open,setOpen]=useState(false);
+  const [query,setQuery]=useState("");
+  const [error,setError]=useState("");
+  const path=usePathname();
+  useEffect(()=>{
+    let mounted=true;
+    let timeout:number;
+    const check=async()=>{
+      try {
+        const r=await fetch("/api/demo-auth?session=1",{cache:"no-store"});
+        if(!mounted)return;
+        if(r.status===401)return salirPorSesion();
+        if(!r.ok)throw Error();
+        const data=await r.json();
+        if(!mounted)return;
+        if(data.role!==role)return salirPorSesion();
+        clearTimeout(timeout);
+        timeout=window.setTimeout(check,Math.max(data.remaining,250));
+        setError("");
+      } catch {if(mounted){setError("No se pudo verificar la sesión. Comprueba tu conexión.");clearTimeout(timeout);timeout=window.setTimeout(check,15000)}}
+    };
+    const escape=(e:KeyboardEvent)=>{if(e.key==="Escape")setOpen(false)};
+    void check();
+    window.addEventListener("focus",check);
+    window.addEventListener("pageshow",check);
+    window.addEventListener("keydown",escape);
+    return ()=>{mounted=false;clearTimeout(timeout);window.removeEventListener("focus",check);window.removeEventListener("pageshow",check);window.removeEventListener("keydown",escape)};
+  },[path,role]);
+  return {open,setOpen,query,setQuery,error,logout:async()=>setError(await cerrarSesion())};
+}

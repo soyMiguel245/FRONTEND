@@ -12,3 +12,19 @@
 #academicApp #plTabla td:first-child{font-weight:800;color:#1d6485;width:130px}
 #academicApp #plTabla td{vertical-align:middle}
 #academicApp #plTotal{background:#e5f0fa;color:#245984}
+.mc-cycle-details{border:1px solid #d9dfeb;border-radius:12px;background:#fff;overflow:hidden}
+.mc-cycle-details summary{padding:16px 18px;cursor:pointer;display:flex;align-items:center;gap:12px;justify-content:space-between;font-weight:700;list-style:none;color:#26384a}
+.mc-cycle-details summary::-webkit-details-marker{display:none}
+.mc-cycle-details summary:after{content:'⌄';font-size:18px;color:#006B5E;transition:transform .2s}
+.mc-cycle-details[open] summary:after{transform:rotate(180deg)}
+.mc-cycle-details[open] summary{border-bottom:1px solid #e2e7ef;background:#f7fafb}
+.mc-cycle-count{margin-left:auto;font-size:12px;font-weight:500;color:#68788b}
+.mc-cycle-details .ac-table-wrap{margin:0}
+#academicApp .mc-cycle-details { margin-block:14px; }
+#academicApp .mc-cycle-details summary { min-height:67px; }
+#academicApp .mc-unit-state { display:inline-flex; align-items:center; gap:6px; border:1px solid transparent; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap; }
+#academicApp .mc-unit-symbol { display:inline-flex; width:16px; height:16px; align-items:center; justify-content:center; }
+#academicApp .mc-unit-ok { background:#dcfce7; color:#166534; border-color:#86efac; }
+#academicApp .mc-unit-denied { background:#fee2e2; color:#b91c1c; border-color:#fecaca; }
+#academicApp .mc-unit-available { background:#e0f2fe; color:#0369a1; border-color:#7dd3fc; }
+#academicApp .mc-unit-locked { background:#fff0de; color:#a83c0a; border-color:#fdb36d; }

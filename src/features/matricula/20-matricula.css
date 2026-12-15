@@ -9,3 +9,112 @@
 #academicApp .ac-process article>span:first-child{background:var(--tone-bg)!important;color:var(--tone)!important;border:1px solid color-mix(in srgb,var(--tone) 13%,transparent)!important}
 #academicApp .ac-process article .ac-link{color:var(--tone)!important}
 #academicApp .ac-process article:hover{border-color:color-mix(in srgb,var(--tone) 42%,#ffffff)!important}
+
+/* Extensión circunscrita al módulo de matrícula; no modifica el branding. */
+#academicApp .mc-enroll{display:grid;gap:18px;min-width:0;margin-top:18px}
+#academicApp .mc-enroll-banner{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#academicApp .mc-enroll-banner>div{border:1px solid #d6e3e9;border-radius:12px;padding:15px 17px;background:#f5f9fb;display:grid;gap:5px}
+#academicApp .mc-enroll-eyebrow{font-size:11px;letter-spacing:.055em;color:#607589;font-weight:700}
+#academicApp .mc-enroll-banner strong{font-size:22px;color:#063b41}
+#academicApp .mc-enroll-note{font-size:13px;line-height:1.65;color:#586e80;margin:0}
+#academicApp .mc-enroll-progress{padding:15px;border:1px solid #d9e6e7;border-radius:12px}
+#academicApp .mc-enroll-progress-top{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#153b4c;margin-bottom:10px}
+#academicApp .mc-enroll-track{height:9px;border-radius:20px;background:#e7edf1;overflow:hidden}
+#academicApp .mc-enroll-track>span{display:block;height:100%;background:#008b78;width:0%;transition:width .15s}
+#academicApp .mc-enroll-steps{display:grid;gap:12px}
+#academicApp .mc-enroll-step{border:1px solid #dae4ed;border-radius:14px;background:#fff;overflow:hidden}
+#academicApp .mc-enroll-step-heading{display:flex;align-items:center;gap:13px;padding:18px;background:#f8fafc;flex-wrap:wrap}
+#academicApp .mc-enroll-no{display:grid;place-items:center;background:#e0f2ed;color:#006b5e;border-radius:50%;width:38px;height:38px;font-weight:800;flex:none}
+#academicApp .mc-enroll-step-heading>div{flex:1;min-width:160px}
+#academicApp .mc-enroll-step-heading h4{margin:0 0 5px;color:#12334a;font-size:16px}
+#academicApp .mc-enroll-step-heading p{margin:0;color:#637a8f;font-size:13px;line-height:1.4}
+#academicApp .mc-enroll-pill{background:#e9eff4;border:1px solid #d4e0e7;border-radius:20px;padding:5px 11px;color:#486277;font-size:12px;font-weight:650}
+#academicApp .mc-enroll-pill.is-good{background:#dcf3e8;border-color:#a8d9bf;color:#086448}
+#academicApp .mc-enroll-pill.is-warn{background:#fff1db;border-color:#f3d7a1;color:#845600}
+#academicApp .mc-enroll-step-body{padding:17px 20px;display:grid;gap:12px}
+#academicApp .mc-enroll-step-body h5{margin:3px 0 0;color:#12364a;font-size:14px}
+#academicApp .mc-enroll-choices{display:grid;gap:7px}
+#academicApp .mc-enroll-choice{display:flex;align-items:center;gap:12px;border:1px solid #dfebed;border-radius:9px;padding:12px;background:#fff;cursor:pointer;min-width:0}
+#academicApp .mc-enroll-choice:has(input:checked){background:#f0faf7;border-color:#9dd5c8}
+#academicApp .mc-enroll-choice input{width:17px;height:17px;accent-color:#006b5e;flex:none}
+#academicApp .mc-enroll-choice label{flex:1;min-width:0;line-height:1.4;cursor:pointer;color:#163b50;font-size:14px}
+#academicApp .mc-enroll-choice label small{display:block;font-size:12px;margin-top:3px;color:#6d8191}
+#academicApp .mc-enroll-choice>span{font-weight:750;color:#076b5c;white-space:nowrap;font-size:13px}
+#academicApp .mc-enroll-total{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#eef7f6;border:1px solid #c5e2dd;border-radius:11px;padding:15px}
+#academicApp .mc-enroll-total small{display:block;color:#587587;font-size:12px;margin-top:4px}
+#academicApp .mc-enroll-total>strong{font-size:21px;color:#006b5e}
+#academicApp .mc-enroll-message{margin:0;font-size:13px;line-height:1.55;color:#64798c}
+#academicApp .mc-enroll-message.is-error{color:#aa3944}
+#academicApp .mc-enroll-message.is-success{color:#087457}
+#academicApp .mc-enroll-actions{display:flex;flex-wrap:wrap;gap:12px}
+#academicApp .mc-enroll-actions button{min-height:40px}
+#academicApp .mc-enroll-check{display:flex;align-items:flex-start;gap:11px;padding:12px;background:#f8fafc;border:1px solid #dbe5ec;border-radius:10px}
+#academicApp .mc-enroll-check>div{flex:1;min-width:0}
+#academicApp .mc-enroll-check strong{display:block;color:#133e4f;font-size:14px}
+#academicApp .mc-enroll-check p{margin:5px 0 0;color:#667b8d;font-size:12px}
+#academicApp .mc-enroll-check button{border:0;background:none;cursor:pointer;color:#006b5e;font-weight:700;text-align:right}
+#academicApp .mc-enroll-review{margin:0;padding-left:20px;color:#294b5b;line-height:1.75;font-size:13px}
+#academicApp #mcEnrollResumen{display:grid;gap:13px;min-width:0}
+#academicApp .mc-review-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#academicApp .mc-review-info>div{padding:12px 14px;border:1px solid #d9e5ee;border-radius:9px;background:#f7fafc;min-width:0}
+#academicApp .mc-review-info span,#academicApp .mc-review-summary span{display:block;font-size:12px;color:#647c8f;margin-bottom:5px}
+#academicApp .mc-review-info strong{display:block;font-size:14px;color:#12394a;line-height:1.4}
+#academicApp .mc-review-table-wrap{border:1px solid #d8e5ec;border-radius:10px;overflow-x:auto;background:#fff}
+#academicApp .mc-review-table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:640px;font-size:13px;color:#28495c}
+#academicApp .mc-review-table th{background:#e7f0f8;color:#143b52;font-weight:750;text-align:left;padding:13px 14px;border-bottom:1px solid #d8e5ec}
+#academicApp .mc-review-table td{padding:11px 14px;border-bottom:1px solid #e5edf3;vertical-align:middle;line-height:1.45}
+#academicApp .mc-review-table tbody tr:nth-child(even){background:#fafcfd}
+#academicApp .mc-review-table tbody tr:last-child td{border-bottom:0}
+#academicApp .mc-review-table th:nth-child(1){width:7%}
+#academicApp .mc-review-table th:nth-child(2){width:48%}
+#academicApp .mc-review-table th:nth-child(3){width:10%}
+#academicApp .mc-review-table th:nth-child(4){width:13%}
+#academicApp .mc-review-table th:nth-child(5){width:22%}
+#academicApp .mc-review-unit{font-weight:600;color:#173d51;overflow-wrap:anywhere}
+#academicApp .mc-review-number{font-weight:700}
+#academicApp .mc-review-tag{display:inline-block;white-space:nowrap;border:1px solid #bbded4;background:#e8f7f1;color:#08634f;border-radius:99px;padding:4px 10px;font-size:11px;font-weight:700}
+#academicApp .mc-review-tag.mc-review-repeat{background:#fff4dc;border-color:#edd8aa;color:#966200}
+#academicApp .mc-review-empty{text-align:center;color:#647c8f;padding:20px!important}
+#academicApp .mc-review-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#academicApp .mc-review-summary>div{background:#eef8f5;border:1px solid #c7e6dc;border-radius:10px;padding:14px 16px;min-width:0}
+#academicApp .mc-review-summary strong{display:block;font-size:21px;color:#006b5e;line-height:1.25}
+#academicApp .mc-review-summary strong small{font-size:13px;font-weight:600;color:#5d7986}
+#academicApp .mc-review-note{font-size:12px;color:#728395;line-height:1.6;margin:0}
+#academicApp #mcEnrollFeedback{border-left:3px solid #a9c5d5;background:#f4f8fb;border-radius:6px;padding:10px 12px}
+#academicApp #mcEnrollFeedback.is-success{border-left-color:#35a179;background:#effaf4}
+@media(max-width:800px){#academicApp .mc-review-info{grid-template-columns:repeat(2,minmax(0,1fr))}#academicApp .mc-review-summary{grid-template-columns:1fr 1fr}#academicApp .mc-review-summary>div:last-child{grid-column:1/-1}}
+@media(max-width:480px){#academicApp .mc-review-info{grid-template-columns:1fr 1fr}#academicApp .mc-review-info>div{padding:10px}#academicApp .mc-review-info strong{font-size:12px}}
+#academicApp .mc-extra-gestion{display:grid;gap:13px;margin-top:17px}
+#academicApp .mc-extra-gestion:empty{display:none}
+#academicApp .mc-gestion-box{padding:17px;border:1px solid #d8e4eb;border-radius:12px;background:#f9fbfd;display:grid;gap:12px}
+#academicApp .mc-gestion-box h4{margin:0;color:#123648;font-size:15px}
+#academicApp .mc-gestion-box p{margin:0;color:#65798c;font-size:13px;line-height:1.6}
+#academicApp .mc-gestion-box label{font-weight:650;font-size:13px;color:#28465b;display:grid;gap:7px}
+#academicApp .mc-gestion-box input,#academicApp .mc-gestion-box select{width:100%;border:1px solid #c7d9e6;border-radius:8px;background:white;padding:10px;font:inherit;font-weight:400;color:#163d53}
+#academicApp .mc-gestion-box .ac-action{justify-self:start}
+#academicApp .mc-gestion-status{color:#006b5e!important;font-weight:650}
+#academicApp .mc-gestion-box .mc-enroll-choice{background:white}
+#academicApp #mcPagoGestion .mc-gestion-box,#academicApp #mcEncuestaGestion .mc-gestion-box{max-width:none}
+#academicApp #mcSegDetalle .mc-gestion-box{margin-top:4px}
+@media(max-width:760px){#academicApp .mc-enroll-banner{grid-template-columns:1fr}#academicApp .mc-enroll-step-body{padding:14px}#academicApp .mc-enroll-step-heading{padding:14px}#academicApp .mc-enroll-choice{flex-wrap:wrap}#academicApp .mc-enroll-actions button{width:100%}}
+
+/* 3. Matrícula: controles, selecciones y progreso azul/celeste en vez de verde. */
+#academicApp .mc-enroll-track>span{background:#368EC6!important}
+#academicApp .mc-enroll-no{background:#DDEFFA!important;color:#0B5488!important}
+#academicApp .mc-enroll-choice:has(input:checked){background:#EBF6FF!important;border-color:#8AC6EB!important}
+#academicApp .mc-enroll-choice input{accent-color:#C0000D!important}
+#academicApp .mc-enroll-choice>span{color:#0B5488!important}
+#academicApp .mc-enroll-total{background:#EAF5FC!important;border-color:#B8DDF4!important}
+#academicApp .mc-enroll-total>strong{color:#0B5488!important}
+#academicApp .mc-enroll-check button{color:#C0000D!important}
+#academicApp .mc-review-tag:not(.mc-review-repeat){background:#EAF5FC!important;border-color:#B8DDF4!important;color:#0B5488!important}
+#academicApp .mc-review-summary>div{background:#F0F8FE!important;border-color:#C4E0F3!important}
+#academicApp .mc-review-summary strong{color:#0B5488!important}
+#academicApp .mc-enroll-message.is-success{color:#087457!important}
+#academicApp #mcEnrollFeedback.is-success{background:#EAF8EF!important;border-left-color:#36A071!important}
+#academicApp .mc-enroll-progress-top strong,#academicApp .mc-enroll-step-heading h4{color:#0B2C54!important}
+#mcEnrollmentDialog{width:min(680px,94vw);max-height:90dvh;margin:auto;overflow:auto;border:1px solid #d9dfeb;border-radius:16px;padding:24px;color:#121622;background:white}#mcEnrollmentDialog::backdrop{background:#17253577}.mc-survey-row{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:12px}.mc-survey-row button{flex-shrink:0}.mc-matricula-history th:nth-child(1),.mc-matricula-history th:nth-child(2),.mc-matricula-history th:nth-child(4){width:1%;white-space:nowrap}.mc-doc-actions{white-space:nowrap;width:1%}.mc-doc-actions button{padding:8px 10px;font-size:12px;margin:2px}.mc-enroll-actions{justify-content:space-between;margin-top:20px}.mc-enroll-choice input{width:18px!important;height:18px;flex:0 0 18px}.mc-enroll-step [hidden]{display:none!important}.mc-enroll-check{align-items:center;justify-content:space-between}.mc-gestion-box+.mc-gestion-box{margin-top:14px}.mc-gestion-box label{display:block;margin:10px 0}.mc-gestion-box label.mc-enroll-choice{display:flex;align-items:center;gap:10px}.mc-gestion-box input:not([type=checkbox], [type=radio]){display:block;width:100%;padding:10px;border:1px solid #d9dfeb;border-radius:8px;margin-top:6px}@media(max-width:600px){.mc-survey-row{align-items:stretch;flex-direction:column}.mc-doc-actions{white-space:normal}}
+
+#academicApp #ac-matricula .mc-enrollment-panels { grid-template-columns: minmax(0, 1fr); }
+#academicApp #ac-matricula .mc-record-panel { min-width: 0; }
+#academicApp #ac-matricula .ac-action:disabled { opacity: .5; cursor: not-allowed; }

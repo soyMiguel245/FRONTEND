@@ -18,3 +18,131 @@
 }
 
 
+
+/* Dashboard top bar */
+#academicApp,#academicApp .ac-shell{background:#F7FAFD!important;color:#0D2547!important;}
+#academicApp .ac-top{
+  background:#A5DCFA!important;
+  background-image:none!important;
+  border-bottom:1px solid #8EC8E8!important;
+  box-shadow:none!important;
+}
+#academicApp .mc-header-identity,
+#academicApp .mc-header-identity>strong{color:#0B2C54!important;}
+#academicApp .mc-head-eyebrow{color:#2F5E87!important;}
+#academicApp .mc-header-identity>strong span{color:#C0000D!important;}
+#academicApp .mc-top-search{
+  background:#fff!important;
+  border:1px solid #D4E3EE!important;
+  color:#567187!important;
+}
+#academicApp .mc-top-search input,
+#academicApp .mc-top-search input::placeholder{color:#3F5A71!important;}
+#academicApp .mc-top-results{border-color:#D7E4ED!important;box-shadow:0 12px 28px rgba(23,52,80,.12)!important;}
+#academicApp .mc-top-results button{color:#143553!important;}
+#academicApp .mc-top-results button:hover{background:#EDF7FD!important;}
+#academicApp .ac-topright .ac-user,
+#academicApp .ac-topright .mc-user-button{
+  background:#D5EEFE!important;
+  border:1px solid #B9DDF4!important;
+  color:#0B2C54!important;
+}
+#academicApp .mc-user-button strong,#academicApp .ac-user strong{color:#0B2C54!important;}
+#academicApp .mc-user-button small,#academicApp .ac-user small{color:#5D7288!important;}
+#academicApp .mc-user-button .ac-user-avatar,
+#academicApp .ac-user-avatar{background:#064B52!important;color:#fff!important;}
+#academicApp #acSalir{background:#fff!important;border:1px solid #D4E2EC!important;color:#0B2C54!important;}
+/* Sidebar full harmony */
+#academicApp .ac-side,
+#academicApp .ac-side-foot{background:#064B52!important;background-image:none!important;color:#fff!important;}
+#academicApp .ac-side-foot{border-top:1px solid rgba(255,255,255,.24)!important;}
+#academicApp .mc-sidebar-brand{background:#fff!important;border-color:#fff!important;border-radius:0 0 16px 16px!important;}
+#academicApp .ac-side-head,
+#academicApp .ac-side-head-title,
+
+#academicApp .ac-expand,
+#academicApp .ac-subnav{color:#e3f6f3!important;}
+#academicApp .ac-nav{color:#f5fcfc!important}
+#academicApp .ac-nav-icon{color:#77dfd1!important}
+#academicApp .ac-nav-main:hover,
+#academicApp .ac-nav:hover{background:rgba(255,255,255,.12)!important;}
+/* Estado activo del menú académico */
+#academicApp .mc-fixed-inicio .ac-nav[aria-current="page"],
+#academicApp .ac-nav[aria-current="page"],
+#academicApp .ac-nav-group:has(.ac-subnav[aria-current="location"])>.ac-nav-main,
+#academicApp .ac-nav-group:has(.ac-subnav[aria-current="location"])>.ac-nav-main .ac-nav{
+  background:#B0E9E0!important;
+  color:#064B52!important;
+  box-shadow:inset 4px 0 #28BAA7!important;
+  border-radius:10px!important;
+}
+#academicApp .mc-fixed-inicio .ac-nav[aria-current="page"] .ac-nav-icon,
+#academicApp .ac-nav[aria-current="page"] .ac-nav-icon,
+#academicApp .ac-nav-group:has(.ac-subnav[aria-current="location"])>.ac-nav-main .ac-nav-icon,
+#academicApp .ac-nav-group:has(.ac-subnav[aria-current="location"])>.ac-nav-main .ac-expand{
+  color:#064B52!important;
+}
+#academicApp .ac-subnav{border-left:2px solid rgba(255,255,255,.35)!important;}
+#academicApp .ac-subnav:hover{background:rgba(255,255,255,.13)!important;}
+#academicApp .ac-subnav[aria-current="location"]{
+  background:#17676D!important;
+  color:#fff!important;
+  border-left:5px solid #68D6C5!important;
+  font-weight:700!important;
+}
+/* 2. Perfil: texto azul marino legible, incluida la situación hover. */
+#academicApp .ac-topright .mc-user-button,
+#academicApp .ac-topright .ac-user.mc-user-button{
+ background:#D6EEFE!important;border:1px solid #A5CEE9!important;color:#0B2C54!important;
+}
+#academicApp .ac-topright .mc-user-button #acNombre,
+#academicApp .ac-topright .mc-user-button strong,
+#academicApp .ac-topright .mc-user-button small,
+#academicApp .ac-topright .mc-user-button>span:last-child{
+ color:#0B2C54!important;opacity:1!important;text-shadow:none!important;
+}
+#academicApp .ac-topright .mc-user-button:hover,
+#academicApp .ac-topright .mc-user-button:focus-visible{
+ background:#B8DFF8!important;border-color:#78B9E1!important;color:#0B2C54!important;
+ box-shadow:0 0 0 2px rgba(11,44,84,.10)!important;
+}
+#academicApp .ac-topright .mc-user-button:hover #acNombre,
+#academicApp .ac-topright .mc-user-button:focus-visible #acNombre{color:#0B2C54!important}
+#academicApp .ac-topright .mc-user-button .ac-user-avatar{color:#fff!important;background:#064B52!important}
+#academicApp .mc-top-search:focus-within{border-color:#78B9E1!important;box-shadow:0 0 0 2px rgba(120,185,225,.20)!important}
+#academicApp #acSalir:hover{background:#EDF7FE!important;border-color:#95C7E7!important;color:#0B2C54!important}
+
+
+/* Evitar el recorte del contenedor del logo en cualquier vista del menú. */
+#academicApp .ac-side{box-sizing:border-box!important;}
+#academicApp:not(.ac-collapsed) .mc-sidebar-brand{
+  box-sizing:border-box!important;
+  width:calc(100% - 20px)!important;
+  max-width:calc(100% - 20px)!important;
+  height:150px!important;
+  min-height:150px!important;
+  margin:10px 10px 14px!important;
+  padding:13px 14px!important;
+  flex:0 0 150px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border-radius:16px!important;
+  overflow:hidden!important;
+  background:#fff!important;
+  border:0!important;
+}
+#academicApp:not(.ac-collapsed) .mc-sidebar-brand .mc-side-logo{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  flex:0 1 auto!important;
+}
+#academicApp.ac-collapsed .mc-sidebar-brand{margin:10px 3px!important;width:calc(100% - 6px)!important;}
+@media(max-width:720px){
+  #academicApp:not(.ac-collapsed) .mc-sidebar-brand{width:calc(100% - 20px)!important;max-width:calc(100% - 20px)!important;margin:10px 10px 14px!important;}
+}

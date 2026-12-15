@@ -3,23 +3,22 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { authApi, formatDuration } from "@/lib/auth-client";
+import { roles } from "@/config/roles";
+import { authApi, fetchAuthChallenge, limpiarDatosDemo, formatDuration, type Challenge } from "@/lib/auth-client";
 import { EyeIcon, LockIcon, ShieldIcon, UserIcon } from "@/components/auth/Icons";
+import AuthFrame from "@/components/auth/AuthFrame";
+import FichaAdmision from "@/components/auth/FichaAdmision";
 import Toast from "@/components/auth/Toast";
 import styles from "./login.module.css";
 
-type Challenge = { challengeId: string; question: string };
-
 export default function LoginForm() {
   const router = useRouter();
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [captcha, setCaptcha] = useState("");
   const [challenge, setChallenge] = useState<Challenge | null>(null);
-  const [showCaptcha, setShowCaptcha] = useState(false); // Oculto al entrar, visible tras un fallo
+  const [showCaptcha, setShowCaptcha] = useState(false); // Oculto al entrar, visible desde el tercer fallo
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [admision, setAdmision] = useState(false);
   const [toast, setToast] = useState("");
   const [lockedUntil, setLockedUntil] = useState(0);
   const [now, setNow] = useState(0);
@@ -30,19 +29,15 @@ export default function LoginForm() {
     setCaptcha("");
     setChallenge(null);
     try {
-      const response = await fetch("/api/demo-auth", { cache: "no-store" });
-      if (!response.ok) throw new Error();
-      setChallenge((await response.json()) as Challenge);
-    } catch {
-      setToast("No se pudo obtener la verificación de seguridad.");
+      setChallenge(await fetchAuthChallenge());
+    } catch (error) {
+      setToast(error instanceof Error ? error.message : "No se pudo obtener la verificación de seguridad.");
     }
   }, []);
 
   useEffect(() => {
     const initial = setTimeout(() => {
       setNow(Date.now());
-      const saved = Number(sessionStorage.getItem("micampus_demo_lock_until") || 0);
-      if (saved > Date.now()) setLockedUntil(saved);
     }, 0);
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => { clearTimeout(initial); clearInterval(timer); };
@@ -52,62 +47,65 @@ export default function LoginForm() {
     event.preventDefault();
     if (busy || lockSeconds > 0) return;
 
-    if (!username.trim() || !password) {
-      const message = "Ingresa tu usuario y contraseña.";
-      setError(message);
+    // El gestor de contraseñas puede rellenar los campos sin emitir onChange.
+    const fields = new FormData(event.currentTarget);
+    const username = String(fields.get("username") ?? "").trim();
+    const password = String(fields.get("password") ?? "");
+    if (!username || !password) {
       setToast("Campo obligatorio. Completa usuario y contraseña.");
       return;
     }
     if (showCaptcha && (!captcha.trim() || !challenge)) {
-      setError("Resuelve la verificación de seguridad.");
+      setToast("Resuelve la verificación de seguridad.");
       return;
     }
 
-    setError("");
+    setToast("");
     setBusy(true);
     const result = await authApi({
-      action: "login", username: username.trim(), password,
+      action: "login", username, password,
       ...(showCaptcha ? { captcha, challengeId: challenge?.challengeId } : {}),
     });
     setBusy(false);
 
     if (result.ok) {
-      sessionStorage.removeItem("micampus_demo_lock_until");
-      router.push("/dashboard");
+      limpiarDatosDemo();
+      if(result.role!=="student" && result.role!=="teacher") return setToast("Rol no habilitado.");
+      router.replace(roles[result.role].home);
       router.refresh();
       return;
     }
 
     const message = String(result.error ?? "No se pudo iniciar sesión.");
-    setError(message);
+
     setToast(message);
 
     if (result.retryAfter && message.includes("bloqueado")) {
       const until = Date.now() + Number(result.retryAfter) * 1000;
       setNow(Date.now());
       setLockedUntil(until);
-      sessionStorage.setItem("micampus_demo_lock_until", String(until));
       return;
     }
 
-    // La API exige el reto únicamente a partir del primer intento fallido.
+    // La API exige el reto únicamente a partir del tercer intento fallido.
     if (result.requireCaptcha === true) {
       setShowCaptcha(true);
       await refreshChallenge();
     }
   }
 
-  function changeUsername(value: string) {
-    setUsername(value);
-    setError("");
+  function changeUsername() {
+    setLockedUntil(0);
+    setToast("");
     // El backend verifica la regla por usuario y la volverá a exigir si corresponde.
     setShowCaptcha(false);
     setCaptcha("");
     setChallenge(null);
   }
 
+  if (admision) return <FichaAdmision volver={() => setAdmision(false)}/>;
   return (
-    <>
+    <AuthFrame>
       <div className={styles.card}>
         {lockSeconds > 0 && (
           <div role="alert" className={styles.lockAlert}>
@@ -115,13 +113,13 @@ export default function LoginForm() {
             <span>Por seguridad, se han alcanzado cinco intentos fallidos.</span>
           </div>
         )}
-        <form onSubmit={submit} noValidate>
+        <form method="post" onSubmit={submit} noValidate>
           <label className={styles.label} htmlFor="username">Usuario</label>
           <div className={styles.field}>
             <UserIcon className={styles.fieldIcon}/>
             <input id="username" className={styles.input} placeholder="Ingrese su usuario"
-              value={username} onChange={e => changeUsername(e.target.value)}
-              autoComplete="username" disabled={lockSeconds > 0 || busy}/>
+              name="username" onChange={changeUsername}
+              autoComplete="username" disabled={busy}/>
           </div>
 
           <label className={styles.label} htmlFor="password">Contraseña</label>
@@ -129,15 +127,14 @@ export default function LoginForm() {
             <LockIcon className={styles.fieldIcon}/>
             <input id="password" className={styles.input}
               type={showPassword ? "text" : "password"}
-              placeholder="Ingrese su contraseña" value={password}
-              onChange={e => setPassword(e.target.value)}
+              placeholder="Ingrese su contraseña" name="password"
+              onChange={() => setToast("")}
               autoComplete="current-password" disabled={lockSeconds > 0 || busy}/>
             <button type="button" className={styles.iconButton}
               aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
               onClick={() => setShowPassword(v => !v)}><EyeIcon/></button>
           </div>
 
-          {error && lockSeconds === 0 && <p role="alert" className={styles.error}>ⓘ {error}</p>}
 
           {showCaptcha && lockSeconds === 0 && (
             <>
@@ -165,12 +162,17 @@ export default function LoginForm() {
           ) : (
             <button type="submit" className={styles.primaryButton}
               disabled={busy || (showCaptcha && !challenge)}>
-              {busy ? "Validando…" : "Iniciar sesión   →"}
+              {busy ? "Validando…" : <>Iniciar sesión <span aria-hidden="true">→</span></>}
             </button>
           )}
         </form>
+        <div className={styles.admission}>¿Deseas estudiar en nuestro instituto?
+          {process.env.NODE_ENV === "development" ?
+            <button type="button" onClick={()=>{setShowPassword(false);setAdmision(true);window.scrollTo(0,0)}}>Ficha de admisión</button> :
+            <details><summary>Ficha de admisión</summary>La convocatoria está pendiente de integración.</details>}
+        </div>
       </div>
       <Toast message={toast} onClose={() => setToast("")}/>
-    </>
+    </AuthFrame>
   );
 }

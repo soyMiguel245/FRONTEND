@@ -10,11 +10,13 @@ const files = [
   'src/app/(sistema)/perfil/page.tsx',
 ];
 for (const file of files) { if (!fs.existsSync(path.join(root, file))) throw Error(`Archivo faltante: ${file}`); }
+const clave = read("src/components/auth/ChangePassword.tsx");
+if (!clave.includes('action:"changePassword"') || !clave.includes('passwordValid') || !clave.includes("No se guardó ninguna contraseña")) throw Error("Revisar cambio autenticado de contraseña");
 const mat = read(files[0]); const perfil = read(files[1]);
-for (const label of ['Proceso de matrícula','Consulta de pagos','Encuesta de Bienestar','Seguimiento de matrícula','2025-II','id="bienestar"','id="pagos"']) {
+for (const label of ['Proceso de matrícula','Consulta de pagos','Encuesta de Bienestar','Historial de matrículas','PERIODO_MATRICULA','id="bienestar"','id="pagos"']) {
   if (!mat.includes(label)) throw Error(`No se encuentra en matrícula: ${label}`);
 }
-for (const label of ['Información personal','Información académica','Información de contacto','Información socioeconómica y familiar','Cambiar contraseña','SISFOH','No se guardó ninguna contraseña']) {
+for (const label of ['Información personal','Información académica','Información de contacto','Información socioeconómica y familiar','Cambiar contraseña','SISFOH','<ChangePassword']) {
   if (!perfil.includes(label)) throw Error(`No se encuentra en perfil: ${label}`);
 }
 for (const route of [files[3], files[4]]) if (!read(route).includes('@/features/')) throw Error(`Ruta sin componente: ${route}`);

@@ -1,5 +1,4 @@
 /* Orden deliberado: conserva la cascada del prototipo UI/UX al separar el CSS. */
-@import "./tokens.css";
 @import "./shared/01-componentes.css";
 @import "./layout/02-navegacion.css";
 @import "./shared/03-componentes.css";
@@ -34,3 +33,6 @@
 @import "./shared/32-componentes.css";
 @import "../features/perfil/33-perfil.css";
 @import "./layout/34-scroll.css";
+
+@import "../features/dashboard/dashboard.css";
+@import "../features/cursos-horarios/horarios.css";

@@ -1,20 +1,30 @@
 "use client";
+import {periodoVisible} from "@/data/demo/escenario";
+
+import PortalSectionIntro from "@/components/layout/PortalSectionIntro";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { PERIODO_MATRICULA } from "@/data/demo/matricula";
+import {periodoDemo,requisitos as evaluar} from "@/data/demo/periodo";
+import {fechaLocal} from "@/lib/academico";
+import {useAcademico} from "@/components/layout/AcademicProvider";
+import { useMatriculaDemo } from "@/lib/use-matricula-demo";
 import { CICLOS, NOMBRES_TRAMITE, PERIODOS, TRAMITES_INICIALES, statusClass } from "@/data/demo/tramites";
-import type { TramiteDemo } from "@/data/demo/tramites";
+
 
 type Requisito={ nombre: string; estado: string; area: string };
 /** Estados DEMO trasladados literalmente de mc26-logica del HTML original. */
 export default function SituacionAcademica(){
-  const router=useRouter(); const [periodo,setPeriodo]=useState<string>("2025-II");
-  const [solicitudes,setSolicitudes]=useState<TramiteDemo[]>(TRAMITES_INICIALES);
-  // Carga local de registros guardados; no realiza solicitudes institucionales.
-  function refreshReq(){
-    try{const rows=JSON.parse(localStorage.getItem("micampus-tramites-estudiante-v3")??"[]");
-    if(Array.isArray(rows)) setSolicitudes([...TRAMITES_INICIALES,...rows]);}catch{/* conservamos datos demo */}
-  }
+  const router=useRouter(); const [periodo,setPeriodo]=useState<string>(PERIODO_MATRICULA);
+  const {datos}=useAcademico();
+  const [matricula] = useMatriculaDemo();
+  const solicitudes=TRAMITES_INICIALES;
   const requisitos=useMemo<Requisito[]>(()=>{
+    if (periodo === PERIODO_MATRICULA) return [
+      ...evaluar(fechaLocal(),!!matricula.encuestas.bienestar).map(r=>({nombre:r.nombre,estado:r.ok?"Verificado":"Pendiente",area:r.area})),
+      ...datos.casos.filter(c=>c.periodo===periodo).map(c=>({nombre:c.tipo,estado:c.estado,area:c.area})),
+      { nombre: "Derecho de matrícula (posterior a la confirmación)", estado: "Pendiente", area: "Tesorería" },
+    ];
     const inicial=periodo==="2025-I";
     const base:Requisito[]=[
       {nombre:"Condición académica y unidades pendientes", estado:inicial?"Verificado":"Pendiente",area:"Secretaría Académica"},
@@ -25,28 +35,16 @@ export default function SituacionAcademica(){
     if(aprobadas.length)aprobadas.forEach(r=>base.push({nombre:"Solicitud especial: "+NOMBRES_TRAMITE[r.tipo],estado:"Verificado",area:"Secretaría Académica"}));
     else base.push({nombre:"Solicitudes especiales", estado:inicial?"No aplica":"Pendiente",area:"Secretaría Académica"});
     return base;
-  },[periodo,solicitudes]);
+  },[datos.casos,periodo,solicitudes,matricula.encuestas.bienestar]);
   return (
-    <div onFocusCapture={refreshReq}>
+    <div>
     <section className="ac-section" id="ac-situacion">
-      <div className="mc-section-intro">
-        <h1 className="ac-heading">
-          {"Situación académica"}
-        </h1>
-        <p className="ac-lead">
-          {"Consulta tu programa, periodo académico y condición de matrícula."}
-        </p>
-        <div className="mc-subtitle">
-        </div>
-      </div>
+      <PortalSectionIntro title="Situación académica" description="Consulta tu programa, periodo académico y condición de matrícula." />
       <div className="ac-grid ac-grid-2">
         <article className="ac-card" id="informacion">
           <span className="ac-card-brow">
             {"IDENTIFICACIÓN"}
           </span>
-          <h3>
-            {"Información académica"}
-          </h3>
           <div className="ac-data">
             <span>
               {"Estudiante"}
@@ -61,28 +59,28 @@ export default function SituacionAcademica(){
               {"12345678"}
             </strong>
             <span>
-              {"Programa de estudios"}
+              {"Plan de estudios"}
             </span>
             <strong>
-              {"Arquitectura de Plataformas y Servicios de TI – Plan 2022"}
+              {"Plan 2024 (2024–2026)"}
             </strong>
             <span>
               {"Periodo académico (ciclo)"}
             </span>
             <strong>
-              {"I (cursado)"}
+              {"III (culminado)"}
             </strong>
             <span>
               {"Periodo académico lectivo"}
             </span>
             <strong>
-              {"2025-I"}
+              {"2026-1"}
             </strong>
             <span>
               {"Periodo de matrícula"}
             </span>
             <strong>
-              {"2025-II · Ciclo II"}
+              {"2026-2 - CICLO IV"}
             </strong>
             <span>
               {"Situación actual"}
@@ -91,11 +89,17 @@ export default function SituacionAcademica(){
               {"Regular"}
             </strong>
             <span>
-              {"Unidades pendientes"}
+              {"Cursos pendientes"}
             </span>
             <strong>
-              {"Una unidad por recuperar"}
+              {"Un curso por recuperar"}
             </strong>
+          </div>
+          <div id="wfCondition" className="mi-student-extra">
+            <section className="mi-card">
+              <h2>Condición académica</h2>
+              <span className="mi-status ok">{periodoDemo.condicion}</span>
+            </section>
           </div>
         </article>
         <article className="ac-card">
@@ -106,7 +110,7 @@ export default function SituacionAcademica(){
             {"¿Qué se verifica?"}
           </h3>
           <p>
-            {"Secretaría Académica revisa la situación académica y administrativa: unidades desaprobadas, repitencia, reincorporaciones o convalidaciones cuando corresponda."}
+            {"Secretaría Académica revisa la situación académica y administrativa: cursos desaprobados, repitencia, reincorporaciones o convalidaciones cuando corresponda."}
           </p>
           <p>
             {"Los requisitos de Tesorería y Bienestar Estudiantil forman parte del procedimiento institucional."}
@@ -121,28 +125,28 @@ export default function SituacionAcademica(){
           {"Estado de requisitos"}
         </h3>
         <p>
-          {"Consulta el estado de cada requisito de matrícula según el ciclo y periodo lectivo."}
+          {"Consulta el estado de cada requisito según el ciclo académico."}
         </p>
         <label className="mc-period-control mc26-period">
-          {"Ciclo y periodo lectivo"}
+          {"Ciclo académico"}
           <select id="reqPeriodo" value={periodo} onChange={e => setPeriodo(e.target.value)}>
             <option value="2025-I">
-              {"Ciclo I · 2025-I"}
+              {"Ciclo I"}
             </option>
             <option value="2025-II">
-              {"Ciclo II · 2025-II"}
+              {"Ciclo II"}
             </option>
             <option value="2026-I">
-              {"Ciclo III · 2026-I"}
+              {"Ciclo III"}
             </option>
             <option value="2026-II">
-              {"Ciclo IV · 2026-II"}
+              {"Ciclo IV"}
             </option>
             <option value="2027-I">
-              {"Ciclo V · 2027-I"}
+              {"Ciclo V"}
             </option>
             <option value="2027-II">
-              {"Ciclo VI · 2027-II"}
+              {"Ciclo VI"}
             </option>
           </select>
         </label>
@@ -169,7 +173,7 @@ export default function SituacionAcademica(){
           </table>
         </div>
         <p className="ac-muted" id="reqResumen">
-          {`Ciclo ${CICLOS[PERIODOS.findIndex(p => p === periodo)]} · ${periodo} | ${requisitos.filter(r => ["Verificado", "No aplica"].includes(r.estado)).length} de ${requisitos.length} requisitos verificados o no aplicables.`}
+          {`Ciclo ${CICLOS[PERIODOS.findIndex(p => p === periodo)]} | Periodo lectivo ${periodoVisible(periodo)} | ${requisitos.filter(r => ["Verificado", "No aplica"].includes(r.estado)).length} de ${requisitos.length - Number(periodo===PERIODO_MATRICULA)} requisitos previos verificados.`}
         </p>
       </article>
     </section>

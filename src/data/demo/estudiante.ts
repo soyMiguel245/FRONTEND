@@ -15,8 +15,8 @@ export const PERSONAL = [
 
 export const ACADEMICA = [
   ["Programa de estudios", "Arquitectura de Plataformas y Servicios de TI"],
-  ["Plan de estudios", "2022"],
-  ["Periodo académico", "Ciclo I · 2025-I (cursado)"],
+  ["Plan de estudios", "Plan 2024 (2024–2026)"],
+  ["Periodo académico", "2026-2 - CICLO IV"],
   ["Condición académica", "Regular"],
   ["Institución", "IESTP Pampas – Tayacaja"],
 ] as const;

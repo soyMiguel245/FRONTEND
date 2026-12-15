@@ -1,0 +1,10 @@
+#academicApp .mc-schedule-cycle + .mc-schedule-cycle { margin-top: 1rem; }
+#academicApp .mc-schedule-title { margin-bottom: .5rem; }
+
+#academicApp .mc-week-table tbody tr { height:48px; }
+#academicApp .mc-week-table td.mc-schedule-class { padding:0; line-height:1.15; }
+#academicApp .mc-week-table .mc-schedule-name { display:block; line-height:1.22!important; font-size:11px; }
+#academicApp .mc-week-table [data-size="12"] { font-size:12px; }
+#academicApp .mc-week-table [data-size="10"] { font-size:10px; }
+#academicApp .mc-week-table [data-size="9"] { font-size:9px; }
+#academicApp .mc-week-table td.mc-schedule-class small { display:block; font-size:9px; margin:2px auto 4px; }

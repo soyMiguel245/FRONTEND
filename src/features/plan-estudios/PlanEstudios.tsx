@@ -1,46 +1,75 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { CATALOGO, CICLOS, PERIODOS, PROGRAMA, normalizar, opcionesPeriodos, type Ciclo, type PlanKey } from "@/data/demo/academicos";
+import PortalSectionIntro from "@/components/layout/PortalSectionIntro";
+
+import { useState } from "react";
+import { CondicionCurso } from "@/components/CondicionCurso";
+import { CATALOGO, RESULTADOS, CICLOS, PLANES_CONSULTA, normalizar, notaFinal, type Ciclo, type PlanKey } from "@/data/demo/academicos";
+
+function CiclosPlan({ plan, ciclos, busqueda, itinerario = false }: {
+  plan: PlanKey;
+  ciclos: readonly Ciclo[];
+  busqueda: string;
+  itinerario?: boolean;
+}) {
+  const grupos = ciclos.map(ciclo => ({
+    ciclo,
+    cursos: CATALOGO[plan][ciclo].map((nombre, indice) => ({ nombre, indice }))
+      .filter(curso => normalizar(curso.nombre).includes(normalizar(busqueda.trim()))),
+  })).filter(grupo => grupo.cursos.length > 0);
+
+  if (!grupos.length) return <p className="ac-muted">No se encontraron cursos.</p>;
+
+  return <div className="mc-plan-accordion" id={itinerario ? "mcPlanAcordeones" : "mc26PlanCompleto"}>
+    {grupos.map(({ ciclo, cursos }, posicion) => <details className="mc-cycle-details" key={ciclo} open={!itinerario || posicion === 0 || undefined}>
+      <summary><strong>Ciclo {ciclo}</strong><span className="mc-cycle-count">{cursos.length} unidades</span></summary>
+      <div className="ac-table-wrap"><table className="ac-table mc-plan-table">
+        <thead><tr><th>N.º</th><th>Curso</th>{!itinerario && <th>Asistencia</th>}<th>Nota</th><th>Condición</th></tr></thead>
+        <tbody>{cursos.map(({ nombre, indice }) => {
+          const nota = plan === "2024" ? notaFinal(ciclo, indice) : undefined;
+          const asistencia = plan === "2024" ? RESULTADOS[ciclo]?.asistencia[indice] : undefined;
+          return <tr key={nombre}><td>{String(indice + 1).padStart(2, "0")}</td><td>{nombre}</td>
+            {!itinerario && <td>{asistencia === undefined ? "—" : asistencia + "%"}</td>}
+            <td>{nota === undefined ? "—" : String(nota).padStart(2, "0")}</td>
+            <td>{plan === "2024" ? <CondicionCurso ciclo={ciclo} indice={indice} /> : "—"}</td></tr>;
+        })}</tbody>
+      </table></div>
+    </details>)}
+  </div>;
+}
+
+function SelectorPlan({ id, plan, cambiar }: { id: string; plan: PlanKey; cambiar: (plan: PlanKey) => void }) {
+  return <label>Plan de estudios<select id={id} value={plan} onChange={e => cambiar(e.target.value as PlanKey)}>
+    {PLANES_CONSULTA.map(item => <option key={item} value={item}>Plan {item} {item==="2024"?"(2024–2026)":"(2010–2023)"}</option>)}
+  </select></label>;
+}
 
 export default function PlanEstudios() {
-  const [plan, setPlan] = useState<PlanKey>("2022");
-  const [ciclo, setCiclo] = useState<Ciclo | "all">("all");
+  const [plan, setPlan] = useState<PlanKey>("2024");
   const [busqueda, setBusqueda] = useState("");
-  const filtradas = useMemo(() => CICLOS.flatMap(c => (ciclo === "all" || c === ciclo)
-    ? CATALOGO[plan][c].filter(u => normalizar(u).includes(normalizar(busqueda.trim())))
-      .map(u => ({ ciclo: c, unidad: u })) : []), [plan, ciclo, busqueda]);
+  const [planUnidades, setPlanUnidades] = useState<PlanKey>("2024");
+  const cursosVisibles = CICLOS.slice(0,4);
+  const total = CICLOS.flatMap(item => CATALOGO[plan][item]).filter(nombre => normalizar(nombre).includes(normalizar(busqueda.trim()))).length;
 
   return <section className="ac-section" id="ac-plan">
-    <div className="mc-section-intro"><h1 className="ac-heading">Plan de estudios</h1><p className="ac-lead">Consulta la estructura de unidades didácticas de tu plan de estudios.</p></div>
+    <PortalSectionIntro title="Plan de estudios" description="Consulta el itinerario curricular y las unidades de tu programa de estudios." />
     <article className="ac-card" id="itinerario">
-      <h3>Itinerario curricular</h3>
-      <p className="ac-muted">Consulta las unidades didácticas del itinerario curricular de tu programa.</p>
+      <p className="ac-muted">Consulta la malla curricular de cada plan, organizada en seis ciclos académicos. Los ciclos V y VI figuran como disponibles para consulta; no se aplican prerrequisitos. Todas las unidades sin calificación están disponibles. Créditos establecidos por periodo académico: 24.</p>
       <div className="ac-filter-grid">
-        <label>Programa de estudios<select id="plPrograma" value={plan} onChange={e => setPlan(e.target.value as PlanKey)}>
-          {(["2022", "2018"] as const).map(y => <option key={y} value={y}>{PROGRAMA} – Plan {y}</option>)}
-        </select></label>
-        <label>Periodo académico<select id="plPeriodo" value={ciclo} onChange={e => setCiclo(e.target.value as Ciclo | "all")}>
-          <option value="all">Todos los ciclos</option>{opcionesPeriodos.map(o => <option key={o.ciclo} value={o.ciclo}>{o.label}</option>)}
-        </select></label>
-        <label>Buscar unidad<input id="plBuscar" autoComplete="off" value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Buscar unidad didáctica" /></label>
+        <SelectorPlan id="plPrograma" plan={plan} cambiar={setPlan} />
+        <label>Buscar curso<input id="plBuscar" value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Buscar curso" /></label>
       </div>
-      <div className="ac-row ac-block-sm"><h3>Unidades didácticas</h3><span className="ac-status" id="plTotal">{filtradas.length} {filtradas.length === 1 ? "unidad" : "unidades"}</span></div>
-      <div className="ac-table-wrap"><table className="ac-table"><thead><tr><th>Ciclo</th><th>Unidad didáctica</th></tr></thead>
-        <tbody id="plTabla">{filtradas.length ? filtradas.map(({ ciclo: c, unidad }, i) => <tr key={`${c}-${unidad}-${i}`}><td>{c}</td><td>{unidad}</td></tr>) :
-          <tr><td colSpan={2} className="ac-center">No se encontraron unidades didácticas.</td></tr>}</tbody>
-      </table></div>
+      <div className="ac-row ac-block-sm"><h3>Organización curricular</h3><span className="ac-status" id="plTotal">{total} {total === 1 ? "unidad" : "unidades"}</span></div>
+      <CiclosPlan itinerario plan={plan} ciclos={CICLOS} busqueda={busqueda} />
     </article>
-    <article className="ac-card ac-block" id="unidades"><h3>Unidades didácticas</h3>
-      <p className="ac-muted">{PROGRAMA} – Plan 2022</p>
-      <div className="mc-history-groups" id="mc26PlanCompleto">
-        {CICLOS.map((c, i) => <section key={c}>
-          <div className="mc-history-heading"><strong>{PERIODOS[i]}</strong><span>Ciclo {c}</span></div>
-          <div className="ac-table-wrap"><table className="ac-table"><thead><tr><th>N.º</th><th>Unidad didáctica</th></tr></thead>
-            <tbody>{CATALOGO["2022"][c].map((nombre, j) => <tr key={nombre}><td>{String(j + 1).padStart(2, "0")}</td><td>{nombre}</td></tr>)}</tbody>
-          </table></div>
-        </section>)}
+    <article className="ac-card ac-block" id="unidades"><p>Consulta la condición individual de los cursos de tu plan.</p>
+
+      <div className="ac-filter-grid ac-block-sm">
+        <SelectorPlan id="udPrograma" plan={planUnidades} cambiar={setPlanUnidades} />
       </div>
+      <span className="ac-status">Consulta de unidades: ciclos I a IV ({cursosVisibles.reduce((n,c)=>n+CATALOGO[planUnidades][c].length,0)} unidades)</span>
+      <CiclosPlan plan={planUnidades} ciclos={cursosVisibles} busqueda="" />
+      <p className="mc-condition-legend">Consulta los ciclos I al IV sin cambiar de filtro. Los ciclos I, II y III están culminados; el IV está disponible para matrícula y aún no tiene notas.</p>
     </article>
   </section>;
 }

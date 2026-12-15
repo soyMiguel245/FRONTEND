@@ -1,0 +1,27 @@
+#academicApp .mc-fast-grid .mc-fast:nth-child(1){--tone:#245984;--tone-bg:#E6F0FA}
+#academicApp .mc-fast-grid .mc-fast:nth-child(2){--tone:#147B60;--tone-bg:#E3F5EC}
+#academicApp .mc-fast-grid .mc-fast:nth-child(3){--tone:#2563A6;--tone-bg:#E8F1FC}
+#academicApp .mc-fast-grid .mc-fast:nth-child(4){--tone:#A36B12;--tone-bg:#FFF2DA}
+#academicApp .mc-fast-grid .mc-fast:nth-child(5){--tone:#7053A6;--tone-bg:#F0ECFC}
+#academicApp .mc-fast-grid .mc-fast:nth-child(6){--tone:#A74468;--tone-bg:#FCEBF0}
+#academicApp .mc-fast-grid .mc-fast .mc-fast-icon{
+ background:var(--tone-bg)!important;color:var(--tone)!important;
+}
+#academicApp .mc-fast-grid .mc-fast .mc-fast-icon svg{color:inherit!important;stroke:currentColor!important}
+#academicApp .mc-fast-grid .mc-fast b{color:var(--tone)!important}
+#academicApp .mc-fast-grid .mc-fast:hover{border-color:var(--tone)!important;box-shadow:0 7px 20px rgba(13,42,73,.11)!important}
+
+#academicApp .mi-student-extra { margin-top:15px }
+#academicApp .mi-student-extra .campus-box {
+  margin:0 0 12px;
+  border:1px solid #dbe5eb;
+  border-radius:12px;
+  box-shadow:0 2px 9px #0b2c5406;
+  background:#fff;
+  padding:19px;
+}
+#academicApp .mi-student-extra h2 {font-size:17px;margin:0 0 13px}
+@media(max-width:720px){#academicApp .mi-student-extra .campus-box {padding:12px}}
+#academicApp .mc-greeting { background:#e7f4f2!important; }
+#academicApp .mc-greeting h1,
+#academicApp .mc-greeting .mc-welcome-icon { color:#064b52!important; line-height:1.2; }

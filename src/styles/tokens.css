@@ -1,7 +1,7 @@
 /* Variables institucionales compartidas del prototipo MiCAMPUS. */
 :root {
-  --mc-primary: #006b5e;
-  --mc-page-background: #f7f8fb;
+  --mc-primary: #c0000d;
+  --mc-page-background: #f7fafd;
   --mc-surface: #ffffff;
-  --mc-ink: #121622;
+  --mc-ink: #0b2c54;
 }

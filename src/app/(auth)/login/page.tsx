@@ -1,3 +1,3 @@
-import AuthFrame from "@/components/auth/AuthFrame";
+import "@/styles/integrado.css";
 import LoginForm from "./LoginForm";
-export default function LoginPage() { return <AuthFrame><LoginForm/></AuthFrame>; }
+export default function LoginPage() { return <LoginForm/>; }

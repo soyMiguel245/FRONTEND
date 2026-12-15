@@ -26,5 +26,7 @@ function check(file) {
   visiting.delete(absolute);
   visited.add(absolute);
 }
+check('src/app/globals.css');
 check('src/styles/portal.css');
+check('src/styles/integrado.css');
 console.log('OK: ' + count + ' hojas CSS enlazadas; archivos presentes y sin ciclos.');

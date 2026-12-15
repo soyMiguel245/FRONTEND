@@ -10,3 +10,26 @@
 #academicApp .mc-history-groups th:nth-child(3),#academicApp .mc-history-groups td:nth-child(3){width:22%;text-align:center}
 #academicApp .mc-history-groups .ac-table th{background:#e5eff9}
 #academicApp .mc-history-groups td{height:49px;vertical-align:middle}
+
+#academicApp .mc-history-course {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  width: 100%;
+  text-align: left;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+#academicApp #mcHistorialPanel .mc-history-filters {
+  display:grid;
+  grid-template-columns:minmax(125px, 1fr) minmax(180px, 5fr);
+  gap:16px;
+  margin:15px 0;
+}
+#academicApp .mc-history-filters label { font-size:14px; }
+@media(max-width:720px) {
+  #academicApp #mcHistorialPanel .mc-history-filters { grid-template-columns:1fr; }
+}

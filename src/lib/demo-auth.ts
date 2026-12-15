@@ -1,7 +1,9 @@
 // DEMOSTRACIÓN LOCAL. No utilizar este almacenamiento en producción.
 import { createHash, randomBytes, randomInt, scryptSync, timingSafeEqual } from "node:crypto";
 
-type User = { username: string; birthDate: string; email: string; salt: string; passwordHash: string };
+export type Role = "student" | "teacher";
+type Session = { username: string; role: Role; expires: number };
+type User = { role: Role; username: string; birthDate: string; email: string; salt: string; passwordHash: string };
 type Lock = { failed: number; until: number };
 type Challenge = { answer: number; until: number };
 type Recovery = {
@@ -15,14 +17,14 @@ export type DemoState = {
   challenges: Map<string, Challenge>;
   recoveries: Map<string, Recovery>;
   requests: Map<string, number[]>;
-  sessions: Map<string, string>;
+  sessions: Map<string, Session>;
 };
 
 declare global { var __micampusDemoState: DemoState | undefined; }
 const store = globalThis.__micampusDemoState ?? {
   users: new Map<string, User>(), locks: new Map<string, Lock>(),
   challenges: new Map<string, Challenge>(), recoveries: new Map<string, Recovery>(),
-  requests: new Map<string, number[]>(), sessions: new Map<string, string>(),
+  requests: new Map<string, number[]>(), sessions: new Map<string, Session>(),
 };
 globalThis.__micampusDemoState = store;
 
@@ -31,27 +33,31 @@ const safeEqual = (a: string, b: string) => a.length === b.length && timingSafeE
 function encryptPassword(password: string, salt: string) {
   return scryptSync(password, salt, 64).toString("hex");
 }
-function getDemoUser(): User | null {
+function getDemoUser(role: Role): User | null {
   if (process.env.NODE_ENV !== "development") return null;
-  const username = (process.env.DEMO_USER ?? "12345678").trim();
+  const teacher = role === "teacher";
+  const username = (teacher ? process.env.DEMO_TEACHER_USER ?? "87654321" : process.env.DEMO_USER ?? "12345678").trim();
+  if (teacher && username === (process.env.DEMO_USER ?? "12345678").trim()) return null;
   let user = store.users.get(username);
   if (!user) {
     const salt = randomBytes(16).toString("hex");
     user = {
-      username, birthDate: process.env.DEMO_BIRTHDATE ?? "2000-01-01",
-      email: process.env.DEMO_EMAIL ?? "", salt,
-      passwordHash: encryptPassword(process.env.DEMO_PASSWORD ?? "Demo1234!", salt),
+      role, username, birthDate: teacher ? process.env.DEMO_TEACHER_BIRTHDATE ?? "1985-01-01" : process.env.DEMO_BIRTHDATE ?? "2000-01-01",
+      email: teacher ? process.env.DEMO_TEACHER_EMAIL ?? "" : process.env.DEMO_EMAIL ?? "", salt,
+      passwordHash: encryptPassword(teacher ? process.env.DEMO_TEACHER_PASSWORD ?? "Docente9!" : process.env.DEMO_PASSWORD ?? "Demo1234!", salt),
     };
     store.users.set(username, user);
   }
   return user;
 }
 function userByName(name: string) {
-  getDemoUser();
+  getDemoUser("student");
+  getDemoUser("teacher");
   return store.users.get(name.trim());
 }
 function cleanup() {
   const now = Date.now();
+  for (const [id, session] of store.sessions) if (session.expires <= now) store.sessions.delete(id);
   for (const [id, challenge] of store.challenges) if (challenge.until < now) store.challenges.delete(id);
   for (const [id, recovery] of store.recoveries) if (recovery.expiresAt + 600_000 < now) store.recoveries.delete(id);
 }
@@ -66,15 +72,16 @@ export function checkChallenge(id: string, answer: unknown) {
   store.challenges.delete(id); // Uso único
   return !!current && Date.now() < current.until && String(current.answer) === String(answer).trim();
 }
-// Solo pedimos el reto matemático después de un intento fallido, como en Figma.
+// Solo pedimos el reto matemático tras tres intentos fallidos.
 // Esta regla se aplica en el servidor, no únicamente al renderizado del formulario.
 export function captchaRequired(username: string) {
   const attempt = store.locks.get(username.trim());
-  return !!attempt && attempt.failed > 0 && attempt.until <= Date.now();
+  return !!attempt && attempt.failed >= 3 && attempt.until === 0;
 }
 export function login(username: string, password: string) {
   const name = username.trim();
   const now = Date.now();
+  cleanup();
   const counter = store.locks.get(name) ?? { failed: 0, until: 0 };
   if (counter.until > now) return { ok: false as const, status: 423, error: "Acceso bloqueado temporalmente durante 15 minutos.", retryAfter: Math.ceil((counter.until - now) / 1000) };
   if (counter.until) { counter.failed = 0; counter.until = 0; }
@@ -92,11 +99,18 @@ export function login(username: string, password: string) {
   }
   store.locks.delete(name);
   const session = randomBytes(32).toString("hex");
-  store.sessions.set(hash(session), name);
-  return { ok: true as const, session };
+  if (!user) throw new Error("Cuenta no disponible");
+  store.sessions.set(hash(session), {username: name, role: user.role, expires: Date.now() + 3600000});
+  return { ok: true as const, session, role: user.role };
 }
 export function isLoggedIn(session?: string) {
-  return !!session && store.sessions.has(hash(session));
+  return !!sessionUser(session);
+}
+export function sessionUser(token?: string) {
+  if (!token || process.env.NODE_ENV !== "development") return;
+  const session = store.sessions.get(hash(token));
+  if (session && session.expires > Date.now()) return session;
+  logout(token);
 }
 export function logout(session?: string) {
   if (session) store.sessions.delete(hash(session));
@@ -187,11 +201,27 @@ export function resetPassword(id: string, token: string, nextPassword: string, c
   if (nextPassword !== confirm) return { ok: false as const, status: 400, error: "Las contraseñas no coinciden." };
   const user = userByName(rec.username);
   if (!user) return { ok: false as const, status: 404, error: "Usuario no encontrado." };
-  const salt = randomBytes(16).toString("hex");
-  user.salt = salt;
-  user.passwordHash = encryptPassword(nextPassword, salt);
-  store.recoveries.delete(id);
-  store.locks.delete(rec.username); // Identidad verificada: desbloquear la cuenta de demostración.
-  store.sessions.clear();
+  return updatePassword(user, nextPassword);
+}
+
+function updatePassword(user: User, password: string) {
+  user.salt = randomBytes(16).toString("hex");
+  user.passwordHash = encryptPassword(password, user.salt);
+  store.locks.delete(user.username);
+  for (const [key, rec] of store.recoveries) if (rec.username === user.username) store.recoveries.delete(key);
+  for (const [key, session] of store.sessions) if (session.username === user.username) store.sessions.delete(key);
   return { ok: true as const };
+}
+
+export function changePassword(token: string | undefined, current: string, next: string, confirm: string) {
+  const session = sessionUser(token);
+  const user = session && store.users.get(session.username);
+  if (!user) return {ok:false, status:401, error:"Sesión vencida."} as const;
+  if (!passwordPolicy(next) || next !== confirm || next === current)
+    return {ok:false, status:400, error:"Verifica la nueva contraseña y su confirmación. Debe ser distinta de la actual."} as const;
+  if (!safeEqual(user.passwordHash, encryptPassword(current, user.salt))) {
+    logout(token);
+    return {ok:false, status:401, error:"Contraseña incorrecta. Vuelve a iniciar sesión."} as const;
+  }
+  return updatePassword(user, next);
 }

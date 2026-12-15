@@ -1,9 +1,15 @@
 "use client";
+import {conRegistros} from "@/data/demo/escenario";
+import {requisitos} from "@/data/demo/periodo";
+import {fechaLocal} from "@/lib/academico";
+import { Aula, Avisos } from "@/components/Procesos";
 import { useRouter } from "next/navigation";
 import { ANCLAS, RUTAS } from "@/config/student-navigation";
+import { useMatriculaDemo } from "@/lib/use-matricula-demo";
 export default function Inicio(){
+  const [matricula] = useMatriculaDemo();
   const router=useRouter();
-  function go(g:string,i:number){ const url=RUTAS[g];if(url)router.push(url+((ANCLAS[g]??[])[i] ? "#"+(ANCLAS[g]??[])[i]:""));}
+  function go(g:string,i:number){ const url=RUTAS[g];if(url)router.push(url+((ANCLAS[g]??[])[i] ? "#"+(ANCLAS[g]??[])[i]:""), { scroll: false });}
   return (
     <section className="ac-section" id="ac-inicio">
       <div className="mc-greeting">
@@ -92,14 +98,14 @@ export default function Inicio(){
                 {"Mi matrícula"}
               </strong>
               <small>
-                {"Proceso y seguimiento"}
+                {"Proceso e historial de matrículas"}
               </small>
             </span>
             <b>
               {"›"}
             </b>
           </button>
-          <button className="mc-fast" data-mc-go="oferta:0" onClick={() => go("oferta", 0)}>
+          <button className="mc-fast" data-mc-go="oferta:1" onClick={() => go("oferta", 1)}>
             <span aria-hidden="true" className="mc-fast-icon">
               <svg fill="none" height="25" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="25">
                 <rect height="16" rx="2" width="18" x="3" y="5">
@@ -110,10 +116,10 @@ export default function Inicio(){
             </span>
             <span>
               <strong>
-                {"Cursos y horarios"}
+                {"Horarios y docentes"}
               </strong>
               <small>
-                {"Unidades didácticas y clases"}
+                {"Clases y asistencia"}
               </small>
             </span>
             <b>
@@ -132,7 +138,7 @@ export default function Inicio(){
                 {"Plan de estudios"}
               </strong>
               <small>
-                {"Itinerario curricular"}
+                {"Estructura curricular"}
               </small>
             </span>
             <b>
@@ -173,7 +179,7 @@ export default function Inicio(){
                 </h2>
               </div>
               <span className="mc-pill">
-                {"Último ciclo cursado: I"}
+                {"Último ciclo culminado: III"}
               </span>
             </div>
             <div className="mc-status-row">
@@ -186,10 +192,10 @@ export default function Inicio(){
             </div>
             <div className="mc-status-row">
               <span>
-                {"Programa de estudios"}
+                {"Plan de estudios"}
               </span>
               <strong>
-                {"Arquitectura de Plataformas y Servicios de TI – Plan 2022"}
+                {"Plan 2024 (2024–2026)"}
               </strong>
             </div>
             <div className="mc-status-row">
@@ -197,7 +203,7 @@ export default function Inicio(){
                 {"Periodo académico"}
               </span>
               <strong>
-                {"Ciclo I · 2025-I"}
+                {"2026-1 - CICLO III"}
               </strong>
             </div>
             <button className="mc-inline-link" data-mc-go="situacion:0" onClick={() => go("situacion", 0)}>
@@ -218,7 +224,7 @@ export default function Inicio(){
                 </h2>
               </div>
               <span className="mc-pill mc-pill-gold">
-                {"Requisitos por completar"}
+                {matricula.cupon ? "Cupón generado" : requisitos(fechaLocal(),!!matricula.encuestas.bienestar).every(r=>r.ok) ? "Requisitos verificados" : "Requisitos por completar"}
               </span>
             </div>
             <p className="mc-note">
@@ -234,7 +240,7 @@ export default function Inicio(){
               <span>
                 {"02"}
               </span>
-              {"Derecho de matrícula"}
+              {"Situación administrativa"}
             </div>
             <div className="mc-requirement">
               <span>
@@ -253,6 +259,18 @@ export default function Inicio(){
         <div className="mc-footer-note">
           {"© 2026 MiCAMPUS - IESTP Pampas – Tayacaja"}
         </div>
+      </div>
+      <div className="mi-student-extra">
+        <article className="mi-card campus-box">
+          <h2>Notificaciones y consultas</h2>
+          {conRegistros && <p>Bienestar Estudiantil · {matricula.encuestas.bienestar ? "Encuesta registrada." : "Completa la encuesta antes de realizar tu matrícula."}</p>}
+          <div className="mi-actions">
+            {!conRegistros && <button className="mi-btn secondary" disabled>Marcar avisos como leídos</button>}
+            <button className="mi-btn secondary" onClick={()=>router.push("/tramites?tipo=consulta#nuevo",{scroll:false})}>Enviar consulta</button>
+          </div>
+          {!conRegistros && <div className="mi-empty">No hay registros disponibles.</div>}
+        </article>
+        <Aula/><Avisos rol="student"/>
       </div>
     </section>
   );

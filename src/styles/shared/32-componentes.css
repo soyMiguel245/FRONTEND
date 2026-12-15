@@ -5,3 +5,62 @@
 #academicApp .mc-state-denied{background:#fde9e9;border-color:#f6b8b8;color:#a72d34}
 #academicApp .mc-state-unsubmitted{background:#eceff3;border-color:#cdd5df;color:#596575}
 #academicApp .mc-state-info{background:#e5f1fb;border-color:#b5d4ed;color:#225e8e}
+
+/* General content */
+#academicApp .mc-greeting{background:#EAF6FE!important;border-bottom:1px solid #D6E8F3!important;box-shadow:none!important;}
+#academicApp .mc-greeting h1{color:#0B2C54!important;}
+#academicApp .mc-greeting p{color:#5D7388!important;}
+#academicApp .mc-greeting .mc-welcome-icon{color:#C0000D!important;}
+#academicApp .mc-greeting-tag{background:#FFF1C8!important;border-color:#F2D26C!important;color:#916A00!important;}
+#academicApp .mc-section-title h2,
+#academicApp .ac-heading,
+#academicApp .mc-section-intro>.ac-heading,
+#academicApp .ac-card h3,
+#academicApp .mc-status-card h2{color:#0B2C54!important;}
+#academicApp .mc-section-title p,
+#academicApp .ac-lead,
+#academicApp .ac-muted,
+#academicApp .mc-note,
+#academicApp .mc-footer-note{color:#61788E!important;}
+#academicApp .mc-section-intro{background:#fff!important;border:1px solid #DCE6EF!important;box-shadow:0 2px 10px rgba(19,57,78,.04)!important;}
+#academicApp .mc-search-panel,
+#academicApp .mc-status-card,
+#academicApp .mc-fast,
+#academicApp .ac-card,
+#academicApp .mc-panel-lite,
+#academicApp .mc-history-groups>section,
+#academicApp .mc-record,
+#academicApp .mc-cycle-grid>div{background:#fff!important;border-color:#DCE6EF!important;box-shadow:0 4px 14px rgba(19,57,78,.04)!important;}
+#academicApp .mc-fast:hover{border-color:#A5DCFA!important;box-shadow:0 8px 20px rgba(91,162,205,.16)!important;}
+#academicApp .mc-fast-icon{background:#EAF4FB!important;color:#1C5783!important;}
+#academicApp .mc-fast b{color:#C0000D!important;}
+#academicApp .mc-history-heading span,
+#academicApp .mc-pill{background:#EAF4FB!important;color:#49687F!important;}
+#academicApp .mc-pill-gold,
+#academicApp .ac-status{background:#FFF2CD!important;color:#926A00!important;border:1px solid #F1D378!important;}
+#academicApp .mc-kicker,
+#academicApp .ac-card-brow{color:#C0000D!important;}
+#academicApp .mc-inline-link,
+#academicApp .ac-action.secondary{background:#EAF4FB!important;color:#0B2C54!important;}
+#academicApp .mc-inline-link:hover,
+#academicApp .ac-action.secondary:hover{background:#D8ECFB!important;}
+#academicApp .ac-action:not(.secondary){background:#007C78!important;color:#fff!important;}
+#academicApp .ac-action:not(.secondary):hover{background:#006b68!important;}
+#academicApp .ac-table th{background:#F5F9FD!important;color:#4A6076!important;}
+#academicApp .ac-table td,#academicApp .ac-table th{border-color:#DCE6EF!important;}
+#academicApp .mc-history-clickable:hover{background:#EEF7FD!important;}
+#academicApp .mc-history-clickable:focus-visible{outline:2px solid #A5DCFA!important;}
+#academicApp .mc-unit-detail{background:#F8FBFE!important;}
+#academicApp .mc-unit-detail-grid div{border-color:#E1E8EF!important;background:#fff!important;}
+#academicApp .mc-search-input:focus-within,
+#academicApp .input-wrapper:focus-within,
+#academicApp select:focus,
+#academicApp input:focus,
+#academicApp textarea:focus{outline:2px solid #A5DCFA!important;border-color:#A5DCFA!important;box-shadow:none!important;}
+#academicApp .ac-menu-toggle{color:#0B2C54!important;background:#EDF7FD!important;}
+#academicApp .ac-menu-toggle:hover{background:#D8ECFB!important;}
+/* 5. Acciones neutrales: hover azul claro, sin verde. */
+#academicApp .mc-inline-link:hover,#academicApp .ac-action.secondary:hover{background:#D5EBFC!important;color:#0B2C54!important}
+#academicApp .mc-submenu a:hover,#academicApp .ac-subnav:hover{background:rgba(255,255,255,.15)!important}
+#academicApp .ac-link{color:#C0000D!important}
+#academicApp .ac-link:hover{color:#99000B!important}

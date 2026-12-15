@@ -15,7 +15,7 @@ export default function RecoveryForm() {
   const [toast, setToast] = useState("");
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); setSubmitted(true);
-    if (!username.trim() || !birthDate) { setToast("Campo obligatorio. Completa los campos requeridos."); return; }
+    if (!username.trim() || !birthDate) { setToast("Ingresa tu usuario y selecciona tu fecha de nacimiento."); return; }
     setBusy(true);
     const result = await authApi({ action: "recovery-start", username, birthDate });
     setBusy(false);
@@ -26,11 +26,9 @@ export default function RecoveryForm() {
   return <><div className={styles.card}><h2 className={styles.cardTitle}>Recuperar contraseña</h2><p className={styles.cardSubtitle}>Ingresa tu usuario y fecha de nacimiento para recuperar tu cuenta institucional.</p>
     <form onSubmit={submit} noValidate>
       <label className={styles.label} htmlFor="recovery-user">Usuario</label>
-      <div className={styles.field}><UserIcon className={styles.fieldIcon}/><input id="recovery-user" className={styles.input} placeholder="Ingrese su usuario" value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" /></div>
-      {submitted && !username.trim() && <p className={styles.error}>Ingrese su usuario.</p>}
+      <div className={styles.field}><UserIcon className={styles.fieldIcon}/><input id="recovery-user" aria-invalid={submitted && !username.trim()} className={styles.input} placeholder="Ingrese su usuario" value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" /></div>
       <label className={styles.label} htmlFor="birth-date">Fecha de nacimiento</label>
-      <div className={styles.field}><CalendarIcon className={styles.fieldIcon}/><input id="birth-date" className={`${styles.input} ${styles.dateInput}`} type="date" value={birthDate} onChange={e => setBirthDate(e.target.value)}/></div>
-      {submitted && !birthDate && <p className={styles.error}>Seleccione su fecha de nacimiento.</p>}
+      <div className={styles.field}><CalendarIcon className={styles.fieldIcon}/><input id="birth-date" aria-invalid={submitted && !birthDate} className={`${styles.input} ${styles.dateInput}`} type="date" value={birthDate} onChange={e => setBirthDate(e.target.value)}/></div>
       <button className={styles.primaryButton} disabled={busy} type="submit">{busy ? "Enviando…" : "Enviar código"}</button>
     </form><Link className={styles.backLink} href="/login">Volver al inicio de sesión</Link></div>
     <Toast message={toast} onClose={() => setToast("")}/>
