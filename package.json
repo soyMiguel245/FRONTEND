@@ -14,7 +14,8 @@
     "test:matricula": "node scripts/test-matricula-perfil.cjs",
     "test:architecture": "node scripts/test-micampus-architecture.cjs",
     "test:registros": "node scripts/test-registros.cjs && node scripts/test-demo-http.cjs",
-    "test:all": "npm run test:architecture && npm run test:portal && npm run test:academico && npm run test:matricula && npm run test:auth && npm run test:registros && npm run typecheck",
+    "test:gestion": "node scripts/test-gestion-institucional.cjs",
+    "test:all": "npm run test:architecture && npm run test:portal && npm run test:academico && npm run test:matricula && npm run test:auth && npm run test:registros && npm run test:gestion && npm run typecheck",
     "check:css": "node scripts/check-css-integrity.cjs",
     "verify": "npm run check:css && npm run test:all && npm run lint && npm run build"
   },
