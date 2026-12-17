@@ -70,7 +70,7 @@ export default function LoginForm() {
 
     if (result.ok) {
       limpiarDatosDemo();
-      if(result.role!=="student" && result.role!=="teacher") return setToast("Rol no habilitado.");
+      if(result.role!=="student" && result.role!=="teacher" && result.role!=="secretary" && result.role!=="cash" && result.role!=="well") return setToast("Rol no habilitado.");
       router.replace(roles[result.role].home);
       router.refresh();
       return;

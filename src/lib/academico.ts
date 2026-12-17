@@ -17,7 +17,8 @@ export type DatosPortal={
   recursos:{cargaId:string;titulo:string;documento:Adjunto}[];
   personal?:Contacto;hogar?:Socio;sustento?:Adjunto;
   contacto?:{correo:string;celular:string};casos:Caso[];leidos:string[];
-  recibos:{id:string;cupon:string;operacion:string;fecha:string;importe:number;documento:Adjunto;observacion?:string}[];
+  confirmacion?:string; revisionEncuesta?:string;
+  recibos:{verificacion?:string;id:string;cupon:string;operacion:string;fecha:string;importe:number;documento:Adjunto;observacion?:string}[];
 };
 export type Operacion =
  | {accion:"personal";valor:Contacto}

@@ -1,0 +1,214 @@
+"use client";
+import { useState } from "react";
+import { Card, Table } from "@/components/layout/Integrated";
+import ChangePassword from "@/components/auth/ChangePassword";
+import { catalogoAreas } from "@/data/demo/catalogo-areas";
+import type { Resultado, Area, Fila } from "@/lib/gestion";
+import { descargarDocumento } from "@/lib/documentos";
+import { roles } from "@/config/roles";
+import css from "./gestion.module.css";
+
+const programas = Object.keys(catalogoAreas);
+export function Catalogo() {
+  const [programa, cambiar] = useState(programas[0]),
+    [ciclo, elegir] = useState("I");
+  const plan = catalogoAreas[programa];
+  return (
+    <Card title="Catálogo curricular">
+      <div className={css.form}>
+        <label>
+          Programa de estudios
+          <select
+            className="mi-input"
+            value={programa}
+            onChange={(e) => {
+              cambiar(e.target.value);
+              elegir(Object.keys(catalogoAreas[e.target.value])[0]);
+            }}
+          >
+            {programas.map((p) => (
+              <option key={p}>{p}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Ciclo
+          <select
+            className="mi-input"
+            value={ciclo}
+            onChange={(e) => elegir(e.target.value)}
+          >
+            {Object.keys(plan).map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <p className="mi-note">
+        Unidades didácticas de los periodos 2026-1 y 2026-2.
+      </p>
+      <Table
+        head={["N.º", "Unidad didáctica"]}
+        rows={(plan[ciclo] ?? []).map((x, i) => [i + 1, x])}
+      />
+    </Card>
+  );
+}
+export function Perfil({
+  datos,
+  rol,
+  guardar,
+  ocupado,
+}: {
+  datos: Resultado;
+  rol: Area;
+  guardar: (form: FormData) => Promise<void>;
+  ocupado: boolean;
+}) {
+  return (
+    <>
+      <Card title="Datos personales">
+        <form
+          key={datos.version}
+          className={css.form}
+          onSubmit={(e) => {
+            e.preventDefault();
+            void guardar(new FormData(e.currentTarget));
+          }}
+        >
+          <input type="hidden" name="accion" value="Guardar perfil" />
+          <input type="hidden" name="version" value={datos.version} />
+          <label>
+            Nombre de usuario
+            <input
+              className="mi-input"
+              name="nombre"
+              required
+              maxLength={90}
+              defaultValue={datos.perfil?.nombre ?? roles[rol].label}
+            />
+          </label>
+          <label>
+            Correo electrónico
+            <input
+              className="mi-input"
+              name="correo"
+              type="email"
+              maxLength={120}
+              defaultValue={datos.perfil?.correo}
+            />
+          </label>
+          <label>
+            Teléfono
+            <input
+              className="mi-input"
+              name="telefono"
+              type="tel"
+              maxLength={18}
+              defaultValue={datos.perfil?.telefono}
+            />
+          </label>
+          <button className="mi-btn" disabled={ocupado}>
+            Guardar cambios
+          </button>
+        </form>
+      </Card>
+      <Card title="Seguridad">
+        <ChangePassword />
+      </Card>
+    </>
+  );
+}
+export function Alta() {
+  return (
+    <>
+      <label>
+        DNI
+        <input
+          className="mi-input"
+          name="dni"
+          required
+          inputMode="numeric"
+          pattern="[0-9]{8}"
+          maxLength={8}
+        />
+      </label>
+      <label>
+        Nombres y apellidos
+        <input className="mi-input" name="nombre" required maxLength={90} />
+      </label>
+      <label>
+        Programa
+        <select className="mi-input" required name="programa">
+          {programas.map((p) => (
+            <option key={p}>{p}</option>
+          ))}
+        </select>
+      </label>
+    </>
+  );
+}
+export function Resumen({ rol, filas }: { rol: Area; filas: Fila[] }) {
+  const bienestar = rol === "well";
+  const head = bienestar
+    ? ["Programa", "Completadas", "Pendientes"]
+    : ["Programa", "Matrículas registradas", "Notas publicadas"];
+  const completa = Number(
+    filas.some((f) => f.id === "bienestar" && f.estado !== "Pendiente"),
+  );
+  const rows = bienestar
+    ? [[programas[3], String(completa), String(1 - completa)]]
+    : programas.map((p, i) => [
+        p,
+        String(
+          i === 3
+            ? filas.filter(
+                (f) => f.vista === "enroll" && f.estado === "Confirmada",
+              ).length
+            : 0,
+        ),
+        String(
+          i === 3
+            ? filas.filter(
+                (f) => f.vista === "records" && f.estado === "Publicado",
+              ).length
+            : 0,
+        ),
+      ]);
+  const titulo = bienestar
+    ? "Cumplimiento de bienestar"
+    : "Resumen del periodo";
+  function exportar() {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob(
+        ["\ufeff" + [head, ...rows].map((r) => r.join(";")).join("\r\n")],
+        { type: "text/csv" },
+      ),
+    );
+    a.download = titulo + ".csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  return (
+    <Card title={titulo}>
+      <Table head={head} rows={rows} />
+      <div className="mi-actions">
+        <button className="mi-btn" onClick={exportar}>
+          Exportar CSV
+        </button>
+        <button
+          className="mi-btn secondary"
+          onClick={() =>
+            descargarDocumento(
+              titulo,
+              [head, ...rows].map((r) => r.join(" · ")),
+            )
+          }
+        >
+          Reporte PDF
+        </button>
+      </div>
+    </Card>
+  );
+}

@@ -1,7 +1,7 @@
 // DEMOSTRACIÓN LOCAL. No utilizar este almacenamiento en producción.
 import { createHash, randomBytes, randomInt, scryptSync, timingSafeEqual } from "node:crypto";
 
-export type Role = "student" | "teacher";
+export type Role = import("@/config/roles").ActiveRole;
 type Session = { username: string; role: Role; expires: number };
 type User = { role: Role; username: string; birthDate: string; email: string; salt: string; passwordHash: string };
 type Lock = { failed: number; until: number };
@@ -35,6 +35,15 @@ function encryptPassword(password: string, salt: string) {
 }
 function getDemoUser(role: Role): User | null {
   if (process.env.NODE_ENV !== "development") return null;
+  if (role !== "student" && role !== "teacher") {
+    const username = {secretary:"11111111", cash:"22222222", well:"33333333"}[role];
+    if (!store.users.has(username)) {
+      const salt = randomBytes(16).toString("hex");
+      store.users.set(username, {role,username,salt,email:"",birthDate:"",
+        passwordHash:encryptPassword("Contr@26",salt)});
+    }
+    return store.users.get(username) ?? null;
+  }
   const teacher = role === "teacher";
   const username = (teacher ? process.env.DEMO_TEACHER_USER ?? "87654321" : process.env.DEMO_USER ?? "12345678").trim();
   if (teacher && username === (process.env.DEMO_USER ?? "12345678").trim()) return null;
@@ -53,6 +62,9 @@ function getDemoUser(role: Role): User | null {
 function userByName(name: string) {
   getDemoUser("student");
   getDemoUser("teacher");
+  getDemoUser("secretary");
+  getDemoUser("cash");
+  getDemoUser("well");
   return store.users.get(name.trim());
 }
 function cleanup() {

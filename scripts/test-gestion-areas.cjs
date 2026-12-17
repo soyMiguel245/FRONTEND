@@ -1,0 +1,107 @@
+const assert = require("node:assert/strict");
+const cargar = require("./cargar-demo.cjs");
+const { NextRequest } = require("next/server");
+process.env.NODE_ENV = "development";
+const auth = cargar("lib/demo-auth");
+const api = cargar("app/api/demo-gestion/route");
+const { registrar, consultar } = cargar("lib/gestion");
+const { inicial } = cargar("lib/demo-registros");
+cargar("lib/academico").fechaLocal = () => "2026-12-17";
+const ctx = {
+  est: inicial("student"),
+  doc: inicial("teacher"),
+  libro: { version: 0, movimientos: [] },
+};
+function enviar(rol, id, accion, version = consultar(rol, ctx).version) {
+  const form = new FormData();
+  for (const [k, v] of Object.entries({
+    id,
+    accion,
+    version,
+    referencia: "Ref " + id,
+    importe: "12.50",
+    concepto: "Materiales",
+    fecha: "2026-11-02",
+  }))
+    form.set(k, v);
+  registrar(rol, ctx, form);
+}
+async function test() {
+  const alta = new FormData();
+  for (const [k, v] of Object.entries({
+    accion: "Registrar ingresante",
+    dni: "10000009",
+    nombre: "Estudiante de prueba",
+    programa: "Electricidad Industrial",
+    referencia: "ACTA-12",
+    version: consultar("secretary", ctx).version,
+  }))
+    alta.set(k, v);
+  assert.throws(() => registrar("cash", ctx, alta));
+  registrar("secretary", ctx, alta);
+  alta.set("version", consultar("secretary", ctx).version);
+  assert.throws(() => registrar("secretary", ctx, alta), /DNI/);
+  assert(!consultar("well", ctx).filas.some((f) => f.id === "10000009"));
+  const origin = "http://localhost:3093";
+  async function leer(rol, token = "") {
+    return (
+      await api.GET(
+        new NextRequest(origin + "/api/demo-gestion?rol=" + rol, {
+          headers: { cookie: "micampus_session=" + token },
+        }),
+      )
+    ).status;
+  }
+  assert.equal(await leer("cash"), 401);
+  const areas = ["secretary", "cash", "well"];
+  for (const [i, rol] of areas.entries()) {
+    const sesion = auth.login(String(i + 1).repeat(8), "Contr@26");
+    assert.equal(sesion.role, rol);
+    for (const destino of areas)
+      assert.equal(
+        await leer(destino, sesion.session),
+        destino === rol ? 200 : 403,
+      );
+    auth.logout(sesion.session);
+    assert.equal(await leer(rol, sesion.session), 401);
+  }
+  ctx.est.matricula = {
+    seleccion: ["BD04"],
+    encuestas: { bienestar: ["Sí", "Sí", "No"] },
+    cupon: { codigo: "MAT-1", importe: 120, descuento: 0 },
+  };
+  ctx.est.recibos.push({
+    id: "P1",
+    operacion: "OP1",
+    cupon: "MAT-1",
+    importe: 110,
+    documento: { id: "1", nombre: "a.pdf" },
+  });
+  assert.throws(() => enviar("secretary", "MAT-01", "Confirmar matrícula"));
+  assert.throws(() => enviar("cash", "P1", "Acreditar"));
+  ctx.est.recibos[0].importe = 120;
+  assert.throws(() => enviar("well", "P1", "Acreditar"));
+  enviar("cash", "P1", "Acreditar");
+  assert.throws(() => enviar("cash", "P1", "Acreditar"));
+  assert.equal(consultar("cash", ctx).saldo, 120);
+  enviar("secretary", "MAT-01", "Confirmar matrícula");
+  enviar("well", "bienestar", "Registrar revisión");
+  ctx.doc.actas.A = {
+    estado: "En revisión",
+    notas: { a: { ue1: "13", ue2: "15", final: "14" } },
+    historial: [],
+  };
+  enviar("secretary", "A", "Publicar");
+  assert.throws(() => enviar("secretary", "A", "Observar"));
+  assert.throws(() => enviar("cash", "R", "Ingreso", "0-0-0"));
+  enviar("cash", "R", "Ingreso");
+  assert.throws(() => enviar("cash", "R", "Ingreso"));
+  assert.equal(consultar("cash", ctx).saldo, 132.5);
+  console.log(
+    "OK: acceso cruzado, revocación, pago, matrícula, encuesta, acta, duplicados y versiones.",
+  );
+}
+test().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

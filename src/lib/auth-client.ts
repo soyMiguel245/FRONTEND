@@ -46,7 +46,7 @@ function parseApiResult(value: unknown): ApiResult | null {
 
 function validSuccess(payload: Acceso, result: ApiResult) {
   if (!result.ok) return true;
-  if (payload.action === "login") return result.role === "student" || result.role === "teacher";
+  if (payload.action === "login") return result.role === "student" || result.role === "teacher" || result.role === "secretary" || result.role === "cash" || result.role === "well";
   if (payload.action === "recovery-start" || payload.action === "recovery-resend") {
     return typeof result.id === "string" && result.id.length > 0
       && Number.isFinite(result.expiresAt) && Number.isFinite(result.nextSendAt)

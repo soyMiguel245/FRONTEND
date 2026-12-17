@@ -13,6 +13,9 @@ export function Table({head,rows}:{head:string[];rows:ReactNode[][]}) {
 }
 
 const paths = {
+  users:"M12 21v-3a5 5 0 0 0-10 0v3M10 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M15 5a3 3 0 0 1 0 6m1 3q6 0 6 7",
+  wallet:"M3 6h18v14H3V6l15-3v3m3 5h-6v4h6",
+  chart:"M3 3v18h18M8 17v-5m5 5V6m5 11V9",
   home:"M3 10 12 3l9 7v11h-7v-7h-4v7H3Z",
   book:"M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15",
   cal:"M3 5h18v16H3ZM7 3v4m10-4v4M3 10h18",

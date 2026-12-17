@@ -136,6 +136,7 @@ export function aplicar(d:DatosPortal,rol:ActiveRole,op:Operacion,docs:Adjunto[]
       break;
     }
     case "recibo":{
+      exigir(!d.recibos.some(r=>r.verificacion),"El pago ya fue acreditado.");
       const cupon=d.matricula.cupon;
       exigir(cupon && op.cupon===cupon.codigo,"Cupón no encontrado.");
       exigir(!d.recibos.some(r=>r.operacion===op.operacion && r.fecha===op.fecha && r.importe===op.importe && r.documento.nombre===docs[0]?.nombre),"Ya presentaste este comprobante.");

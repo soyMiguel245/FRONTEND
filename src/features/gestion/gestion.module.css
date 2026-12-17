@@ -1,0 +1,20 @@
+.form {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: #f1f8f8;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+.form label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.text {
+  white-space: normal;
+  min-width: 160px;
+  max-width: 400px;
+  overflow-wrap: anywhere;
+}

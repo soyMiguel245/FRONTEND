@@ -14,6 +14,7 @@ async function atender(req:NextRequest){
   if(process.env.NODE_ENV!=="development")return json({},404);
   const sesion=sessionUser(req.cookies.get("micampus_session")?.value);
   if(!sesion)return json({error:"Sesión vencida."},401);
+  if(sesion.role!=="student" && sesion.role!=="teacher")return json({},403);
   const key=[sesion.role,sesion.username,conRegistros].join(":");
   const cuenta=cuentas.get(key)??{datos:inicial(sesion.role),archivos:new Map<string,File>()};
   cuenta.datos.matricula ??= inicial(sesion.role).matricula;
