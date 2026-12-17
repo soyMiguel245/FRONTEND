@@ -87,7 +87,7 @@ export default function MatriculaSeguimiento() {
       <ProcesoMatricula datos={matricula} actualizar={actualizar} />
       <details className="ac-block"><summary>Etapas y consultas de matrícula</summary><div className="ac-process">{ETAPAS.map((e, i) => <article key={e.titulo} className={`mc-process-tone-${i + 1}`}>
         <span aria-label={`Etapa ${i + 1}`}>{String(i + 1).padStart(2, "0")}</span>
-        <div><h4>{e.titulo}</h4><p>{i===2&&matricula.encuestas.bienestar?"Encuesta registrada":i===4&&cupon?"Prematrícula registrada":i===1&&comprobante?"Comprobante en revisión":e.estado}</p>{"href" in e && e.href
+        <div><h4>{e.titulo}</h4><p>{i===2&&matricula.encuestas.bienestar?"Encuesta registrada":i===4&&datos.confirmacion?"Matrícula confirmada":i===4&&cupon?"Prematrícula registrada":i===1&&comprobante?.verificacion?"Pago verificado":i===1&&comprobante?.observacion?"Pago observado":i===1&&comprobante?"Comprobante en revisión":e.estado}</p>{"href" in e && e.href
           ? <Link className="ac-link" href={e.href}>{e.texto}</Link>
           : <span className="ac-info">{i===4&&cupon?"En revisión":"Pendiente"}</span>}</div>
       </article>)}</div></details>
@@ -101,7 +101,7 @@ export default function MatriculaSeguimiento() {
           </select>
         </label>
         <div id="pagoVista" className="mc-record">
-          <Resumen titulo="Derecho de matrícula" estado={pagoPrevio ? "Verificado" : presentado ? "En revisión" : "Pendiente"} campos={[
+          <Resumen titulo="Derecho de matrícula" estado={pagoPrevio || presentado?.verificacion ? "Verificado" : presentado?.observacion ? "Corregir" : presentado ? "En revisión" : "Pendiente"} campos={[
             ["Periodo lectivo", periodoVisible(pagoPeriodo)], ["Ciclo", "Ciclo "+cicloDe(pagoPeriodo)],
             ["Código de cupón", pagoPrevio?.codigo ?? (pagoPeriodo===PERIODO_MATRICULA ? cupon?.codigo : undefined) ?? "—"],
             ["Importe a pagar", pagoPrevio ? soles(IMPORTE_MATRICULA) : pagoPeriodo===PERIODO_MATRICULA && cupon ? soles(cupon.importe) : "—"],
@@ -114,8 +114,8 @@ export default function MatriculaSeguimiento() {
         {pagoPeriodo === PERIODO_MATRICULA && cupon && <div className="mc-gestion-box">
           <h4>Comprobante de pago</h4>
           {recibos.map(r=><p key={r.id}>{r.fecha} · {r.operacion} · {soles(r.importe)} · <Archivo doc={r.documento}/></p>)}
-          {comprobante && <p role="status">{comprobante.operacion} · <Archivo doc={comprobante.documento}/> · {comprobante.observacion ?? "En revisión por Caja"}</p>}
-          <form className="ac-form" onSubmit={async e=>{
+          {comprobante && <p role="status">{comprobante.operacion} · <Archivo doc={comprobante.documento}/> · {comprobante.verificacion ? "Verificado · "+comprobante.verificacion : comprobante.observacion ?? "En revisión por Caja"}</p>}
+          {!comprobante?.verificacion && <form className="ac-form" onSubmit={async e=>{
             e.preventDefault();
             const fd = new FormData(e.currentTarget);
             const archivo = fd.get("archivo");
@@ -136,7 +136,7 @@ export default function MatriculaSeguimiento() {
             <p>Demostración · Usa únicamente documentos ficticios. El registro no confirma el pago.</p>
             <button className="ac-action" disabled={busy}>{comprobante?"Corregir comprobante":"Registrar comprobante"}</button>
             {error && <p role="alert">{error}</p>}
-          </form>
+          </form>}
         </div>}
         {cupon && <>
         <p className="mc-hint">Las solicitudes de descuento se presentan desde «Mis trámites».</p>
@@ -165,16 +165,18 @@ export default function MatriculaSeguimiento() {
         <th>Periodo lectivo</th><th>Ciclo</th><th>Solicitud</th><th>Estado</th><th>Situación académica</th><th>Matrícula</th>
       </tr></thead><tbody id="matriculaTabla">{PERIODOS.slice(0,4).map(p => {
         const anterior = matriculaPrevia(p);
+        const verificado = !!anterior || (p===PERIODO_MATRICULA && !!comprobante?.verificacion);
         const tieneCupon = p === PERIODO_MATRICULA && Boolean(cupon);
         return <tr key={p}>
         <td>{periodoVisible(p)}</td><td>{cicloDe(p)}</td><td>{p === PERIODO_MATRICULA ? cupon?.codigo ?? "—" : anterior?.codigo ?? "—"}</td>
-        <td><span className={`mc-state-badge ${anterior ? "mc-state-ok" : "mc-state-unsubmitted"}`}>{anterior ? "Pagado" : "Pendiente"}</span></td>
-        <td>{tieneCupon ? comprobante?.observacion ?? (comprobante ? "Comprobante en revisión" : "Pendiente de pago y confirmación") : anterior ? "Matrícula registrada" : "Disponible para iniciar matrícula"}</td>
+        <td><span className={`mc-state-badge ${verificado ? "mc-state-ok" : "mc-state-unsubmitted"}`}>{verificado ? "Pagado" : "Pendiente"}</span></td>
+        <td>{tieneCupon && datos.confirmacion ? "Matrícula registrada" : tieneCupon && verificado ? "Pago acreditado · Pendiente de Secretaría" : tieneCupon ? comprobante?.observacion ?? (comprobante ? "Comprobante en revisión" : "Pendiente de pago y confirmación") : anterior ? "Matrícula registrada" : "Disponible para iniciar matrícula"}</td>
         <td className="mc-doc-actions">
           <button className="ac-action secondary" type="button" disabled={!anterior && !tieneCupon} onClick={() => abrir("cupon", p)}>Ver cupón</button>
-          <button className="ac-action secondary" type="button" disabled={!anterior} onClick={() => abrir("constancia", p)}>Ver constancia</button>
+          <button className="ac-action secondary" type="button" disabled={!anterior && !(tieneCupon && datos.confirmacion)} onClick={() => abrir("constancia", p)}>Ver constancia</button>
         </td>
       </tr>; })}</tbody></table></div>
+      {matricula.antecedentes?.map(a=><p key={a.periodo}>Antecedente {a.periodo} · Ciclo {a.ciclo} · {a.referencia} · {a.unidades}</p>)}
     </article>
     {error && <p role="alert">{error}</p>}
     <dialog id="mcEnrollmentDialog" ref={dialogo} aria-labelledby="mcDialogTitle">
@@ -195,11 +197,12 @@ export default function MatriculaSeguimiento() {
         {error && <p role="alert">{error}</p>}
       </form> : documento && <div className="mc-gestion-box">
         <h4>IESTP Pampas – Tayacaja</h4><p><strong>{documento.codigo}</strong></p>
+        {!previo && datos.confirmacion && vista==="constancia" && <button className="ac-action secondary" type="button" onClick={()=>descargarDocumento("Ficha de matrícula demo "+periodoDocumento,[documento.codigo,"Referencia "+datos.confirmacion,...matricula.seleccion])}>Descargar ficha</button>}
         {previo && vista==="constancia" && <button className="ac-action secondary" onClick={()=>descargarDocumento("Ficha de matrícula "+periodoDocumento,["VALERIA QUISPE HUAMÁN","Ciclo "+cicloDe(periodoDocumento),previo.codigo,"Matrícula registrada","Pago verificado · "+previo.operacion])}>Descargar ficha</button>}
         <p>Estudiante: VALERIA QUISPE HUAMÁN</p><p>Periodo lectivo: {periodoDocumento} · Ciclo {cicloDe(periodoDocumento)}</p>
         {vista === "constancia" ? <p>Matrícula registrada.</p> : <><p>Importe regular: {soles(IMPORTE_MATRICULA)}</p>
         <p>Descuento: {soles(documento.descuento)}</p><h4>Total: {soles(documento.importe)}</h4>
-        <p>{previo ? "Pago verificado." : "Presenta este código en Tesorería para realizar el pago presencial."}</p></>}
+        <p>{previo || comprobante?.verificacion ? "Pago verificado." : "Presenta este código en Tesorería para realizar el pago presencial."}</p></>}
       </div>}
     </dialog>
   </section>;

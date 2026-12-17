@@ -105,3 +105,123 @@ test().catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });
+
+function probarIntegracion() {
+  const entorno = {
+    est: inicial("student"),
+    doc: inicial("teacher"),
+    libro: { version: 0, movimientos: [] },
+  };
+  const enviar = (rol, accion, campos) => {
+    const f = new FormData();
+    for (const [k, v] of Object.entries({
+      ...campos,
+      accion,
+      version: consultar(rol, entorno).version,
+    }))
+      f.set(k, v);
+    registrar(rol, entorno, f);
+  };
+  const calendario = {
+    inicio: "2026-07-01",
+    fin: "2026-12-31",
+    extraInicio: "2027-01-01",
+    extraFin: "2027-01-20",
+  };
+  assert.throws(() => enviar("cash", "Calendario", calendario));
+  assert.throws(() =>
+    enviar("secretary", "Calendario", { ...calendario, fin: "2027-01-01" }),
+  );
+  enviar("secretary", "Calendario", calendario);
+  assert.deepEqual(entorno.est.matricula.calendario, calendario);
+  const curso = cargar("data/demo/docente").carga[0].id;
+  enviar("secretary", "Cierre", { curso, dia: "2026-12-22" });
+  assert.equal(entorno.doc.cierres[curso], "2026-12-22");
+  const anterior = {
+    periodo: "2026-1",
+    ciclo: "III",
+    referencia: "A-99",
+    unidades: "Sistemas",
+  };
+  enviar("secretary", "Antecedente", anterior);
+  assert.throws(() => enviar("secretary", "Antecedente", anterior));
+  const caso = {
+    id: "EXP-12",
+    area: "Secretaría Académica",
+    tipo: "Constancia de notas",
+    asunto: "Ejemplo",
+    detalle: "Prueba",
+    documentos: [],
+    periodo: "2026-II",
+    historial: [],
+    estado: "En evaluación",
+  };
+  entorno.est.casos.push(caso);
+  const paso = { id: caso.id, referencia: "Conforme" };
+  enviar("secretary", "Aceptar", paso);
+  assert.equal(caso.area, "Caja");
+  assert.throws(() => enviar("cash", "Aceptar", paso));
+  enviar("cash", "Aceptar", { ...paso, monto: "0", recibo: "Sin costo" });
+  assert.equal(caso.area, "Secretaría Académica");
+  enviar("secretary", "Aceptar", paso);
+  assert.equal(caso.estado, "Aceptado");
+  const apoyo = {
+    ...caso,
+    id: "EXP-13",
+    etapa: 0,
+    area: "Bienestar Estudiantil",
+    tipo: "Apoyo económico",
+    estado: "En evaluación",
+    historial: [],
+    documentos: [{ id: "D1", nombre: "sustento.pdf" }],
+  };
+  entorno.est.casos.push(apoyo);
+  const beneficio = {
+    id: apoyo.id,
+    referencia: "Informe",
+    porcentaje: "25",
+    vence: "2026-12-31",
+  };
+  assert.throws(() =>
+    enviar("well", "Aceptar", { ...beneficio, porcentaje: "120" }),
+  );
+  enviar("well", "Aceptar", beneficio);
+  const { aplicar } = cargar("lib/demo-registros");
+  for (let paso = 1; paso <= 3; paso++)
+    aplicar(
+      entorno.est,
+      "student",
+      {
+        accion: "matricula",
+        valor: {
+          paso,
+          seleccion: ["DA04"],
+          cupon: paso === 3 ? {} : undefined,
+          beneficio: "fut",
+          encuestas: { bienestar: ["Sí", "Sí", "Sí"] },
+        },
+      },
+      [],
+      "2026-12-17",
+    );
+  const cupon = entorno.est.matricula.cupon;
+  assert.equal(cupon.importe, 90);
+  entorno.est.recibos.push({
+    id: "R1",
+    cupon: cupon.codigo,
+    importe: 90,
+    operacion: "P1",
+    fecha: "2026-12-17",
+    documento: { nombre: "pago.pdf", id: "F1" },
+  });
+  enviar("cash", "Acreditar", { id: "R1", referencia: "Caja-1" });
+  enviar("secretary", "Confirmar matrícula", {
+    id: "MAT-01",
+    referencia: "REG-1",
+  });
+  assert.equal(entorno.est.confirmacion, "REG-1");
+  console.log(
+    "OK: calendario, cierre, antecedente, derivación de ida y vuelta, descuento 25 %, acreditación y matrícula.",
+  );
+}
+probarIntegracion();

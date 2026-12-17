@@ -3,7 +3,7 @@ import {periodoVisible} from "@/data/demo/escenario";
 
 import Link from "next/link";
 import { useState } from "react";
-import {descuentoVigente,periodoDemo,requisitos,unidades as cursos,elegible,seleccionValida} from "@/data/demo/periodo";
+import {descuentoVigente,periodoAplicable,requisitos,unidades as cursos,elegible,seleccionValida} from "@/data/demo/periodo";
 import {fechaLocal} from "@/lib/academico";
 import {descargarDocumento} from "@/lib/documentos";
 import { TRAMITES_INICIALES } from "@/data/demo/tramites";
@@ -25,17 +25,18 @@ export default function ProcesoMatricula({ datos, actualizar }: { datos: Matricu
   const elegidos = cursos.filter(c => seleccion.includes(c.id));
   const creditos = elegidos.reduce((total, curso) => total + curso.creditos, 0);
   const hoy=fechaLocal();
-  const condiciones=requisitos(hoy,bienestar);
+  const periodoDemo=periodoAplicable(datos);
+  const condiciones=requisitos(hoy,bienestar,periodoDemo);
   const motivos=[
     "Ciclo III culminado, cursos pendientes identificados.",
     "Sin impedimentos registrados.",
     periodoVisible(PERIODO_MATRICULA)+" - Ciclo IV",
     bienestar ? "Encuesta de inicio de ciclo registrada." : "Completa la encuesta de inicio de ciclo.",
   ];
-  const fut = descuentoVigente("fut","",hoy)>0 && TRAMITES_INICIALES.some(t => t.periodo === PERIODO_MATRICULA && t.estado === "Aceptado"
-    && ["fut", "descuento"].includes(t.tipo) && /descuento.*(económica|economica|pobreza)/i.test(t.asunto));
+  const fut = descuentoVigente("fut","",hoy,periodoDemo)>0 && (!!datos.autorizacion || TRAMITES_INICIALES.some(t => t.periodo === PERIODO_MATRICULA && t.estado === "Aceptado"
+    && ["fut", "descuento"].includes(t.tipo) && /descuento.*(económica|economica|pobreza)/i.test(t.asunto)));
   const hermano = descuentoVigente("hermano",codigo,hoy)>0;
-  const descuento = descuentoVigente(beneficio,codigo,hoy);
+  const descuento = descuentoVigente(beneficio,codigo,hoy,periodoDemo);
   const habilitado = condiciones.every(x=>x.ok) && (etapa===0 || seleccionValida(seleccion));
 
   function avanzar() {

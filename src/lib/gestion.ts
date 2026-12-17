@@ -1,4 +1,6 @@
 import { catalogoAreas } from "@/data/demo/catalogo-areas";
+import { carga, periodo } from "@/data/demo/docente";
+import { periodoAplicable } from "@/data/demo/periodo";
 import { PERSONAL } from "@/data/demo/estudiante";
 export type PerfilArea = { nombre: string; correo: string; telefono: string };
 type Ingresante = {
@@ -47,6 +49,8 @@ export type Contexto = { est: DatosPortal; doc: DatosPortal; libro: Libro };
 export type Resultado = {
   version: string;
   filas: Fila[];
+  calendario?: import("@/data/demo/matricula").Calendario;
+  cierres?: Record<string, string>;
   perfil?: PerfilArea;
   saldo?: number;
   ingresos?: number;
@@ -99,7 +103,20 @@ export function consultar(rol: Area, { est, doc, libro }: Contexto): Resultado {
         acciones: [],
       });
     filas.push(...(libro.registros ?? []));
-    const faltan = requisitos(fechaLocal(), !!m.encuestas.bienestar)
+    for (const a of m.antecedentes ?? [])
+      filas.push({
+        id: a.periodo,
+        vista: "students",
+        titulo: "Antecedente · " + PERSONAL[0][1],
+        detalle: "Ciclo " + a.ciclo + " · " + a.unidades + " · " + a.referencia,
+        estado: "Histórico",
+        acciones: [],
+      });
+    const faltan = requisitos(
+      fechaLocal(),
+      !!m.encuestas.bienestar,
+      periodoAplicable(m),
+    )
       .filter((r) => !r.ok)
       .map((r) => r.nombre);
     if (!seleccionValida(m.seleccion)) faltan.push("Selección de unidades");
@@ -262,6 +279,14 @@ export function consultar(rol: Area, { est, doc, libro }: Contexto): Resultado {
       saldo: (ingresos - egresos) / 100,
     };
   }
+  if (rol === "secretary")
+    return {
+      version,
+      filas,
+      perfil,
+      calendario: m.calendario,
+      cierres: doc.cierres,
+    };
   return { version, filas, perfil };
 }
 
@@ -292,8 +317,62 @@ export function registrar(rol: Area, ctx: Contexto, form: FormData) {
     libro.version++;
     return;
   }
+  if (rol === "secretary" && accion === "Calendario") {
+    const [inicio, fin, extraInicio, extraFin] = [
+      "inicio",
+      "fin",
+      "extraInicio",
+      "extraFin",
+    ].map(campo);
+    if (
+      ![inicio, fin, extraInicio, extraFin].every(fechaValida) ||
+      !(inicio <= fin && fin < extraInicio && extraInicio <= extraFin)
+    )
+      throw Error("Revisa el orden de las cuatro fechas.");
+    est.matricula.calendario = { inicio, fin, extraInicio, extraFin };
+    est.version++;
+    return;
+  }
+  if (rol === "secretary" && accion === "Cierre") {
+    const curso = carga.find((x) => x.id === campo("curso")),
+      dia = campo("dia");
+    if (
+      !curso ||
+      !fechaValida(dia) ||
+      dia < curso.apertura ||
+      doc.actas[curso.id]?.estado === "Publicado"
+    )
+      throw Error("Fecha inválida o acta publicada.");
+    doc.cierres ??= {};
+    doc.cierres[curso.id] = dia;
+    doc.version++;
+    return;
+  }
   if (!referencia || referencia.length > 240)
     throw Error("Escribe una referencia o motivo válido.");
+  if (rol === "secretary" && accion === "Antecedente") {
+    const anterior = campo("periodo"),
+      ciclo = campo("ciclo"),
+      unidades = campo("unidades");
+    if (
+      !/^[0-9]{4}-[12]$/.test(anterior) ||
+      anterior >= periodo.replace("-II", "-2") ||
+      est.matricula.antecedentes?.some((a) => a.periodo === anterior) ||
+      !["I", "II", "III", "IV", "V", "VI"].includes(ciclo) ||
+      !unidades ||
+      unidades.length > 700
+    )
+      throw Error("Revisa periodo anterior, duplicados, ciclo y unidades.");
+    est.matricula.antecedentes ??= [];
+    est.matricula.antecedentes.push({
+      periodo: anterior,
+      ciclo,
+      unidades,
+      referencia,
+    });
+    est.version++;
+    return;
+  }
   if (rol === "secretary" && accion === "Registrar ingresante") {
     const dni = campo("dni"),
       programa = campo("programa"),
@@ -380,8 +459,52 @@ export function registrar(rol: Area, ctx: Contexto, form: FormData) {
     else {
       const ruta: readonly string[] =
         catalogoTramites.find((t) => t.nombre === c.tipo)?.ruta ?? [];
-      const siguiente = ruta[ruta.indexOf(c.area) + 1];
+      const etapa = c.etapa ?? ruta.indexOf(c.area);
+      if (ruta.length && ruta[etapa] !== c.area)
+        throw Error("Etapa incompatible con el área.");
+      if (rol === "well" && c.tipo === "Apoyo económico") {
+        const porcentaje = Number(campo("porcentaje")),
+          vence = campo("vence");
+        if (
+          est.matricula.cupon ||
+          c.periodo !== periodo ||
+          !c.documentos.length ||
+          !Number.isFinite(porcentaje) ||
+          porcentaje <= 0 ||
+          porcentaje > 100 ||
+          !fechaValida(vence) ||
+          vence < fecha
+        )
+          throw Error(
+            "Revisa periodo, sustento, cupón emitido, porcentaje y vigencia.",
+          );
+        est.matricula.autorizacion = {
+          periodo,
+          porcentaje,
+          vence,
+          expediente: c.id,
+        };
+        cambio.texto += " · " + porcentaje + " % hasta " + vence;
+      }
+      if (
+        rol === "secretary" &&
+        c.tipo === "Matrícula extemporánea" &&
+        c.periodo === periodo
+      )
+        est.matricula.autorizadoExtra = true;
+      if (rol === "cash") {
+        if (
+          !/^\d{1,9}([.]\d{1,2})?$/.test(campo("monto")) ||
+          !campo("recibo") ||
+          campo("recibo").length > 80
+        )
+          throw Error("Indica referencia e importe de verificación.");
+        cambio.texto += " · " + campo("recibo") + " · S/ " + campo("monto");
+      }
+      const siguiente = ruta[etapa + 1];
       if (siguiente) {
+        c.etapa = etapa + 1;
+        cambio.texto += " · Derivado a " + siguiente;
         c.area = siguiente;
         c.estado = "En evaluación";
       } else c.estado = "Aceptado";
@@ -411,6 +534,7 @@ export function registrar(rol: Area, ctx: Contexto, form: FormData) {
         m.beneficio ?? "",
         m.codigoHermano ?? "",
         fecha,
+        periodoAplicable(m),
       );
       if (
         !m.cupon ||

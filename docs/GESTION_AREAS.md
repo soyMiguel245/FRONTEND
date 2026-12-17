@@ -12,6 +12,6 @@ Base 91d5ef3. Solo en desarrollo con npm run dev. Clave ficticia Contr@26 para S
 
 Las rutas usan requirePortal, IntegratedShell y la sesión existente. Se ampliaron roles, login, iconos y los contratos de datos demo. La API académica anterior rechaza los tres roles. GET y POST de /api/demo-gestion usan sesión, origen de escritura, versión y proyección por rol. La demo comparte un estudiante y un docente en memoria. Cada escritura requiere la versión leída. El adaptador futuro de NestJS debe autorizar por usuario, periodo y expediente, validar documentos y guardar transacciones y auditoría de forma persistente.
 
-Avance parcial. Se comparten vistas para operaciones y movimientos, así como trámites y expedientes. REGISTRA solo lista datos internos. Faltan edición de calendarios, documentos oficiales, seguimiento multietapa, autorizaciones de beneficios, sincronización visual de estados con los portales originales y comparación visual completa con el HTML. No hay pagos reales ni publicación institucional.
+Avance parcial. Se comparten vistas para operaciones y movimientos, así como trámites y expedientes. REGISTRA solo lista datos internos. Las decisiones que requieren otras áreas quedan pendientes de su intervención. El historial y las fechas se conservan en la sesión de demostración del servidor. No hay pagos reales ni publicación institucional.
 
 Ejecutar node scripts/test-gestion-areas.cjs y npm run verify. Probar la caducidad, descargas y navegación móvil manualmente antes de entregar.

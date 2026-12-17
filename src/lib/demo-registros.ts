@@ -1,7 +1,7 @@
 import {conRegistros} from "@/data/demo/escenario";
 import {OPCIONES_FAMILIA,OPCIONES_VIVIENDA,OPCIONES_SOSTENIMIENTO,OPCIONES_CSE} from "@/data/demo/estudiante";
 import {carga,periodo} from "@/data/demo/docente";
-import {ausencias,descuentoVigente,requisitos,seleccionValida} from "@/data/demo/periodo";
+import {ausencias,periodoAplicable,descuentoVigente,requisitos,seleccionValida} from "@/data/demo/periodo";
 import {IMPORTE_MATRICULA,MATRICULA_INICIAL,ENCUESTAS} from "@/data/demo/matricula";
 import {catalogoTramites,NOMBRES_TRAMITE,PERIODOS} from "@/data/demo/tramites";
 import {disponible,enPlazo,estados,fechaValida,notaValida,type Adjunto,type Caso,type DatosPortal,type Operacion} from "./academico";
@@ -45,7 +45,7 @@ export function aplicar(d:DatosPortal,rol:ActiveRole,op:Operacion,docs:Adjunto[]
     }
     case "notas": {
       const anterior=d.actas[op.cargaId];
-      exigir(curso?.habilitado && curso.alumnos.length && enPlazo(hoy,curso.apertura,curso.cierre) && (!anterior || ["Borrador","Observado"].includes(anterior.estado)),"Registro cerrado o fuera de plazo.");
+      exigir(curso?.habilitado && curso.alumnos.length && enPlazo(hoy,curso.apertura,d.cierres?.[curso.id]??curso.cierre) && (!anterior || ["Borrador","Observado"].includes(anterior.estado)),"Registro cerrado o fuera de plazo.");
       exigir(typeof op.cerrar==="boolean" && permitted(rol,op.cerrar?"grade.close":"grade.draft"));
       exigir(op.notas && Object.keys(op.notas).length===curso.alumnos.length && curso.alumnos.every(a=>{
         const fila=op.notas[a.id];
@@ -123,13 +123,13 @@ export function aplicar(d:DatosPortal,rol:ActiveRole,op:Operacion,docs:Adjunto[]
       if(prev.cupon)break;
       const paso=m.paso??0;
       exigir(Number.isInteger(paso)&&paso>=0&&paso<=3&&Math.abs(paso-(prev.paso??0))<=1);
-      if(paso>0 || m.cupon)exigir(requisitos(hoy,!!prev.encuestas.bienestar).every(x=>x.ok),"Revisa requisitos y calendario.");
+      if(paso>0 || m.cupon)exigir(requisitos(hoy,!!prev.encuestas.bienestar,periodoAplicable(prev)).every(x=>x.ok),"Revisa requisitos y calendario.");
       if(paso>=2 || m.cupon)exigir(seleccionValida(m.seleccion),"Selección no habilitada.");
       const beneficio=m.beneficio??"",codigo=m.codigoHermano??"";
       exigir(["","fut","hermano"].includes(beneficio)&&typeof codigo==="string"&&codigo.length<=24);
       Object.assign(prev,{paso,seleccion:m.seleccion,beneficio,codigoHermano:codigo});
       if(m.cupon){
-        const descuento=descuentoVigente(beneficio,codigo,hoy);
+        const descuento=descuentoVigente(beneficio,codigo,hoy,periodoAplicable(prev));
         exigir(paso===3 && (!beneficio || descuento>0),"Beneficio fuera de vigencia.");
         prev.cupon={codigo:"MAT-20262-"+id().slice(0,8).toUpperCase(),descuento,importe:IMPORTE_MATRICULA-descuento};
       }

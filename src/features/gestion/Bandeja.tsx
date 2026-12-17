@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState, type ComponentProps } from "react";
+import Calendarios from "@/features/secretaria/Calendarios";
 import IntegratedShell from "@/components/layout/IntegratedShell";
 import { Card, Icon, Table } from "@/components/layout/Integrated";
 import { periodoVisible } from "@/data/demo/escenario";
@@ -86,8 +87,9 @@ export default function Bandeja({ role, name, menu }: Props) {
   );
   const resumen = {
     secretary: {
-      "Expedientes estudiantiles": filas.filter((f) => f.vista === "students")
-        .length,
+      "Expedientes estudiantiles": filas.filter(
+        (f) => f.vista === "students" && f.estado !== "Histórico",
+      ).length,
       "Solicitudes de matrícula": filas.filter(
         (f) => f.vista === "enroll" && f.titulo.startsWith("MAT-"),
       ).length,
@@ -289,6 +291,16 @@ export default function Bandeja({ role, name, menu }: Props) {
                 )[page] ?? "Expedientes y solicitudes"
               }
             >
+              {role === "secretary" &&
+                ["enroll", "records", "students"].includes(page) && (
+                  <Calendarios
+                    key={page}
+                    page={page}
+                    datos={datos}
+                    guardar={cargar}
+                    ocupado={ocupado}
+                  />
+                )}
               {page === "registry" && (
                 <p className="mi-note">
                   La exportación no realiza un envío automático a REGISTRA. Aquí
@@ -418,6 +430,60 @@ export default function Bandeja({ role, name, menu }: Props) {
                       required
                     />
                   </label>
+                  {accion === "Aceptar" &&
+                    role === "well" &&
+                    filas.some(
+                      (f) => f.id === id && f.titulo === "Apoyo económico",
+                    ) && (
+                      <>
+                        <label>
+                          Porcentaje autorizado
+                          <input
+                            type="number"
+                            name="porcentaje"
+                            className="mi-input"
+                            required
+                            min="0.01"
+                            max="100"
+                            step="0.01"
+                          />
+                        </label>
+                        <label>
+                          Vigente hasta
+                          <input
+                            type="date"
+                            className="mi-input"
+                            name="vence"
+                            min={fechaLocal()}
+                            required
+                          />
+                        </label>
+                      </>
+                    )}
+                  {accion === "Aceptar" && role === "cash" && (
+                    <>
+                      <label>
+                        Recibo o referencia de verificación
+                        <input
+                          name="recibo"
+                          className="mi-input"
+                          maxLength={80}
+                          required
+                        />
+                      </label>
+                      <label>
+                        Importe verificado en soles (0 si no corresponde)
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          name="monto"
+                          className="mi-input"
+                          required
+                        />
+                      </label>
+                    </>
+                  )}
                   {accion === "Observar" &&
                     filas.some(
                       (f) => f.id === id && f.vista === "workflows",

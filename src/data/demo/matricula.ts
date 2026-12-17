@@ -9,7 +9,12 @@ export const ENCUESTAS = [
 
 export type EncuestaId = (typeof ENCUESTAS)[number]["id"];
 export type Cupon = { codigo: string; importe: number; descuento: number };
+export type Calendario = {inicio:string;fin:string;extraInicio:string;extraFin:string};
 export type MatriculaDemo = {
+  calendario?:Calendario;
+  autorizacion?:{periodo:string;porcentaje:number;vence:string;expediente:string};
+  autorizadoExtra?:boolean;
+  antecedentes?:{periodo:string;ciclo:string;referencia:string;unidades:string}[];
   encuestas: Partial<Record<EncuestaId, string[]>>;
   seleccion: string[];
   paso?: number;
