@@ -1,13 +1,28 @@
 ﻿"use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, Table } from "@/components/layout/Integrated";
 import { secciones } from "@/data/demo/admision";
 import { fechaLocal } from "@/lib/academico";
 import { descargarDocumento } from "@/lib/documentos";
 
 export default function FichaAdmision({ volver }: { volver: () => void }) {
+  const [convocatoria, publicar] = useState<import("@/lib/gestion").DatosGestion["admision"]>();
+  const [fallo, avisar] = useState(false);
+  useEffect(() => {
+    const control = new AbortController();
+    fetch("/api/demo-gestion?convocatoria=1", {signal:control.signal,cache:"no-store"})
+      .then(async r => {
+        const valor:unknown = await r.json();
+        if (!r.ok || !valor || typeof valor !== "object" ||
+          !("fechas" in valor) || typeof valor.fechas !== "string" ||
+          !("instrucciones" in valor) || typeof valor.instrucciones !== "string" ||
+          !("abierta" in valor) || typeof valor.abierta !== "boolean") throw Error();
+        publicar({fechas:valor.fechas,instrucciones:valor.instrucciones,abierta:valor.abierta});
+      }).catch(() => {if (!control.signal.aborted) avisar(true)});
+    return () => control.abort();
+  }, []);
   const [hoy] = useState(fechaLocal);
   const [datos, setDatos] = useState<Record<string,string>>({});
   const [vista, setVista] = useState(false);
@@ -36,6 +51,10 @@ export default function FichaAdmision({ volver }: { volver: () => void }) {
       <button className="mi-btn secondary" onClick={()=>{volver();window.scrollTo(0,0)}}>Volver al inicio</button>
     </div>
     <div className="mi-public-main">
+      {fallo && <p role="alert">No se pudo consultar la convocatoria. Vuelve a abrir la ficha.</p>}
+      {convocatoria && <Card title={convocatoria.abierta ? "Convocatoria de admisión" : "Convocatoria cerrada"}>
+        <p>{convocatoria.fechas}</p><p>{convocatoria.instrucciones}</p>
+      </Card>}
       {vista ? <>
         <h1>Vista previa de la ficha de inscripción</h1>
         {seccionDatos.map(({title,rows})=><Card title={title} key={title}>

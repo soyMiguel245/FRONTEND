@@ -32,7 +32,7 @@ export function Programacion(){
         </div>
       </DialogoFormulario>
       <Confirmar label="Publicar programación" title="Publicar programación" submit="Publicar" disabled={!borradores.length}
-        mensaje={`Se publicarán ${borradores.length} asignaciones. Estarán disponibles para docentes y estudiantes correspondientes cuando exista integración con NestJS y no podrán retirarse desde esta vista.`}
+        mensaje={`Se publicarán ${borradores.length} asignaciones. Los docentes podrán consultar su horario publicado. No podrás retirarlo desde esta vista.`}
         onConfirm={()=>guardar({accion:"publicarHorarios"})}/>
     </div>
     {!cicloHabilitado && <p className="mi-note">El ciclo {f.ciclo} no se oferta en {periodo}. Seleccione un ciclo par para registrar asignaciones.</p>}

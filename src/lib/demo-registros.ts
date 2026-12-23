@@ -27,10 +27,10 @@ export function inicial(rol:ActiveRole):DatosPortal {
     actas:docente && conRegistros?{"CA-26B-BD":{estado:"Publicado",referencia:"ACTA-DEMO-02",notas:{"EST-03":{ue1:"15",ue2:"16",final:"17"}},historial:[]}}:{}};
 }
 
-export function aplicar(d:DatosPortal,rol:ActiveRole,op:Operacion,docs:Adjunto[],hoy:string){
+export function aplicar(d:DatosPortal,rol:ActiveRole,op:Operacion,docs:Adjunto[],hoy:string,asignaciones=carga){
   exigir(op && Object.hasOwn(permisos,op.accion) && permitted(rol,permisos[op.accion]),"Operación no permitida.");
   const cambio=(texto:string)=>({fecha:hoy,actor:rol==="teacher"?"Docente":"Estudiante",texto});
-  const curso="cargaId" in op ? carga.find(c=>c.id===op.cargaId) : undefined;
+  const curso="cargaId" in op ? asignaciones.find(c=>c.id===op.cargaId) : undefined;
   if(docs.length) exigir(["hogar","solicitud","subsanar","recibo","material"].includes(op.accion));
   switch(op.accion){
     case "asistencia": {
@@ -94,7 +94,7 @@ export function aplicar(d:DatosPortal,rol:ActiveRole,op:Operacion,docs:Adjunto[]
     }
     case "subsanar": {
       const caso=d.casos.find(c=>c.id===op.id);
-      exigir(caso?.area!=="Docente" && caso?.estado==="Observado" && caso.plazo && caso.plazo>=hoy && texto(op.texto),"El plazo venció o el expediente no está observado.");
+      exigir((rol==="student" || caso?.area!=="Docente") && caso?.estado==="Observado" && caso.plazo && caso.plazo>=hoy && texto(op.texto),"El plazo venció o el expediente no está observado.");
       if(caso.tipo==="Actualización documental" || catalogoTramites.find(x=>x.nombre===caso.tipo)?.adjunto)exigir(docs.length,"Adjunta la documentación corregida.");
       if(caso.respuesta&&!caso.historial.some(h=>h.texto.includes(caso.respuesta??"")))caso.historial.push({fecha:hoy,actor:caso.area,texto:caso.respuesta});
       caso.documentos.push(...docs);caso.estado="En evaluación";caso.historial.push(cambio("Subsanación · "+op.texto));delete caso.plazo;delete caso.respuesta;break;

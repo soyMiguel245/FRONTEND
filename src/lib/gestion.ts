@@ -1,7 +1,7 @@
 /** Tipos y reglas puras de gestión institucional (Unidad Académica, Dirección General y Administrador/TIC).
  * El adaptador local es demostrativo; NestJS será la autoridad institucional. */
 import type {RoleId} from "@/config/roles";
-import type {Ciclo,TipoTramite} from "@/data/demo/gestion";
+import type {Ciclo} from "@/data/demo/gestion";
 
 export type Cuenta={id:string;nombre:string;rol:RoleId;activo:boolean;origen:"semilla"|"directorio"};
 export type Horario={id:string;programa:string;ciclo:Ciclo;unidad:string;docenteId:string;dia:string;inicio:string;fin:string;ambiente:string;estado:"Borrador"|"Publicado"};
@@ -14,12 +14,13 @@ export type RevisionDocumental={estado:"Conforme"|"Observado";motivo:string;fech
 export type Comunicado={id:string;fecha:string;titulo:string;destinatarios:"Todos"|"Estudiantes"|"Docentes";texto:string};
 export type Decision={rol:RoleId;fecha:string;respuesta:string;referencia?:string};
 export type ExpedienteInstitucional={
-  id:string;tipo:TipoTramite;estudiante:string;asunto:string;motivo:string;fecha:string;
+  id:string;tipo:string;estudiante:string;asunto:string;motivo:string;fecha:string;
   ruta:readonly RoleId[];etapa:number;estado:"En evaluación"|"Observado"|"Aceptado"|"Rechazado";
-  respuesta?:string;plazo?:string;decisiones:Decision[];
+  docente?:boolean;documentos?:import("./academico").Adjunto[];respuesta?:string;plazo?:string;decisiones:Decision[];
 };
 export type Evento={fecha:string;usuario:string;rol:string;accion:string};
 export type DatosGestion={
+  calendario?:import("@/data/demo/matricula").Calendario;
   version:number;
   cuentas:Cuenta[];
   horarios:Horario[];

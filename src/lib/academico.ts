@@ -3,7 +3,7 @@ import type {EstadoNota,MarcaAsistencia} from "./contratos";
 export type Adjunto={id:string;nombre:string};
 export type Cambio={fecha:string;actor:string;texto:string};
 export type Caso={
-  etapa?:number;
+  etapa?:number; decisiones?:import("./gestion").Decision[];
   id:string;tipo:string;asunto:string;periodo:string;detalle:string;area:string;
   estado:"En evaluación"|"Observado"|"Derivado"|"Aceptado"|"Rechazado";
   plazo?:string;sesionId?:string;respuesta?:string;documentos:Adjunto[];historial:Cambio[];
@@ -13,6 +13,9 @@ export type Acta={estado:EstadoNota;notas:Record<string,Nota>;referencia?:string
 export type SesionClase={id:string;fecha:string;cargaId:string;marcas:Record<string,MarcaAsistencia>;historial:Cambio[]};
 export type Franja={id:string;dia:string;inicio:string;fin:string};
 export type DatosPortal={
+  asignaciones?:import("@/data/demo/docente").Unidad[];
+  resultados?:{id:string;unidad:string;nota?:Nota;asistencia:{fecha:string;marca:MarcaAsistencia}[]}[];
+  programacion?:Pick<import("./gestion").DatosGestion,"cargas"|"horarios"|"comunicados">;
   cierres?:Record<string,string>;
   matricula:import("@/data/demo/matricula").MatriculaDemo;version:number;actas:Record<string,Acta>;sesiones:SesionClase[];franjas:Franja[];
   observaciones:{id:string;fecha:string;texto:string;respuesta?:string}[];

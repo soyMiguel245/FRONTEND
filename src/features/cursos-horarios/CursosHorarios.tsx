@@ -1,5 +1,7 @@
 "use client";
 
+import { useAcademico } from "@/components/layout/AcademicProvider";
+import { Card, Table } from "@/components/layout/Integrated";
 import PortalSectionIntro from "@/components/layout/PortalSectionIntro";
 
 import { useMemo, useState } from "react";
@@ -61,6 +63,7 @@ function HorarioSemanal({ ciclo, general }: { ciclo: Ciclo; general:boolean }) {
   </section>;
 }
 export default function CursosHorarios() {
+  const horarios = useAcademico().datos.programacion?.horarios ?? [];
   const [plan, setPlan] = useState<PlanKey>("2024");
   const [ciclo, setCiclo] = useState<Ciclo | "all">("all");
   const [busqueda, setBusqueda] = useState("");
@@ -80,6 +83,9 @@ export default function CursosHorarios() {
 
   return <section className="ac-section" id="ac-oferta">
     <PortalSectionIntro title="Cursos y horarios" description="Consulta las unidades didácticas del catálogo curricular y la programación de clases." />
+    {!!horarios.length && <Card title="Mi horario publicado">
+      <Table head={["Día","Hora","Unidad didáctica","Ambiente"]} rows={horarios.map(h=>[h.dia,h.inicio+" – "+h.fin,h.unidad,h.ambiente])}/>
+    </Card>}
 
     <div className="ac-card" id="unidades">
       <h3>Buscar unidades didácticas</h3>

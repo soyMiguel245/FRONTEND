@@ -43,6 +43,12 @@ export default function NotasHistorial() {
 
   return <section className="ac-section" id="ac-notas">
     <PortalSectionIntro title="Notas e historial académico" description={`Consulte las calificaciones publicadas y su trayectoria académica. Nota mínima aprobatoria: 13. Asistencia mínima requerida: ${ASISTENCIA_MINIMA} %. Las calificaciones corresponden a los resultados registrados y publicados.`} />
+    {!!datos.resultados?.length && <Card title="Registros del periodo vigente">
+      <Table head={["Unidad didáctica","UE I","UE II","Final","Asistencia"]} rows={datos.resultados.map(r => [
+        r.unidad,r.nota?.ue1 ?? "—",r.nota?.ue2 ?? "—",r.nota?.final ?? "—",
+        r.asistencia.map(a => a.fecha+" · "+a.marca).join(" / ") || "Sin sesiones",
+      ])}/>
+    </Card>}
     <div className="ac-grid ac-grid-2 mc-full-panel-group">
       <article className="ac-card mc-notes-card" id="mcBoletaPanel">
         <div className="mc-boleta-grid"><div className="mc-panel-lite" id="boleta">

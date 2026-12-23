@@ -147,6 +147,70 @@ async function operar(cookie, operacion, status = 200, version) {
   const seguimiento = (await leer(dg)).seguimiento;
   assert.ok(seguimiento.unidades.length > 0 && seguimiento.unidades.every(u => typeof u.sesiones === "number"));
 
+  // Mismo expediente, distintas sesiones y formatos de escritura.
+  const academico = cargar("app/api/demo-academico/route");
+  const secretaria = await login("11111111", "Contr@26");
+  const profesor = await login("87654321", "Docente9!");
+  async function portal(cookie) {
+    return (await academico.GET(request(undefined, cookie))).json();
+  }
+  async function escribir(cookie, operacion, archivo=false) {
+    const body = new FormData();
+    body.set("operacion", JSON.stringify(operacion));
+    body.set("version", String((await portal(cookie)).version));
+    if (archivo) body.append("archivo", new File(["%PDF-1.4\n"], "sustento.pdf", {type:"application/pdf"}));
+    const r = await academico.POST(new NextRequest(origin+"/api/demo-academico", {method:"POST", headers:{cookie,origin}, body}));
+    const datos = await r.json();
+    assert.equal(r.status, 200, datos.error);
+    return datos;
+  }
+  async function aceptarSecretaria(id) {
+    const query = "?rol=secretary";
+    const {version} = await (await gestion.GET(request(undefined, secretaria, query))).json();
+    const body = new FormData();
+    for (const [k,v] of Object.entries({id,version,accion:"Aceptar",referencia:"Verificado"})) body.set(k,v);
+    const r = await gestion.POST(new NextRequest(origin+"/api/demo-gestion"+query,{method:"POST",headers:{origin,cookie:secretaria},body}));
+    assert.equal(r.status,200,await r.text());
+  }
+  const publica = await gestion.GET(request(undefined, "", "?convocatoria=1"));
+  assert.deepEqual(await publica.json(),{fechas:"Marzo 2027",instrucciones:"Presentar ficha impresa.",abierta:false});
+  const {observaciones:[obs]} = await escribir(profesor,{accion:"observacion",texto:"Revisar disponibilidad"});
+  await operar(ua,{accion:"responderObservacion",id:obs.id,respuesta:"Horario revisado"});
+  assert.equal((await portal(profesor)).observaciones[0].respuesta,"Horario revisado");
+  const [documental] = (await escribir(profesor,{accion:"solicitud",tipo:"Actualización documental",asunto:"Constancia",detalle:"Curso de formación",periodo:"2026-II"},true)).casos;
+  assert.ok((await leer(ua)).datos.expedientes.some(x=>x.id===documental.id && x.docente));
+  await operar(ua,{accion:"atender",id:documental.id,decision:"aceptar",respuesta:"Documento revisado"});
+  assert.equal((await portal(profesor)).casos[0].estado,"Aceptado");
+  const solicitud = {accion:"solicitud",tipo:"Convalidación",asunto:"Estudios previos",detalle:"Evaluación de sílabo",periodo:"2026-II"};
+  const [caso] = (await escribir(estudiante, solicitud, true)).casos;
+  await aceptarSecretaria(caso.id);
+  const doc = "?archivo="+caso.documentos[0].id;
+  assert.equal((await gestion.GET(request(undefined,ua,doc))).status,200);
+  assert.equal((await gestion.GET(request(undefined,dg,doc))).status,404);
+  const atencion = {accion:"atender",id:caso.id,decision:"aceptar",respuesta:"Conforme"};
+  await operar(ua,{...atencion,decision:"observar",plazo:"2027-02-30"},400);
+  await operar(ua,{...atencion,decision:"observar",plazo:"2027-01-10"});
+  const anterior = (await leer(ua)).datos.version;
+  await escribir(estudiante,{accion:"subsanar",id:caso.id,texto:"Sílabo corregido"},true);
+  await operar(ua,atencion,409,anterior);
+  await operar(ua,atencion);
+  assert.equal((await gestion.GET(request(undefined,ua,doc))).status,404);
+  await operar(dg,atencion,400);
+  await operar(dg,{...atencion,referencia:"RD-23"});
+  await aceptarSecretaria(caso.id);
+  const finalizado = (await portal(estudiante)).casos.find(c=>c.id===caso.id);
+  assert.equal(finalizado.estado,"Aceptado");
+  assert.equal(finalizado.decisiones.at(-1).referencia,"RD-23");
+  const [revision] = (await escribir(estudiante,{...solicitud,tipo:"revision"})).casos;
+  const bandeja = await portal(profesor);
+  assert.ok(bandeja.casos.some(c=>c.id===revision.id));
+  assert.ok(bandeja.programacion.horarios.every(h=>h.estado==="Publicado" && h.docenteId==="87654321"));
+  assert.ok(bandeja.programacion.comunicados.some(c=>c.titulo==="Inicio de clases"));
+  assert.ok(!(await portal(estudiante)).programacion.comunicados.some(c=>c.titulo==="Inicio de clases"));
+  await escribir(profesor,{accion:"resolver",id:revision.id,decision:"Derivar",texto:"Solicito evaluación"});
+  await operar(ua,{...atencion,id:revision.id});
+  assert.equal((await portal(estudiante)).casos[0].estado,"Aceptado");
+  console.log("OK · Convalidación, adjuntos por etapa, subsanación, resolución y revisión de nota");
   // Administrador / TIC: cuentas, estados y restablecimiento
   await operar(ti, { accion:"cuenta", id:"1234", nombre:"X", rol:"cash" }, 400);
   await operar(ti, { accion:"cuenta", id:"88888888", nombre:"Tesorería 2", rol:"cash" });

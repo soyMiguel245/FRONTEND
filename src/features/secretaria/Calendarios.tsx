@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { carga } from "@/data/demo/docente";
+import { carga as inicial } from "@/data/demo/docente";
 import { PERSONAL } from "@/data/demo/estudiante";
 import { periodoDemo } from "@/data/demo/periodo";
 import type { Resultado } from "@/lib/gestion";
@@ -17,6 +17,7 @@ export default function Calendarios({
   guardar: (f: FormData) => Promise<void>;
   ocupado: boolean;
 }) {
+  const carga = datos.cursos ?? inicial;
   const [curso, elegir] = useState(carga[0].id);
   const fechas = datos.calendario ?? periodoDemo;
   const unidad = carga.find((c) => c.id === curso) ?? carga[0];
@@ -25,8 +26,8 @@ export default function Calendarios({
   const titulo = esAlta
     ? "Registrar antecedente de matrícula"
     : esPeriodo
-      ? "Calendario de matrícula"
-      : "Calendario de evaluación";
+      ? "Editar calendario"
+      : "Editar fecha de cierre";
   return (
     <details key={datos.version}>
       <summary className="mi-btn secondary">{titulo}</summary>

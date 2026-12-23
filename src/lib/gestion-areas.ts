@@ -45,8 +45,12 @@ export type Libro = {
   revisionHogar?: string;
   registros?: Fila[];
 };
-export type Contexto = { est: DatosPortal; doc: DatosPortal; libro: Libro };
+export type Contexto = { cursos?:typeof carga; est: DatosPortal; doc: DatosPortal; libro: Libro };
 export type Resultado = {
+  cursos?:{id:string;unidad:string;apertura:string;cierre:string}[];
+  resultados?:{alumno:string;unidad:string;final:string;estado:string}[];
+  comunicados?:import("./gestion").Comunicado[];
+  curricular?: Pick<import("./gestion").DatosGestion, "unidades" | "versiones">;
   version: string;
   filas: Fila[];
   calendario?: import("@/data/demo/matricula").Calendario;
@@ -334,7 +338,7 @@ export function registrar(rol: Area, ctx: Contexto, form: FormData) {
     return;
   }
   if (rol === "secretary" && accion === "Cierre") {
-    const curso = carga.find((x) => x.id === campo("curso")),
+    const curso = (ctx.cursos ?? carga).find((x) => x.id === campo("curso")),
       dia = campo("dia");
     if (
       !curso ||

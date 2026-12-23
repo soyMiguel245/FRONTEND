@@ -24,7 +24,7 @@ export function Admision(){
         </div>
         <div className="mi-actions"><button className="mi-btn">Guardar información</button><span role="status">{mensaje}</span></div>
       </form>
-      <p className="mi-note">La ficha pública del inicio de sesión todavía no consume esta información: depende de IntegracionInstitucional.convocatoriaPublica y del backend NestJS.</p>
+      <p className="mi-note">Las fechas e instrucciones se muestran en la ficha pública de admisión.</p>
     </Card>
     <Card title="Ingresantes registrados presencialmente">
       <Table head={["DNI","Nombre","Programa"]} rows={datos.ingresantes.map(x=>[x.dni,x.nombre,x.programa])}/>

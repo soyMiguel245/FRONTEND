@@ -248,6 +248,11 @@ export default function Bandeja({ role, name, menu }: Props) {
                   periodo académico vigente.
                 </div>
               </Card>
+              {role === "secretary" && <Card title="Comunicados académicos">
+                {datos.comunicados?.length ? datos.comunicados.map(c =>
+                  <p key={c.id}>{c.fecha} · {c.titulo} · {c.texto}</p>
+                ) : <div className="mi-empty">No hay registros disponibles.</div>}
+              </Card>}
               <div className="mi-actions">
                 <small>Demostración local · Datos ficticios</small>
                 <button
@@ -267,17 +272,27 @@ export default function Bandeja({ role, name, menu }: Props) {
               ocupado={ocupado}
             />
           ) : page === "plans" ? (
-            <Catalogo />
+            <Catalogo curricular={datos.curricular} />
           ) : page === "reports" && role !== "cash" ? (
             <Resumen rol={role} filas={filas} />
-          ) : (
+          ) : (<>
+            {role === "secretary" && page === "records" && <>
+              <Card title="Resultados académicos publicados">
+                <Table head={["Estudiante","Unidad didáctica","Nota final","Estado"]}
+                  rows={(datos.resultados ?? []).filter(r => r.estado === "Publicado").map(r => [r.alumno,r.unidad,r.final,r.estado])}/>
+              </Card>
+              <Card title="Matrícula oficial">
+                <Table head={["Cupón","Referencia","Estado"]}
+                  rows={filas.filter(f => f.vista === "enroll" && f.estado === "Confirmada").map(f => [f.titulo,f.detalle,f.estado])}/>
+              </Card>
+            </>}
             <Card
               title={
                 (
                   {
                     students: "Padrón de estudiantes",
                     enroll: "Solicitudes de matrícula",
-                    records: "Resultados académicos y actas",
+                    records: "Registros cerrados y confirmación institucional",
                     registry: "Seguimiento de registro institucional",
                     requests: "Solicitudes recibidas",
                     movements: "Registro de operaciones físicas",
@@ -286,21 +301,11 @@ export default function Bandeja({ role, name, menu }: Props) {
                     surveys: "Encuesta de Bienestar Estudiantil",
                     socio: "Información socioeconómica y familiar",
                     requirements: "Requisitos de bienestar",
-                    reports: "Movimientos de caja",
+                    reports: "Registro de operaciones físicas",
                   } as Record<string, string>
-                )[page] ?? "Expedientes y solicitudes"
+                )[page] ?? "Bandeja de expedientes"
               }
             >
-              {role === "secretary" &&
-                ["enroll", "records", "students"].includes(page) && (
-                  <Calendarios
-                    key={page}
-                    page={page}
-                    datos={datos}
-                    guardar={cargar}
-                    ocupado={ocupado}
-                  />
-                )}
               {page === "registry" && (
                 <p className="mi-note">
                   La exportación no realiza un envío automático a REGISTRA. Aquí
@@ -512,6 +517,8 @@ export default function Bandeja({ role, name, menu }: Props) {
                   </div>
                 </form>
               )}
+              {page === "requests" && <h2>Solicitudes individuales</h2>}
+              {page === "requirements" && <h2>Encuesta de Bienestar Estudiantil</h2>}
               <Table
                 head={["Código", "Concepto", "Detalle", "Estado", "Acción"]}
                 rows={visibles.map((f) => [
@@ -575,7 +582,18 @@ export default function Bandeja({ role, name, menu }: Props) {
                 ])}
               />
             </Card>
-          )}
+            {role === "secretary" && ["enroll","records","students"].includes(page) && (
+              <Card title={page === "students" ? "Expedientes individuales" : page === "records" ? "Calendario de evaluación" : "Calendario de matrícula"}>
+                <Calendarios key={page} page={page} datos={datos} guardar={cargar} ocupado={ocupado}/>
+              </Card>
+            )}
+            {role === "secretary" && page === "records" && (
+              <Card title="Confirmación de calificaciones individuales">
+                <Table head={["Estudiante","Unidad didáctica","Nota final","Estado"]}
+                  rows={(datos.resultados ?? []).filter(r => r.estado !== "Publicado").map(r => [r.alumno,r.unidad,r.final,r.estado])}/>
+              </Card>
+            )}
+          </>)}
         </>
       )}
     </IntegratedShell>

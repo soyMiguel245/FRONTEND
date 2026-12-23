@@ -3,13 +3,14 @@ import { useState } from "react";
 import { Card, Table } from "@/components/layout/Integrated";
 import ChangePassword from "@/components/auth/ChangePassword";
 import { catalogoAreas } from "@/data/demo/catalogo-areas";
+import { claveUnidad } from "@/lib/gestion";
 import type { Resultado, Area, Fila } from "@/lib/gestion";
 import { descargarDocumento } from "@/lib/documentos";
 import { roles } from "@/config/roles";
 import css from "./gestion.module.css";
 
 const programas = Object.keys(catalogoAreas);
-export function Catalogo() {
+export function Catalogo({curricular}: Pick<Resultado,"curricular">) {
   const [programa, cambiar] = useState(programas[0]),
     [ciclo, elegir] = useState("I");
   const plan = catalogoAreas[programa];
@@ -47,9 +48,14 @@ export function Catalogo() {
       <p className="mi-note">
         Unidades didácticas de los periodos 2026-1 y 2026-2.
       </p>
+      {curricular?.versiones.filter(v => v.programa === programa).map(v =>
+        <p key={v.id}>{v.plan} · {v.desde} – {v.hasta} · {v.referencia}</p>)}
       <Table
         head={["N.º", "Unidad didáctica"]}
-        rows={(plan[ciclo] ?? []).map((x, i) => [i + 1, x])}
+        rows={(plan[ciclo] ?? []).map((x, i) => {
+          const unidad = curricular?.unidades[claveUnidad(programa,ciclo,x)];
+          return [i + 1, unidad ? [unidad.codigo, x, unidad.creditos + " créditos"].join(" · ") : x];
+        })}
       />
     </Card>
   );

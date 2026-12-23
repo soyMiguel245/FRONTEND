@@ -18,8 +18,9 @@ export function Aula(){
 }
 export function Avisos({rol}:{rol:"teacher"|"student"}){
   const {datos,guardar,busy}=useAcademico();
-  if (!conRegistros) return <section className="mi-card"><h2>Comunicados académicos</h2><div className="mi-empty">No hay registros disponibles.</div></section>;
-  const lista=avisos.filter(a=>a.rol==="todos"||a.rol===rol);
+  const nuevos = datos.programacion?.comunicados.map(c => ({id:c.id,fecha:c.fecha,texto:c.titulo+" · "+c.texto})) ?? [];
+  if (!conRegistros && !nuevos.length) return <section className="mi-card"><h2>Comunicados académicos</h2><div className="mi-empty">No hay registros disponibles.</div></section>;
+  const lista=[...nuevos,...(conRegistros ? avisos.filter(a=>a.rol==="todos"||a.rol===rol) : [])];
   return <section className="campus-box"><h2>Comunicados académicos</h2>
     {lista.map(x=><p key={x.id}><time>{x.fecha}</time> · {x.texto} <strong>{datos.leidos.includes(x.id)?"Leído":"Nuevo"}</strong></p>)}
     <button className="campus-btn" disabled={busy||lista.every(a=>datos.leidos.includes(a.id))} onClick={()=>guardar({accion:"lectura",ids:lista.map(a=>a.id)})}>Marcar avisos como leídos</button>

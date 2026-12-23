@@ -34,7 +34,7 @@ function Comunicados(){
       </DialogoFormulario>
     </div>
     <Table head={["Fecha","Título","Destinatarios"]} rows={datos.comunicados.map(x=>[x.fecha,x.titulo,x.destinatarios])}/>
-    <p className="mi-note">La entrega de comunicados a los portales de Estudiante y Docente depende de la integración con NestJS.</p>
+    <p className="mi-note">Los destinatarios verán el comunicado al actualizar su portal.</p>
   </Card>;
 }
 

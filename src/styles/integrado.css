@@ -24,7 +24,7 @@
 .mi-avatar{border-radius:50%;background:#064b52;color:white;width:38px;height:38px;display:grid;place-items:center;font-weight:700;flex:none}
 .mi-account{font-size:12px;line-height:1.4;min-width:95px}
 .mi-account b{display:block}
-.mi-menu-toggle{display:none}
+@media (min-width:721px){.mi-btn.mi-menu-toggle,.mi-shade{display:none}}
 
 .mi-content{padding:26px;max-width:1700px;margin:auto}
 .mi-crumb{color:#697e8c;font-size:12px;margin-bottom:13px}

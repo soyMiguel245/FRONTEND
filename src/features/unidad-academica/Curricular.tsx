@@ -9,10 +9,11 @@ import {DialogoFormulario,Estado,campo,numero} from "@/features/gestion/Dialogos
 
 /** Consulta del periodo vigente. El calendario de matrícula lo administra Secretaría Académica (HTML definitivo). */
 export function PeriodoAcademico(){
+  const calendario = useGestion().datos.calendario ?? periodoDemo;
   return <Card title="Periodo académico vigente">
     <Table head={["Periodo","Inicio","Fin","Ciclos ofertados","Matrícula extemporánea","Estado"]}
-      rows={[[periodo,periodoDemo.inicio,periodoDemo.fin,CICLOS_PERIODO.join(", "),periodoDemo.extraInicio+" a "+periodoDemo.extraFin+(periodoDemo.autorizadoExtra?"":" (no autorizada)"),<Estado key="e" valor={periodoDemo.condicion}/>]]}/>
-    <p className="mi-note">Consulta de solo lectura. La apertura y el cierre de periodos y el calendario de matrícula corresponden a Secretaría Académica y deberán administrarse en NestJS.</p>
+      rows={[[periodo,calendario.inicio,calendario.fin,CICLOS_PERIODO.join(", "),calendario.extraInicio+" a "+calendario.extraFin+" (requiere autorización)",<Estado key="e" valor={periodoDemo.condicion}/>]]}/>
+    <p className="mi-note">Consulta de solo lectura. La apertura y el cierre de periodos y el calendario de matrícula corresponden a Secretaría Académica.</p>
   </Card>;
 }
 

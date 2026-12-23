@@ -220,6 +220,37 @@ function probarIntegracion() {
     referencia: "REG-1",
   });
   assert.equal(entorno.est.confirmacion, "REG-1");
+  const { construirSeguimiento, inicialGestion } = cargar("lib/demo-gestion");
+  const { conRegistros } = cargar("data/demo/escenario");
+  const informe = construirSeguimiento([["student:12345678:"+conRegistros,{datos:entorno.est}]],inicialGestion());
+  assert.equal(informe.matriculas[0].pago, "Acreditado");
+  assert.equal(informe.matriculas[0].estado, "Confirmada");
+  const { cargaVigente, alumnoDemo } = cargar("lib/demo-carga");
+  const cursos = cargaVigente(entorno.est);
+  const cursoMatriculado = cursos.find(c=>c.unidadId==="DA04");
+  assert.ok(cursoMatriculado.alumnos.some(a=>a.id===alumnoDemo));
+  const cargaId = cursoMatriculado.id;
+  const marcas = {}, notas = {};
+  for (const alumno of cursoMatriculado.alumnos) {
+    marcas[alumno.id] = "Presente";
+    notas[alumno.id] = {ue1:"14",ue2:"16",final:alumno.id===alumnoDemo?"18":"12"};
+  }
+  entorno.doc.cierres = {[cargaId]:"2026-12-31"};
+  aplicar(entorno.doc,"teacher",{accion:"asistencia",cargaId,fecha:"2026-12-17",marcas},[],"2026-12-17",cursos);
+  aplicar(entorno.doc,"teacher",{accion:"notas",cargaId,notas,cerrar:true},[],"2026-12-17",cursos);
+  const {paraEstudiante} = cargar("lib/demo-enlace");
+  const clave = "teacher:87654321:"+conRegistros;
+  globalThis.campusCuentas ??= new Map();
+  const cuentaPrevia = globalThis.campusCuentas.get(clave);
+  globalThis.campusCuentas.set(clave,{datos:entorno.doc});
+  const resultado = () => paraEstudiante(entorno.est).resultados[0];
+  assert.equal(resultado().nota,undefined);
+  assert.equal(resultado().asistencia[0].marca,"Presente");
+  enviar("secretary","Publicar",{id:cargaId,referencia:"ACTA-FINAL"});
+  assert.deepEqual(resultado().nota,notas[alumnoDemo]);
+  if (cuentaPrevia) globalThis.campusCuentas.set(clave,cuentaPrevia);
+  else globalThis.campusCuentas.delete(clave);
+  console.log("OK: matrícula confirmada, lista docente, asistencia y publicación individual.");
   console.log(
     "OK: calendario, cierre, antecedente, derivación de ida y vuelta, descuento 25 %, acreditación y matrícula.",
   );

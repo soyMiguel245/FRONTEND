@@ -35,12 +35,12 @@ export default function DireccionGeneral(){
   return <IntegratedShell menu={menuDireccion} page={page} onNavigate={go} role="director" name="DIRECCIÓN GENERAL" periodo={periodo}>
     {page==="inicio"&&<Inicio rol="director" menu={menuDireccion} onNavigate={go} kpis={[
       ["Programas",PROGRAMAS.length],["Estudiantes registrados",1+datos.ingresantes.length],
-      ["Matrículas registradas",seguimiento.matriculas.length],["Notas publicadas",seguimiento.unidades.filter(u=>u.estado==="Publicado").length]]}/>}
+      ["Matrículas registradas",seguimiento.matriculas.filter(m=>m.estado==="Confirmada").length],["Notas publicadas",seguimiento.unidades.filter(u=>u.estado==="Publicado").length]]}/>}
     {page==="institucional"&&<CatalogoCurricular>{()=><Programacion/>}</CatalogoCurricular>}
     {page==="matricula"&&<SeguimientoMatricula/>}
     {page==="seguimiento"&&<SeguimientoAcademico/>}
     {page==="docentes"&&<InformacionDocente/>}
-    {page==="reportes"&&<Reportes titulo="Resumen institucional del periodo"/>}
+    {page==="reportes"&&<Reportes/>}
     {page==="resoluciones"&&<Expedientes rol="director" titulo="Resoluciones y autorizaciones"/>}
     {page==="perfil"&&<PerfilGestion rol="director"/>}
   </IntegratedShell>;

@@ -152,7 +152,9 @@
   .card .primaryButton { font-size:24px; }
 }
 @media (max-width:720px) {
-  .field { gap:8px; }
+  .card:has(.admission) .field { gap:15px; }
+  .card:has(.admission) .linkRow { margin-bottom:19px; }
+  .card:not(:has(.admission)) .field { gap:8px; }
   .label,.input { font-size:16px; }
 }
 

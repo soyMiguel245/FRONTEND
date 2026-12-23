@@ -1,13 +1,14 @@
 // DEMOSTRACIÓN LOCAL de gestión institucional. No utilizar como autoridad institucional.
 import {permitted,roles,type ActiveRole,type RoleId} from "@/config/roles";
 import {conRegistros} from "@/data/demo/escenario";
-import {carga,docente as nombreDocente} from "@/data/demo/docente";
+import {cargaVigente} from "./demo-carga";
+import {docente as nombreDocente} from "@/data/demo/docente";
 import {PERSONAL} from "@/data/demo/estudiante";
 import {
   CATALOGO,CICLOS,CICLOS_PERIODO,CUENTAS_SEMILLA,DIAS,DOCENTE_DEMO,EXPEDIENTES_SEMILLA,PROGRAMAS,RUTAS_TRAMITE,periodoGestion,
   type Ciclo,type Programa
 } from "@/data/demo/gestion";
-import type {DatosPortal} from "./academico";
+import {fechaValida, type DatosPortal} from "./academico";
 import {
   HORA,claveUnidad,dniValido,entero,etapaActual,hayCruce,texto,urlInstitucional,
   type DatosGestion,type OperacionGestion,type Seguimiento
@@ -100,9 +101,18 @@ export function aplicarGestion(d:DatosGestionDemo,rol:ActiveRole,usuario:string,
       d.cargas.push({id:uid(),docenteId:op.docenteId,programa:op.programa,ciclo:op.ciclo,unidad:op.unidad,teoria:op.teoria,practica:op.practica,periodo:periodoGestion});
       registrar("Registró carga académica");break;
     }
-    case "quitarCarga":
-      exigir(d.cargas.some(x=>x.id===op.id),"Asignación inexistente.");
+    case "quitarCarga": {
+      const asignada = d.cargas.find(x=>x.id===op.id);
+      exigir(asignada,"Asignación inexistente.");
+      const vigente = cargaVigente(undefined,d).find(c => c.programa === asignada.programa && c.ciclo === asignada.ciclo && c.unidad === asignada.unidad);
+      if (vigente) {
+        const registrada = [...(globalThis.campusCuentas?.entries() ?? [])].some(([clave,{datos}]) =>
+          clave.startsWith("teacher:") && clave.endsWith(":"+conRegistros) &&
+          (datos.actas[vigente.id] || datos.sesiones.some(s=>s.cargaId===vigente.id) || datos.recursos.some(r=>r.cargaId===vigente.id)));
+        exigir(!registrada,"La carga tiene registros docentes vinculados.");
+      }
       d.cargas=d.cargas.filter(x=>x.id!==op.id);registrar("Retiró carga académica");break;
+    }
     case "horario":{
       exigir(esPrograma(op.programa) && esCiclo(op.ciclo) && CICLOS_PERIODO.includes(op.ciclo),"Solo ciclos pares en "+periodoGestion+".");
       exigir(unidadesDe(op.programa,op.ciclo).includes(op.unidad),"Unidad didáctica no disponible.");
@@ -153,7 +163,7 @@ export function aplicarGestion(d:DatosGestionDemo,rol:ActiveRole,usuario:string,
       exigir(["aceptar","observar","rechazar"].includes(op.decision) && texto(op.respuesta,1000),"Sustente la decisión.");
       const referencia=typeof op.referencia==="string"?op.referencia.trim():"";
       if(op.decision==="observar"){
-        exigir(typeof op.plazo==="string" && /^\d{4}-\d{2}-\d{2}$/.test(op.plazo) && op.plazo>=hoy,"Indica un plazo vigente de subsanación.");
+        exigir(typeof op.plazo==="string" && fechaValida(op.plazo) && op.plazo>=hoy,"Indica un plazo vigente de subsanación.");
         Object.assign(x,{estado:"Observado",plazo:op.plazo,respuesta:op.respuesta.trim()});
       }else if(op.decision==="rechazar"){
         Object.assign(x,{estado:"Rechazado",respuesta:op.respuesta.trim()});
@@ -227,7 +237,7 @@ export function construirSeguimiento(cuentas:Iterable<[string,{datos:DatosPortal
   const lista=[...cuentas].filter(([k])=>k.endsWith(":"+conRegistros));
   const docentes=lista.filter(([k])=>k.startsWith("teacher:")).map(([,c])=>c.datos);
   const estudiantes=lista.filter(([k])=>k.startsWith("student:"));
-  const unidades=carga.map(c=>{
+  const unidades=cargaVigente(estudiantes[0]?.[1].datos,d).map(c=>{
     const acta=docentes.map(x=>x.actas[c.id]).find(Boolean);
     const notas=acta?Object.values(acta.notas).map(n=>Number(n.final)).filter(Number.isFinite):[];
     return {
@@ -238,12 +248,20 @@ export function construirSeguimiento(cuentas:Iterable<[string,{datos:DatosPortal
       estado:acta?.estado??"Sin registro"
     };
   });
+  for (const a of d.cargas) {
+    if (unidades.some(u => u.programa === a.programa && u.ciclo === a.ciclo && u.unidad === a.unidad)) continue;
+    const asignado = d.cuentas.find(c => c.id === a.docenteId);
+    unidades.push({unidad:a.unidad, programa:a.programa, ciclo:a.ciclo, docente:asignado?.nombre ?? d.docente.nombre,
+      sesiones:0, matriculados:0, nota:"—", estado:"Sin registro"});
+  }
   const matriculas=estudiantes.flatMap(([k,c])=>{
     const cupon=c.datos.matricula?.cupon;
     if(!cupon)return [];
-    const recibo=c.datos.recibos[0];
-    return [{estudiante:k.split(":")[1]===PERSONAL[1][1]?PERSONAL[0][1]:"Estudiante "+k.split(":")[1],cupon:cupon.codigo,importe:"S/ "+cupon.importe.toFixed(2),pago:recibo?"Comprobante presentado":"Pendiente",estado:"Prematrícula"}];
+    const recibo=c.datos.recibos.find(r=>r.cupon===cupon.codigo);
+    const pago=recibo?.verificacion?"Acreditado":recibo?.observacion?"Observado":recibo?"Comprobante presentado":"Pendiente";
+    const estado=c.datos.confirmacion?"Confirmada":"Prematrícula";
+    return [{estudiante:k.split(":")[1]===PERSONAL[1][1]?PERSONAL[0][1]:"Estudiante "+k.split(":")[1],cupon:cupon.codigo,importe:"S/ "+cupon.importe.toFixed(2),pago,estado}];
   });
   const franjas=docentes.flatMap(x=>x.franjas);
-  return {unidades,matriculas,docente:{nombre:d.docente.nombre,especialidad:d.docente.especialidad,unidades:carga.length,disponibilidad:franjas.map(f=>({dia:f.dia,inicio:f.inicio,fin:f.fin}))}};
+  return {unidades,matriculas,docente:{nombre:d.docente.nombre,especialidad:d.docente.especialidad,unidades:unidades.filter(u=>u.docente===d.docente.nombre).length,disponibilidad:franjas.map(f=>({dia:f.dia,inicio:f.inicio,fin:f.fin}))}};
 }

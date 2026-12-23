@@ -76,7 +76,7 @@ export function InformacionDocente({children}:{children?:ReactNode}){
   const doc=seguimiento.docente;
   return <Card title="Padrón docente">
     <Table head={["Docente","Especialidad","Condición laboral","Unidades asignadas","Disponibilidad"]}
-      rows={[[datos.docente.nombre,datos.docente.especialidad,datos.docente.condicion,doc.unidades+datos.cargas.length,doc.disponibilidad.length]]}/>
+      rows={[[datos.docente.nombre,datos.docente.especialidad,datos.docente.condicion,doc.unidades,doc.disponibilidad.length]]}/>
     <h3 className="gs-sub">Disponibilidad horaria declarada</h3>
     <Table head={["Día","Desde","Hasta"]} rows={doc.disponibilidad.map(x=>[x.dia,x.inicio,x.fin])}/>
     {children}
@@ -88,7 +88,7 @@ export function Reportes({titulo="Resumen del periodo"}:{titulo?:string}){
   const [aviso,setAviso]=useState("");
   const filas=PROGRAMAS.map(p=>{
     const unidades=seguimiento.unidades.filter(u=>u.programa===p);
-    return [p,seguimiento.matriculas.length && p===PROGRAMA_INICIAL?seguimiento.matriculas.length:0,unidades.filter(u=>u.estado==="Publicado").length] as [string,number,number];
+    return [p,p===PROGRAMA_INICIAL?seguimiento.matriculas.filter(m=>m.estado==="Confirmada").length:0,unidades.filter(u=>u.estado==="Publicado").length] as [string,number,number];
   });
   const head=["Programa","Matrículas registradas","Notas publicadas"];
   async function exportar(fn:()=>void){
@@ -109,7 +109,8 @@ export function Reportes({titulo="Resumen del periodo"}:{titulo?:string}){
 
 function DetalleExpediente({x}:{x:ExpedienteInstitucional}){
   return <PortalDialog label="Ver detalle" title={x.tipo}>
-    <Table head={["Dato","Información"]} rows={[["Expediente",x.id],["Estudiante",x.estudiante],["Estado",<Estado key="e" valor={x.estado}/>],["Solicitud",x.asunto],["Motivo",x.motivo],["Respuesta",x.respuesta??"Pendiente"],["Plazo de subsanación",x.plazo??"—"]]}/>
+    <Table head={["Dato","Información"]} rows={[["Expediente",x.id],[x.docente?"Docente":"Estudiante",x.estudiante],["Estado",<Estado key="e" valor={x.estado}/>],["Solicitud",x.asunto],["Motivo",x.motivo],["Respuesta",x.respuesta??"Pendiente"],["Plazo de subsanación",x.plazo??"—"]]}/>
+    {x.documentos?.map(a => <p key={a.id}><a href={"/api/demo-gestion?archivo="+encodeURIComponent(a.id)} download>{a.nombre}</a></p>)}
     {x.decisiones.length>0 && <><h3 className="gs-sub">Decisiones y referencias</h3>
       <Table head={["Área","Fecha","Respuesta","Referencia"]} rows={x.decisiones.map(d=>[roles[d.rol].label,d.fecha,d.respuesta,d.referencia??"—"])}/></>}
   </PortalDialog>;
@@ -151,7 +152,7 @@ export function Expedientes({rol,titulo}:{rol:ActiveRole;titulo:string}){
         return [x.id,x.tipo,x.fecha,<Estado key="e" valor={x.estado}/>,area?roles[area].label:"—",
           <div key="a" className="gs-row-actions"><DetalleExpediente x={x}/>{x.estado==="En evaluación"&&area===rol&&<Atender x={x} rol={rol}/>}</div>];
       })}/>
-      <p className="mi-note">Los expedientes provienen de la ruta de atención del trámite. Enviar una solicitud desde Estudiante no la entrega automáticamente a esta bandeja en la demostración.</p>
+      <p className="mi-note">Las solicitudes aparecen al llegar a la etapa asignada a esta área.</p>
     </Card>
   </>;
 }
