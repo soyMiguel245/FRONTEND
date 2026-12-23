@@ -1,6 +1,6 @@
 # MiCAMPUS · Integración de los ocho portales
 
-22 de diciembre de 2026. Integración local validada para demostración. La aceptación visual y funcional exhaustiva sigue abierta.
+22 de diciembre de 2026. Integración local validada para demostración. La publicación institucional sigue pendiente.
 
 ## Historial y alcance
 
@@ -35,7 +35,7 @@ Todos los portales abrieron y permitieron cerrar sesión en Chrome. Identificado
 | Dirección | 77777777 | /direccion-general | Seguimiento, reportes y decisiones con resolución |
 | Administrador | 44444444 | /administrador | Cuentas, configuración, auditoría y respaldo |
 
-## Evidencia de validación
+## Evidencia de la integración inicial
 
 * npm.cmd run verify finalizó con código 0 después de corregir TS1117. Pasaron CSS, arquitectura, portal, gestión académica, matrícula, perfil, autenticación, registros, HTTP demo, ambas suites de gestión, TypeScript, ESLint y build Next.js.
 * Las pruebas cubren CAPTCHA, bloqueo de 900 segundos, OTP, revocación, fallo de red, versiones, aislamiento, exclusión en producción, comprobantes, adjuntos y PDF con paginación y texto largo. También ejercitan descuento del 25 %, acreditación y confirmación, actas, cargas, horarios, expedientes y respaldo. Son pruebas locales con datos y fechas controlados.
@@ -43,10 +43,45 @@ Todos los portales abrieron y permitieron cerrar sesión en Chrome. Identificado
 * Chrome local mediante Playwright temporal, con consola y sesiones separadas. Se recorrieron las ocho URL estudiantiles y se activaron opciones laterales de los otros siete roles. A 390, 820 y 1440 por 900 no se detectó exceso de ancho del documento en las muestras. La activación programática de menús no acredita accesibilidad táctil. Una interrupción de red en Administrador obligó a repetir el recorrido con éxito.
 * Se probó el ingreso por formulario, redirección y salida a /login de cada cuenta. La posición y ancho del campo de contraseña coincidieron antes y después de escribir y borrar en los tres tamaños. Se guardó un correo ficticio en Caja y se leyó tras recargar. El recorrido final de acceso y salida no registró errores de consola.
 
-## Diseño y pendientes de aceptación
+## Segunda entrega · 6996e14
 
-Se abrió en Chrome el archivo de Descargas MiCAMPUS - Sistema Integrado (1).html citado en MICAMPUS_INTEGRACION.md. No se recibió otro HTML junto al encargo. Se revisaron el acceso, la definición de menus del script integrado y referencias a wfRefreshStudent y closeRender. Los menús conservan las secciones principales del catálogo base y añaden opciones de expedientes y seguimiento. Falta cotejar cada estado dinámico con el HTML ejecutado, incluyendo tablas, acordeones, tarjetas, tipografía, iconos, errores, modales y espaciados. No se certifica equivalencia visual completa.
+Se continuó desde 7139a8b. Se preservaron las URL, los proveedores, la estructura de App Router, los estilos separados y los dos contratos de gestión. No se incorporaron dependencias ni cambios en el backend.
 
-Para supervisión quedan pendientes capturas comparativas por rol y ancho, pruebas táctiles y de teclado, Atrás, foco y errores del login, recuperación completa en navegador, todos los filtros, formularios, descargas y adjuntos, caducidad real y trazas de las transiciones entre roles. Conservar evidencias sin cookies ni datos personales. Repetir npm.cmd run verify y git log --graph --oneline --decorate -30 para reproducir el control técnico.
+| Portal | Comunicación demostrativa y correcciones | Vistas recorridas |
+|---|---|---:|
+| Estudiante | Consultas y subsanaciones, asistencia propia, notas publicadas, horario según matrícula y comunicados | 8 |
+| Docente | Lista según matrícula confirmada, carga, horarios publicados, expediente documental, observaciones y derivación de revisión | 8 |
+| Secretaría | Catálogo compartido, versiones aprobadas, ingresantes, calendario, matrícula oficial, cierre de actas y resultados individuales | 10 |
+| Caja | Acreditación del comprobante asociado al cupón y estado reflejado en seguimiento | 7 |
+| Bienestar | Encuestas, revisión de sustento y beneficio aplicado al cálculo del cupón | 7 |
+| Unidad | Recepción por etapa, respuesta docente, planes, horarios, calendario de Secretaría y convocatoria pública | 9 |
+| Dirección | Referencia de resolución, retorno de expediente, estado de pago y conteo de matrículas confirmadas | 8 |
+| TIC | Acceso a ingresantes registrados, permisos, auditoría y exportación | 7 |
 
-Los adaptadores mantienen datos en memoria del proceso. Caja, Secretaría y Bienestar comparten registros académicos con Estudiante y Docente. El seguimiento institucional lee resúmenes de esas cuentas, pero sus expedientes semilla tienen historial independiente. No se comprobó continuidad de un mismo expediente desde Secretaría hasta Dirección y retorno, ni sincronización completa de carga, calendario y catálogos. No se equipararon registros por nombre. NestJS deberá aportar identificadores canónicos, autorización, persistencia transaccional, trazabilidad, custodia de archivos, recuperación y publicación oficiales. No se realizaron envíos a REGISTRA.
+### Datos, permisos y contratos
+
+El caso se conserva en la cuenta de origen. demo-enlace.ts genera las vistas autorizadas por etapa y devuelve la decisión al mismo ID. La subsanación invalida la versión institucional previa. Los adjuntos dejan de estar disponibles para el área que ya derivó el trámite. Los expedientes ficticios de otras personas siguen aislados. Las cuentas y competencias se detallan en la matriz superior.
+
+demo-carga.ts enlaza la oferta 2024, ciclo IV, con las asignaciones de la cuenta docente de demostración. Se conserva el ID de carga al actualizar las horas de la misma unidad. La lista incluye al estudiante al confirmar la matrícula. La respuesta estudiantil excluye notas en borrador y datos de compañeros. Se unificaron dos catálogos después de verificar igualdad estructural. El adaptador de admisión solo devuelve fechas, instrucciones y apertura por GET público en desarrollo.
+
+### Evidencia de regresión
+
+* npm.cmd run verify terminó con código 0. Pasaron arquitectura, CSS, portal, gestión académica, matrícula, perfil, autenticación, registros, HTTP, ambas suites de gestión, TypeScript, ESLint y producción con 26 páginas generadas.
+* scripts/test-gestion-areas.cjs comprueba beneficio, pago acreditado, confirmación, lista de clase, asistencia y visibilidad de la nota individual antes y después de publicar.
+* scripts/test-gestion-institucional.cjs recorre convalidación desde Secretaría, observación de Unidad, subsanación, rechazo de versión antigua, decisión de Dirección y retorno a Secretaría. Comprueba descarga por etapa, fecha imposible, respuesta a observación docente, revisión de calificación, expediente documental, destinatarios y datos públicos.
+* Chrome local se controló con Playwright temporal y consola activa, con ventanas de 390, 820 y 1440 por 900. Se probaron las ocho entradas y salidas, las redirecciones sin sesión de los ocho portales y el retorno a dashboard del estudiante que intenta abrir los siete portales ajenos. En recuperación se verificaron ambos campos obligatorios. CAPTCHA, bloqueo, OTP, caducidad y revocación tienen cobertura automatizada del adaptador.
+* Hubo un bloqueo de clics a partir de 820 px causado por la capa del menú móvil. Se corrigió la prioridad de los estilos y se repitieron las interacciones. Pasaron el buscador de menú, filtros de registros y 15 descargas con contenido, una por ancho para horario docente y expediente en PDF, reportes de Unidad y Dirección y auditoría TIC en CSV.
+* En tres contextos de Chrome se ejecutó una revisión de calificación mediante fetch de los adaptadores locales. Docente recibió la solicitud, Unidad la recibió tras la derivación y Estudiante recuperó el estado Aceptado después de recargar.
+* En los recorridos finales no se observaron errores de consola, hidratación ni desbordamiento horizontal de la página. Las comprobaciones de tamaño no descartan recortes internos.
+
+### Comparación con el diseño
+
+Se ejecutó MiCAMPUS - Sistema Integrado (1).html de Descargas sin modificarlo. En el acceso móvil se corrigieron 7 px de separación y 8 px de posición del botón. Los campos y el botón coinciden en posición y tamaño a 390 y 820 px. A 1440 px la diferencia horizontal es inferior a 0,02 px. El campo de contraseña mantuvo sus dimensiones al editar, mostrar, ocultar, borrar y enviar vacío.
+
+Coincidieron los siete encabezados visibles del tablero estudiantil. A 820 px el HTML excedió la ventana en 80 px y React en 0 px. Se cotejaron los títulos de tarjetas de 56 vistas de los otros siete roles y se corrigieron las ausencias detectadas. Se repitieron las ocho vistas de Dirección tras el último ajuste. En los siete inicios se cotejaron color, fondo, tipografía y relleno de barra lateral, tarjeta, navegación activa y título en escritorio.
+
+### Alcance de publicación
+
+Apto para revisión en desarrollo con datos ficticios. La ejecución de producción deshabilita deliberadamente las API demo. NestJS debe aportar sesiones y autorización institucional, identidades y relaciones de matrícula reales, persistencia transaccional, almacenamiento de archivos, auditoría duradera, recuperación y notificaciones reales. Las exportaciones locales carecen de validez oficial. No hay envío a REGISTRA.
+
+El recorrido de menús combina activación programática y clics reales. No se certifica igualdad píxel a píxel ni la ejecución manual de todas las combinaciones de formularios, modales, permisos y descargas en cada ancho. La cobertura de procesos complejos incluye pruebas directas de los adaptadores. Los registros demo viven en memoria, se actualizan al recargar y se pierden al reiniciar el proceso. Los identificadores de ejemplo solo enlazan las cuentas configuradas, sin simular una población institucional completa.
