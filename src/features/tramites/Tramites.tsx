@@ -10,6 +10,9 @@ import { useMemo, useState, type FormEvent } from "react";
 import { PERIODO_MATRICULA } from "@/data/demo/matricula";
 import { catalogoTramites, ASUNTO_FUT_ECONOMICO, TRAMITES_INICIALES, NOMBRES_TRAMITE, statusClass } from "@/data/demo/tramites";
 
+function tipoDeTramite(nombre: string) {
+  return Object.keys(NOMBRES_TRAMITE).find(key => NOMBRES_TRAMITE[key] === nombre) ?? nombre;
+}
 
 // PortalShell sincroniza el panel visible a través del evento nativo hashchange.
 function mostrarHistorial() {
@@ -20,9 +23,8 @@ export default function Tramites(){
   const {datos,guardar,busy}=useAcademico();
   const params=useSearchParams();
   const tipos=["consulta","revision","justificacion"];
-  const tipoInicial=params.get("tipo") ?? "";
-  const alias=Object.keys(NOMBRES_TRAMITE).find(k=>NOMBRES_TRAMITE[k]===tipoInicial);
-  const inicial=alias??(Object.hasOwn(NOMBRES_TRAMITE,tipoInicial)||tipoInicial==="fut_economico"||catalogoTramites.some(x=>x.nombre===tipoInicial) ? tipoInicial : "");
+  const tipoInicial=tipoDeTramite(params.get("tipo") ?? "");
+  const inicial=Object.hasOwn(NOMBRES_TRAMITE,tipoInicial)||tipoInicial==="fut_economico"||catalogoTramites.some(x=>x.nombre===tipoInicial) ? tipoInicial : "";
   const asuntoInicial=inicial ? [NOMBRES_TRAMITE[inicial]??inicial,params.get("unidad")].filter(Boolean).join(" · ").slice(0,90) : "";
   const registros=TRAMITES_INICIALES;
   const [filtro,setFiltro]=useState("all");
@@ -40,23 +42,23 @@ export default function Tramites(){
   async function handleSubmit(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
     const form=e.currentTarget; const fd=new FormData(form);
-    const tipo=futEconomico ? "fut" : String(fd.get("Tipo")??"");
-    const periodo=futEconomico ? PERIODO_MATRICULA : String(fd.get("Periodo")??"2025-II");
+    const tipo=futEconomico ? "fut" : tipoElegido;
+    const periodo=futEconomico ? PERIODO_MATRICULA : String(fd.get("Periodo")??"");
     const asunto=futEconomico ? ASUNTO_FUT_ECONOMICO : String(fd.get("Asunto")??"").trim();
     const detalle=String(fd.get("Detalle")??"").trim();
     if(!tipo||!periodo||!asunto||!detalle){setMensaje("Completa los campos obligatorios del trámite.");return;}
     if(selectedFiles.length>3||selectedFiles.some(f=>f.size>5*1024*1024||!(/\.(pdf|jpe?g|png)$/i.test(f.name)))){
       setMensaje("Adjunta hasta 3 archivos PDF, JPG o PNG de 5 MB como máximo cada uno.");return;
     }
-    const sesionId=tipo==="justificacion"?String(fd.get("sesionId")):undefined;
+    const sesionId=tipo==="justificacion" ? String(fd.get("sesionId") ?? "") : undefined;
+    if(tipo==="justificacion" && !sesionId){setMensaje("Selecciona la sesión de inasistencia.");return;}
     if(!await guardar({accion:"solicitud",tipo,periodo,asunto,detalle,sesionId},selectedFiles))return;
     setFiltro(periodo);setSelectedFiles([]);form.reset();setTipoElegido(inicial);
     setMensaje("Expediente registrado en demostración.");
     mostrarHistorial();
   }
   function seleccionarTramite(nombre:string){
-    const alias=Object.keys(NOMBRES_TRAMITE).find(key=>NOMBRES_TRAMITE[key]===nombre);
-    setTipoElegido(alias??nombre);
+    setTipoElegido(tipoDeTramite(nombre));
     document.getElementById("trTipo")?.scrollIntoView({behavior:"smooth",block:"center"});
     document.getElementById("trTipo")?.focus({preventScroll:true});
   }
