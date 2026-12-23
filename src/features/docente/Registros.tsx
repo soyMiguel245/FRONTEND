@@ -51,11 +51,12 @@ export function Notas({curso}:{curso:Unidad}){
   const acta=datos.actas[curso.id];
   const [valores,setValores]=useState<Record<string,Nota>>(()=>acta?.notas??Object.fromEntries(curso.alumnos.map(a=>[a.id,{ue1:"",ue2:"",final:""}])));
   const [mensaje,setMensaje]=useState("");
-  const editable=curso.habilitado&&enPlazo(fechaLocal(),curso.apertura,curso.cierre)&&(!acta||["Borrador","Observado"].includes(acta.estado));
+  const cierre=datos.cierres?.[curso.id]??curso.cierre;
+  const editable=curso.habilitado&&enPlazo(fechaLocal(),curso.apertura,cierre)&&(!acta||["Borrador","Observado"].includes(acta.estado));
   const completa=curso.alumnos.every(a=>claves.every(k=>valores[a.id][k]!==""));
   return <>
     <Card title="Registro de calificaciones">
-      <p className="mi-note">{editable?"Registro habilitado":"Solo consulta"} · {curso.apertura} al {curso.cierre} · Escala de 0 a 20 · Nota mínima aprobatoria 13</p>
+      <p className="mi-note">{editable?"Registro habilitado":"Solo consulta"} · {curso.apertura} al {cierre} · Escala de 0 a 20 · Nota mínima aprobatoria 13</p>
       {acta?.observacion&&<p role="alert">{acta.observacion}</p>}
       <form onSubmit={async e=>{
         e.preventDefault();

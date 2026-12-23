@@ -32,9 +32,9 @@ Usar PascalCase en componentes y tipos, camelCase en operaciones y propiedades, 
 | secretary | 2 | Sin ruta ni permisos | Expedientes, matrículas, padrones, actas y fichas oficiales |
 | cash | 2 | Sin ruta ni permisos | Conciliación de cupón, comprobante, observación y pago |
 | well | 2 | Sin ruta ni permisos | Encuestas, evaluación socioeconómica y vigencia de beneficios |
-| academic | 3 | Sin ruta ni permisos | Admisión, plan, programación, asistencia, derivaciones y revisión académica |
-| director | 3 | Sin ruta ni permisos | Resoluciones, comunicados y consultas autorizadas |
-| admin | 3 | Sin ruta ni permisos | Identidad, permisos, integración SIGAEST y auditoría |
+| academic | 3 | /unidad-academica · planes y datos curriculares, carga docente, programación con cruces, revisión docente, admisión, comunicados, expedientes de su etapa y reportes (demo) | NestJS para persistencia, publicación a Docente/Estudiante y convocatoria pública. Ver MICAMPUS_PROGRAMADOR_3.md |
+| director | 3 | /direccion-general · consultas institucionales de solo lectura, resoluciones con referencia obligatoria y reportes (demo) | NestJS para resoluciones oficiales e indicadores consolidados |
+| admin | 3 | /administrador · directorio de cuentas, activación y restablecimiento sobre el adaptador demo, matriz de permisos de solo lectura, SIGAEST HTTPS, auditoría y respaldo sin secretos | NestJS para identidad, permisos administrables, auditoría inmutable y respaldo integral |
 
 El programador 1 también mantiene autenticación y componentes comunes. Antes de activar otro rol, acordar DTO, responsable, autorización y pruebas de denegación con el equipo. La visibilidad del menú es orientativa. NestJS deberá validar usuario, permiso, propiedad, carga, periodo, versión y transición en cada operación y descarga. Ninguno de los dos roles activos puede publicar notas, aprobar un pago o emitir una matrícula oficial.
 

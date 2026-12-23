@@ -1,4 +1,6 @@
 import type { Acceso } from "./contratos";
+// Roles con portal habilitado (src/config/roles.ts). Se replica para mantener este módulo sin dependencias de alias.
+const ROLES_CON_PORTAL = ["student", "teacher", "secretary", "cash", "well", "academic", "director", "admin"];
 export type ApiResult = {
   ok: boolean;
   error?: string;
@@ -46,7 +48,7 @@ function parseApiResult(value: unknown): ApiResult | null {
 
 function validSuccess(payload: Acceso, result: ApiResult) {
   if (!result.ok) return true;
-  if (payload.action === "login") return result.role === "student" || result.role === "teacher";
+  if (payload.action === "login") return typeof result.role === "string" && ROLES_CON_PORTAL.includes(result.role);
   if (payload.action === "recovery-start" || payload.action === "recovery-resend") {
     return typeof result.id === "string" && result.id.length > 0
       && Number.isFinite(result.expiresAt) && Number.isFinite(result.nextSendAt)

@@ -1,7 +1,7 @@
 import {conRegistros} from "@/data/demo/escenario";
 import {OPCIONES_FAMILIA,OPCIONES_VIVIENDA,OPCIONES_SOSTENIMIENTO,OPCIONES_CSE} from "@/data/demo/estudiante";
 import {carga,periodo} from "@/data/demo/docente";
-import {ausencias,descuentoVigente,requisitos,seleccionValida} from "@/data/demo/periodo";
+import {ausencias,periodoAplicable,descuentoVigente,requisitos,seleccionValida} from "@/data/demo/periodo";
 import {IMPORTE_MATRICULA,MATRICULA_INICIAL,ENCUESTAS} from "@/data/demo/matricula";
 import {catalogoTramites,NOMBRES_TRAMITE,PERIODOS} from "@/data/demo/tramites";
 import {disponible,enPlazo,estados,fechaValida,notaValida,type Adjunto,type Caso,type DatosPortal,type Operacion} from "./academico";
@@ -27,10 +27,10 @@ export function inicial(rol:ActiveRole):DatosPortal {
     actas:docente && conRegistros?{"CA-26B-BD":{estado:"Publicado",referencia:"ACTA-DEMO-02",notas:{"EST-03":{ue1:"15",ue2:"16",final:"17"}},historial:[]}}:{}};
 }
 
-export function aplicar(d:DatosPortal,rol:ActiveRole,op:Operacion,docs:Adjunto[],hoy:string){
+export function aplicar(d:DatosPortal,rol:ActiveRole,op:Operacion,docs:Adjunto[],hoy:string,asignaciones=carga){
   exigir(op && Object.hasOwn(permisos,op.accion) && permitted(rol,permisos[op.accion]),"Operación no permitida.");
   const cambio=(texto:string)=>({fecha:hoy,actor:rol==="teacher"?"Docente":"Estudiante",texto});
-  const curso="cargaId" in op ? carga.find(c=>c.id===op.cargaId) : undefined;
+  const curso="cargaId" in op ? asignaciones.find(c=>c.id===op.cargaId) : undefined;
   if(docs.length) exigir(["hogar","solicitud","subsanar","recibo","material"].includes(op.accion));
   switch(op.accion){
     case "asistencia": {
@@ -45,7 +45,7 @@ export function aplicar(d:DatosPortal,rol:ActiveRole,op:Operacion,docs:Adjunto[]
     }
     case "notas": {
       const anterior=d.actas[op.cargaId];
-      exigir(curso?.habilitado && curso.alumnos.length && enPlazo(hoy,curso.apertura,curso.cierre) && (!anterior || ["Borrador","Observado"].includes(anterior.estado)),"Registro cerrado o fuera de plazo.");
+      exigir(curso?.habilitado && curso.alumnos.length && enPlazo(hoy,curso.apertura,d.cierres?.[curso.id]??curso.cierre) && (!anterior || ["Borrador","Observado"].includes(anterior.estado)),"Registro cerrado o fuera de plazo.");
       exigir(typeof op.cerrar==="boolean" && permitted(rol,op.cerrar?"grade.close":"grade.draft"));
       exigir(op.notas && Object.keys(op.notas).length===curso.alumnos.length && curso.alumnos.every(a=>{
         const fila=op.notas[a.id];
@@ -94,7 +94,7 @@ export function aplicar(d:DatosPortal,rol:ActiveRole,op:Operacion,docs:Adjunto[]
     }
     case "subsanar": {
       const caso=d.casos.find(c=>c.id===op.id);
-      exigir(caso?.area!=="Docente" && caso?.estado==="Observado" && caso.plazo && caso.plazo>=hoy && texto(op.texto),"El plazo venció o el expediente no está observado.");
+      exigir((rol==="student" || caso?.area!=="Docente") && caso?.estado==="Observado" && caso.plazo && caso.plazo>=hoy && texto(op.texto),"El plazo venció o el expediente no está observado.");
       if(caso.tipo==="Actualización documental" || catalogoTramites.find(x=>x.nombre===caso.tipo)?.adjunto)exigir(docs.length,"Adjunta la documentación corregida.");
       if(caso.respuesta&&!caso.historial.some(h=>h.texto.includes(caso.respuesta??"")))caso.historial.push({fecha:hoy,actor:caso.area,texto:caso.respuesta});
       caso.documentos.push(...docs);caso.estado="En evaluación";caso.historial.push(cambio("Subsanación · "+op.texto));delete caso.plazo;delete caso.respuesta;break;
@@ -123,19 +123,20 @@ export function aplicar(d:DatosPortal,rol:ActiveRole,op:Operacion,docs:Adjunto[]
       if(prev.cupon)break;
       const paso=m.paso??0;
       exigir(Number.isInteger(paso)&&paso>=0&&paso<=3&&Math.abs(paso-(prev.paso??0))<=1);
-      if(paso>0 || m.cupon)exigir(requisitos(hoy,!!prev.encuestas.bienestar).every(x=>x.ok),"Revisa requisitos y calendario.");
+      if(paso>0 || m.cupon)exigir(requisitos(hoy,!!prev.encuestas.bienestar,periodoAplicable(prev)).every(x=>x.ok),"Revisa requisitos y calendario.");
       if(paso>=2 || m.cupon)exigir(seleccionValida(m.seleccion),"Selección no habilitada.");
       const beneficio=m.beneficio??"",codigo=m.codigoHermano??"";
       exigir(["","fut","hermano"].includes(beneficio)&&typeof codigo==="string"&&codigo.length<=24);
       Object.assign(prev,{paso,seleccion:m.seleccion,beneficio,codigoHermano:codigo});
       if(m.cupon){
-        const descuento=descuentoVigente(beneficio,codigo,hoy);
+        const descuento=descuentoVigente(beneficio,codigo,hoy,periodoAplicable(prev));
         exigir(paso===3 && (!beneficio || descuento>0),"Beneficio fuera de vigencia.");
         prev.cupon={codigo:"MAT-20262-"+id().slice(0,8).toUpperCase(),descuento,importe:IMPORTE_MATRICULA-descuento};
       }
       break;
     }
     case "recibo":{
+      exigir(!d.recibos.some(r=>r.verificacion),"El pago ya fue acreditado.");
       const cupon=d.matricula.cupon;
       exigir(cupon && op.cupon===cupon.codigo,"Cupón no encontrado.");
       exigir(!d.recibos.some(r=>r.operacion===op.operacion && r.fecha===op.fecha && r.importe===op.importe && r.documento.nombre===docs[0]?.nombre),"Ya presentaste este comprobante.");

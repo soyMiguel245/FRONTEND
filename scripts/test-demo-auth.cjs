@@ -25,12 +25,12 @@ clientModule._compile(clientJs, clientPath);
 const authClient = clientModule.exports;
 
 (async () => {
-  const teacher = api.login("87654321", "Docente9!");
+  const teacher = api.login("87654321", "Contr@26");
   assert.equal(api.sessionUser(teacher.session).role, "teacher");
   assert.equal(api.sessionUser("invalida"), undefined);
-  const student = api.login("12345678", "Demo1234!");
+  const student = api.login("12345678", "Contr@26");
   assert.equal(api.sessionUser(student.session).role, "student");
-  assert.equal(api.changePassword(teacher.session,"Docente9!","Nueva123!","Nueva123!").ok,true);
+  assert.equal(api.changePassword(teacher.session,"Contr@26","Nueva123!","Nueva123!").ok,true);
   assert.equal(api.isLoggedIn(teacher.session),false);
   assert.equal(api.isLoggedIn(student.session),true);
   const renewed = api.login("87654321","Nueva123!");
@@ -47,7 +47,7 @@ const authClient = clientModule.exports;
     assert.equal(api.captchaRequired("12345678"), attempt >= 3 && attempt < 5);
     assert.equal(result.status, attempt === 5 ? 423 : 401);
   }
-  assert.equal(api.login("12345678", "Demo1234!").status, 423, "Bloqueo de 15 minutos impide acceso incluso con clave correcta");
+  assert.equal(api.login("12345678", "Contr@26").status, 423, "Bloqueo de 15 minutos impide acceso incluso con clave correcta");
   assert.equal((await api.startRecovery("12345678", "2010-01-01")).ok, false, "Fecha errónea");
   const recovery = await api.startRecovery("12345678", "2000-01-01");
   assert.equal(recovery.ok, true);

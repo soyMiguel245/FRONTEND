@@ -11,9 +11,13 @@ import ChangePassword from "@/components/auth/ChangePassword";
 import { carga, docente, periodo } from "@/data/demo/docente";
 
 export function Horario() {
-  const {datos:{franjas,observaciones:obs},guardar}=useAcademico();
+  const {datos:{franjas,observaciones:obs,programacion},guardar}=useAcademico();
   const [error,setError] = useState("");
-  const publicados = conRegistros ? carga : [];
+  const horarios = programacion?.horarios ?? [];
+  const publicados = [
+    ...(conRegistros ? carga.filter(c => !horarios.some(h => h.programa === c.programa && h.ciclo === c.ciclo && h.unidad === c.unidad)) : []),
+    ...horarios.map(h => ({...h, hora:h.inicio+" – "+h.fin, aula:h.ambiente})),
+  ];
   return <>
     <div className="mi-print"><Card title="Mi horario publicado">
       <Table head={["Día","Hora","Unidad didáctica","Ambiente"]} rows={publicados.map(c=>[c.dia,c.hora,c.unidad,c.aula])}/>

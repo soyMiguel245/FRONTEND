@@ -6,7 +6,7 @@ import IntegratedShell from "@/components/layout/IntegratedShell";
 import {Card, Icon, Table} from "@/components/layout/Integrated";
 import {useAcademico} from "@/components/layout/AcademicProvider";
 import {Avisos,Expediente} from "@/components/Procesos";
-import {carga,docente,periodo} from "@/data/demo/docente";
+import {carga as inicial,docente,periodo} from "@/data/demo/docente";
 import {Asistencia,Notas} from "./Registros";
 import {Horario,Perfil,Recursos} from "./Servicios";
 
@@ -16,7 +16,7 @@ const menu=[
   ["notas","Gestión de notas","file"],["recursos","Recursos académicos","book"],
   ["expedientes","Expedientes y solicitudes","file"],["perfil","Perfil del docente","profile"]
 ] as const;
-function ListaMatriculados({unidad}:{unidad:typeof carga[number]}) {
+function ListaMatriculados({unidad}:{unidad:typeof inicial[number]}) {
   return <PortalDialog label="Ver estudiantes" title="Estudiantes matriculados">
       <Table head={["Código","Estudiante","Matrícula"]}
         rows={unidad.alumnos.map(a => [a.id, a.nombre, a.matriculaId])}/>
@@ -26,6 +26,8 @@ function ListaMatriculados({unidad}:{unidad:typeof carga[number]}) {
 export default function Docente({username}:{username:string}){
   const params=useSearchParams(),router=useRouter();
   const {datos}=useAcademico();
+  const carga = datos.asignaciones ?? inicial;
+  const individuales = carga.filter(c => conRegistros || c.alumnos.length || datos.programacion?.cargas.some(a => a.id===c.id || (a.ciclo===c.ciclo && a.unidad===c.unidad && a.programa===c.programa)));
   const page=menu.find(([id])=>id===params.get("vista"))?.[0]??"inicio";
   const curso=carga.find(c=>c.id===params.get("carga"))??carga[0];
   function go(vista:string,id=curso.id){
@@ -39,7 +41,7 @@ export default function Docente({username}:{username:string}){
   return <IntegratedShell menu={menu} page={page} onNavigate={go} role="teacher" name={docente} periodo={periodoVisible(periodo)}>
     {page==="inicio"&&<>
       <div className="mi-welcome"><h2>Bienvenido a Docente</h2>Gestiona las actividades del periodo {periodoVisible(periodo)} desde tu espacio MiCAMPUS.</div>
-      <div className="mi-grid">{[["Unidades asignadas",carga.length],["Estudiantes matriculados",new Set(carga.flatMap(c=>c.alumnos.map(a=>a.id))).size],["Registros publicados",Object.values(datos.actas).filter(a=>a.estado==="Publicado").length],["Sesiones registradas",datos.sesiones.length]].map(([title,value])=><div key={title} className="mi-kpi"><small>{title}</small><strong>{value}</strong></div>)}</div>
+      <div className="mi-grid">{[["Unidades asignadas",individuales.length],["Estudiantes matriculados",new Set(carga.flatMap(c=>c.alumnos.map(a=>a.id))).size],["Registros publicados",Object.values(datos.actas).filter(a=>a.estado==="Publicado").length],["Sesiones registradas",datos.sesiones.length]].map(([title,value])=><div key={title} className="mi-kpi"><small>{title}</small><strong>{value}</strong></div>)}</div>
       <Card title="Accesos rápidos"><div className="mi-quick">{menu.slice(1,7).map(([id,label,icon])=><button key={id} onClick={()=>go(id)}><Icon name={icon}/>{label}</button>)}</div></Card>
       <Card title="Información del periodo"><p className="mi-note">Consulta las actividades y registros correspondientes al periodo académico vigente.</p></Card>
       <Avisos rol="teacher"/>
@@ -52,7 +54,7 @@ export default function Docente({username}:{username:string}){
       </Card>
       <Card title="Carga académica individual">
         <Table head={["Programa","Ciclo","Periodo","Unidad didáctica","Horas teóricas","Horas prácticas","Total","Matriculados"]}
-          rows={!conRegistros ? [] : carga.map(c => [c.programa,c.ciclo,c.periodo,c.unidad,c.teoria,c.practica,c.teoria+c.practica,c.alumnos.length])}/>
+          rows={individuales.map(c => [c.programa,c.ciclo,c.periodo,c.unidad,c.teoria,c.practica,c.teoria+c.practica,c.alumnos.length])}/>
       </Card>
     </>}
     {page==="horarios"&&<Horario/>}

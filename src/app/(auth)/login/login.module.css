@@ -152,7 +152,9 @@
   .card .primaryButton { font-size:24px; }
 }
 @media (max-width:720px) {
-  .field { gap:8px; }
+  .card:has(.admission) .field { gap:15px; }
+  .card:has(.admission) .linkRow { margin-bottom:19px; }
+  .card:not(:has(.admission)) .field { gap:8px; }
   .label,.input { font-size:16px; }
 }
 
@@ -193,3 +195,52 @@
 }
 
 @media (max-width:720px) { .card:has(.admission) .primaryButton { height:63px; } }
+
+/* Acceso de escritorio. Las otras vistas de autenticación conservan sus medidas. */
+@media (min-width: 1051px) {
+  .rightZone:has(.admission) {
+    padding: clamp(12px, 2svh, 28px) 24px;
+  }
+  .content:has(.admission) {
+    width: min(100%, 390px);
+    --separacion: clamp(12px, 3svh, 25px);
+  }
+  .content:has(.admission) .logo {
+    width: min(100%, 330px, 42svh);
+    margin-bottom: 6px;
+  }
+  .header:has(+ .card .admission) { margin-bottom: var(--separacion); }
+  .content:has(.admission) .appTitle {
+    font-size: clamp(26px, 2.32vw, 30px);
+    margin-bottom: 9px;
+  }
+  .content:has(.admission) .appSubtitle { font-size: 14.25px; }
+  .card:has(.admission) {
+    padding: clamp(18px, 3.8svh, 31px) 21px clamp(16px, 3.4svh, 27px);
+    border-radius: 17px;
+  }
+  .card:has(.admission) .label {
+    margin: var(--separacion) 0 9px;
+    font-size: 14px;
+  }
+  .card:has(.admission) .label:first-child { margin-top: 0; }
+  .card:has(.admission) .field {
+    height: 53px;
+    padding-inline: 14px;
+    gap: 11px;
+    border-radius: 7px;
+  }
+  .card:has(.admission) .field svg { width: 19px; height: 19px; flex-basis: 19px; }
+  .card:has(.admission) .input { font-size: 14px; }
+  .card:has(.admission) .linkRow { margin: 16px 0 20px; line-height: 18px; }
+  .card:has(.admission) .linkRow a { font-size: 13px; }
+  .card:has(.admission) .primaryButton {
+    height: 53px;
+    font-size: 18px;
+    border-radius: 7px;
+    gap: 17px;
+  }
+  .admission { margin-top: 11px; padding-top: 11px; font-size: 11px; line-height: 14px; }
+  .admission summary, .admission button { margin-top: 6px; font-size: 12px; line-height: 29px; }
+  .content:has(.admission) .footer { margin-top: var(--separacion); font-size: 12px; }
+}

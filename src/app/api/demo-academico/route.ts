@@ -1,3 +1,5 @@
+import { cargaVigente } from "@/lib/demo-carga";
+import { cambioDeCasos, estudianteDemo, gestionActual, paraDocente, paraEstudiante } from "@/lib/demo-enlace";
 import {conRegistros} from "@/data/demo/escenario";
 import {NextRequest,NextResponse} from "next/server";
 import {sessionUser} from "@/lib/demo-auth";
@@ -14,14 +16,16 @@ async function atender(req:NextRequest){
   if(process.env.NODE_ENV!=="development")return json({},404);
   const sesion=sessionUser(req.cookies.get("micampus_session")?.value);
   if(!sesion)return json({error:"Sesión vencida."},401);
+  if(sesion.role!=="student" && sesion.role!=="teacher")return json({},403);
   const key=[sesion.role,sesion.username,conRegistros].join(":");
   const cuenta=cuentas.get(key)??{datos:inicial(sesion.role),archivos:new Map<string,File>()};
   cuenta.datos.matricula ??= inicial(sesion.role).matricula;
   cuentas.set(key,cuenta);
+  const vista = () => sesion.role === "teacher" ? paraDocente(cuenta.datos, gestionActual()) : paraEstudiante(cuenta.datos);
   if(req.method==="GET"){
     const id=req.nextUrl.searchParams.get("archivo");
-    if(!id)return json(cuenta.datos);
-    const file=cuenta.archivos.get(id);
+    if(!id)return json(vista());
+    const file=cuenta.archivos.get(id) ?? (sesion.role === "teacher" && vista().casos.some(c => c.area === "Docente" && c.documentos.some(a => a.id === id)) ? estudianteDemo()?.archivos.get(id) : undefined);
     return file?new Response(file,{headers:{"Content-Type":"application/octet-stream","Content-Disposition":"attachment; filename*=UTF-8''"+encodeURIComponent(file.name),"X-Content-Type-Options":"nosniff","Cache-Control":"private, no-store"}}):json({},404);
   }
   if(req.headers.get("origin")!==req.nextUrl.origin)return json({},403);
@@ -43,12 +47,26 @@ async function atender(req:NextRequest){
     if([...cuenta.archivos.values(),...nuevos.values()].reduce((n,x)=>n+x.size,0)>52428800)return json({error:"Límite de 50 MB de demostración."},413);
     if(String(cuenta.datos.version)!==form.get("version"))return json({error:"El registro cambió en otra pestaña. Recarga para continuar."},409);
     const datos=structuredClone(cuenta.datos);
-    aplicar(datos,sesion.role,op,[...nuevos].map(([id,f])=>({id,nombre:f.name})),fechaLocal());
+    const origen = estudianteDemo()?.datos;
+    const vinculado = sesion.role === "teacher" && op.accion === "resolver"
+      ? origen?.casos.find(c => c.id === op.id && c.area === "Docente" && c.estado === "En evaluación") : undefined;
+    if (vinculado) datos.casos.unshift(structuredClone(vinculado));
+    aplicar(datos,sesion.role,op,[...nuevos].map(([id,f])=>({id,nombre:f.name})),fechaLocal(),cargaVigente(origen,gestionActual()));
     if(!sessionUser(req.cookies.get("micampus_session")?.value))return json({},401);
+    if (vinculado && origen) {
+      const resuelto = datos.casos.shift()!;
+      if (resuelto.estado === "Derivado") {
+        resuelto.estado = "En evaluación";
+        resuelto.etapa = (resuelto.etapa ?? 0) + 1;
+      }
+      Object.assign(vinculado, resuelto);
+      origen.version++;
+    }
+    if (["solicitud","subsanar","resolver","observacion"].includes(op.accion)) cambioDeCasos();
     cuenta.datos=datos;
     for(const [id,file] of nuevos)cuenta.archivos.set(id,file);
     if(op.accion==="quitarMaterial" && !datos.recursos.some(x=>x.documento.id===op.id) && !datos.casos.some(c=>c.documentos.some(d=>d.id===op.id)) && !datos.recibos.some(r=>r.documento.id===op.id))cuenta.archivos.delete(op.id);
-    return json(datos);
+    return json(vista());
   } catch(error){
     const mensaje=error instanceof Error && error.constructor===Error ? error.message:"Datos inválidos.";
     return json({error:mensaje},mensaje==="Operación no permitida."?403:400);

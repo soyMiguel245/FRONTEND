@@ -45,3 +45,7 @@ export function seleccionValida(ids:string[]){
   const lista=unidades.filter(c=>ids.includes(c.id));
   return lista.length===ids.length && lista.some(c=>!c.previo) && lista.every(elegible) && lista.reduce((n,c)=>n+c.creditos,0)<=LIMITE_CREDITOS;
 }
+
+export function periodoAplicable(m:import("./matricula").MatriculaDemo){
+  return {...periodoDemo,...m.calendario,autorizadoExtra:m.autorizadoExtra??periodoDemo.autorizadoExtra,beneficio:m.autorizacion??periodoDemo.beneficio};
+}
