@@ -2,8 +2,9 @@
 import {useEffect,useState} from "react";
 import {cerrarSesion, salirPorSesion} from "./auth-client";
 import {usePathname} from "next/navigation";
+import type {ActiveRole} from "@/config/roles";
 
-export function usePortal(role:import("@/config/roles").ActiveRole) {
+export function usePortal(role:ActiveRole) {
   const [open,setOpen]=useState(false);
   const [query,setQuery]=useState("");
   const [error,setError]=useState("");

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { roles } from "@/config/roles";
+import { roles, rolActivo } from "@/config/roles";
 import { authApi, fetchAuthChallenge, limpiarDatosDemo, formatDuration, type Challenge } from "@/lib/auth-client";
 import { EyeIcon, LockIcon, ShieldIcon, UserIcon } from "@/components/auth/Icons";
 import AuthFrame from "@/components/auth/AuthFrame";
@@ -70,7 +70,7 @@ export default function LoginForm() {
 
     if (result.ok) {
       limpiarDatosDemo();
-      if(result.role!=="student" && result.role!=="teacher" && result.role!=="secretary" && result.role!=="cash" && result.role!=="well") return setToast("Rol no habilitado.");
+      if(!result.role || !rolActivo(result.role)) return setToast("Rol no habilitado.");
       router.replace(roles[result.role].home);
       router.refresh();
       return;

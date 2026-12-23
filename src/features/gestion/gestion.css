@@ -1,0 +1,21 @@
+/* Estilos de los portales de gestión institucional (Unidad Académica, Dirección General y Administrador/TIC).
+   Reutiliza las variables y clases de src/styles/integrado.css. */
+#mcIntegrated .gs-dialog form { margin:0; }
+#mcIntegrated .gs-dialog .mi-fields { margin-bottom:6px; }
+#mcIntegrated .gs-dialog-actions { justify-content:flex-end; margin-bottom:0; }
+#mcIntegrated .gs-error { color:#b42318; font-size:13px; min-height:1em; margin:8px 0 0; }
+#mcIntegrated .gs-error:empty { display:none; }
+#mcIntegrated .gs-sub { font-size:14px; color:#0b2c54; margin:18px 0 10px; }
+#mcIntegrated .gs-row-actions { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+#mcIntegrated .gs-row-actions .mi-btn { padding:6px 10px; font-size:12px; }
+#mcIntegrated .gs-check { display:flex; flex-direction:row; align-items:center; gap:8px; }
+#mcIntegrated .gs-check input { width:auto; }
+#mcIntegrated .gs-feedback { font-size:13px; color:#147b60; }
+#mcIntegrated .gs-feedback.bad { color:#b42318; }
+#mcIntegrated .gs-list { margin:0; padding-left:18px; line-height:1.7; font-size:13px; color:#36566a; }
+#mcIntegrated .gs-readonly { background:#f4f8fa; color:#607687; }
+
+@media (max-width:720px) {
+  #mcIntegrated .gs-row-actions { flex-direction:column; align-items:stretch; }
+  #mcIntegrated .gs-dialog-actions .mi-btn { flex:1; }
+}

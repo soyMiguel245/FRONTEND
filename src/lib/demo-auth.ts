@@ -13,6 +13,7 @@ type Recovery = {
 };
 export type DemoState = {
   users: Map<string, User>;
+  disabled?: Set<string>;
   locks: Map<string, Lock>;
   challenges: Map<string, Challenge>;
   recoveries: Map<string, Recovery>;
@@ -26,24 +27,34 @@ const store = globalThis.__micampusDemoState ?? {
   challenges: new Map<string, Challenge>(), recoveries: new Map<string, Recovery>(),
   requests: new Map<string, number[]>(), sessions: new Map<string, Session>(),
 };
+store.disabled ??= new Set<string>();
 globalThis.__micampusDemoState = store;
+const disabled = store.disabled;
+
+// Cuentas institucionales de demostración (Programador 3). Variables opcionales DEMO_<ROL>_USER y DEMO_<ROL>_PASSWORD.
+const institucionales = {
+  secretary: { env: "SECRETARY", user: "11111111", password: "Contr@26" },
+  cash: { env: "CASH", user: "22222222", password: "Contr@26" },
+  well: { env: "WELL", user: "33333333", password: "Contr@26" },
+  academic: { env: "ACADEMIC", user: "55555555", password: "Unidad2026!" },
+  director: { env: "DIRECTOR", user: "77777777", password: "Direccion26!" },
+  admin: { env: "ADMIN", user: "44444444", password: "Admin2026!" },
+} as const;
+type Institucional = keyof typeof institucionales;
+function credencialInicial(role: Role) {
+  if (role === "student") return process.env.DEMO_PASSWORD ?? "Demo1234!";
+  if (role === "teacher") return process.env.DEMO_TEACHER_PASSWORD ?? "Docente9!";
+  const cuenta = institucionales[role];
+  return process.env[`DEMO_${cuenta.env}_PASSWORD`] ?? cuenta.password;
+}
 
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 const safeEqual = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 function encryptPassword(password: string, salt: string) {
   return scryptSync(password, salt, 64).toString("hex");
 }
-function getDemoUser(role: Role): User | null {
+function getDemoUser(role: "student" | "teacher"): User | null {
   if (process.env.NODE_ENV !== "development") return null;
-  if (role !== "student" && role !== "teacher") {
-    const username = {secretary:"11111111", cash:"22222222", well:"33333333"}[role];
-    if (!store.users.has(username)) {
-      const salt = randomBytes(16).toString("hex");
-      store.users.set(username, {role,username,salt,email:"",birthDate:"",
-        passwordHash:encryptPassword("Contr@26",salt)});
-    }
-    return store.users.get(username) ?? null;
-  }
   const teacher = role === "teacher";
   const username = (teacher ? process.env.DEMO_TEACHER_USER ?? "87654321" : process.env.DEMO_USER ?? "12345678").trim();
   if (teacher && username === (process.env.DEMO_USER ?? "12345678").trim()) return null;
@@ -59,13 +70,43 @@ function getDemoUser(role: Role): User | null {
   }
   return user;
 }
+function getInstitutionalUser(role: Institucional): User | null {
+  if (process.env.NODE_ENV !== "development") return null;
+  const cuenta = institucionales[role];
+  const username = (process.env[`DEMO_${cuenta.env}_USER`] ?? cuenta.user).trim();
+  const existing = store.users.get(username);
+  if (existing) return existing.role === role ? existing : null;
+  const salt = randomBytes(16).toString("hex");
+  const user: User = { role, username, birthDate: process.env[`DEMO_${cuenta.env}_BIRTHDATE`] ?? "1980-01-01", email: process.env[`DEMO_${cuenta.env}_EMAIL`] ?? "", salt, passwordHash: encryptPassword(credencialInicial(role), salt) };
+  store.users.set(username, user);
+  return user;
+}
 function userByName(name: string) {
   getDemoUser("student");
   getDemoUser("teacher");
-  getDemoUser("secretary");
-  getDemoUser("cash");
-  getDemoUser("well");
+  for (const role of Object.keys(institucionales) as Institucional[]) getInstitutionalUser(role);
   return store.users.get(name.trim());
+}
+export function accountActive(username: string) {
+  return !disabled.has(username.trim());
+}
+/** Activa o desactiva una cuenta del adaptador demo y revoca sus sesiones. */
+export function setAccountActive(username: string, active: boolean) {
+  const name = username.trim();
+  if (!userByName(name)) return false;
+  if (active) disabled.delete(name);
+  else {
+    disabled.add(name);
+    for (const [key, session] of store.sessions) if (session.username === name) store.sessions.delete(key);
+  }
+  return true;
+}
+/** Restablece la contraseña inicial configurada para la demostración. Nunca la devuelve. */
+export function resetAccount(username: string) {
+  const user = userByName(username);
+  if (!user) return false;
+  updatePassword(user, credencialInicial(user.role));
+  return true;
 }
 function cleanup() {
   const now = Date.now();
@@ -98,7 +139,7 @@ export function login(username: string, password: string) {
   if (counter.until > now) return { ok: false as const, status: 423, error: "Acceso bloqueado temporalmente durante 15 minutos.", retryAfter: Math.ceil((counter.until - now) / 1000) };
   if (counter.until) { counter.failed = 0; counter.until = 0; }
   const user = userByName(name);
-  const valid = user ? safeEqual(user.passwordHash, encryptPassword(password, user.salt)) : false;
+  const valid = user && accountActive(name) ? safeEqual(user.passwordHash, encryptPassword(password, user.salt)) : false;
   if (!valid) {
     counter.failed += 1;
     if (counter.failed >= 5) {
@@ -121,7 +162,7 @@ export function isLoggedIn(session?: string) {
 export function sessionUser(token?: string) {
   if (!token || process.env.NODE_ENV !== "development") return;
   const session = store.sessions.get(hash(token));
-  if (session && session.expires > Date.now()) return session;
+  if (session && session.expires > Date.now() && accountActive(session.username)) return session;
   logout(token);
 }
 export function logout(session?: string) {
