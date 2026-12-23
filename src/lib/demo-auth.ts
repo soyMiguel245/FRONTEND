@@ -32,20 +32,21 @@ globalThis.__micampusDemoState = store;
 const disabled = store.disabled;
 
 // Cuentas institucionales de demostración (Programador 3). Variables opcionales DEMO_<ROL>_USER y DEMO_<ROL>_PASSWORD.
+const claveDemo = "Contr@26";
 const institucionales = {
-  secretary: { env: "SECRETARY", user: "11111111", password: "Contr@26" },
-  cash: { env: "CASH", user: "22222222", password: "Contr@26" },
-  well: { env: "WELL", user: "33333333", password: "Contr@26" },
-  academic: { env: "ACADEMIC", user: "55555555", password: "Unidad2026!" },
-  director: { env: "DIRECTOR", user: "77777777", password: "Direccion26!" },
-  admin: { env: "ADMIN", user: "44444444", password: "Admin2026!" },
+  secretary: { env: "SECRETARY", user: "11111111" },
+  cash: { env: "CASH", user: "22222222" },
+  well: { env: "WELL", user: "33333333" },
+  academic: { env: "ACADEMIC", user: "55555555" },
+  director: { env: "DIRECTOR", user: "77777777" },
+  admin: { env: "ADMIN", user: "44444444" },
 } as const;
 type Institucional = keyof typeof institucionales;
 function credencialInicial(role: Role) {
-  if (role === "student") return process.env.DEMO_PASSWORD ?? "Demo1234!";
-  if (role === "teacher") return process.env.DEMO_TEACHER_PASSWORD ?? "Docente9!";
+  if (role === "student") return process.env.DEMO_PASSWORD ?? claveDemo;
+  if (role === "teacher") return process.env.DEMO_TEACHER_PASSWORD ?? claveDemo;
   const cuenta = institucionales[role];
-  return process.env[`DEMO_${cuenta.env}_PASSWORD`] ?? cuenta.password;
+  return process.env[`DEMO_${cuenta.env}_PASSWORD`] ?? claveDemo;
 }
 
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -64,7 +65,7 @@ function getDemoUser(role: "student" | "teacher"): User | null {
     user = {
       role, username, birthDate: teacher ? process.env.DEMO_TEACHER_BIRTHDATE ?? "1985-01-01" : process.env.DEMO_BIRTHDATE ?? "2000-01-01",
       email: teacher ? process.env.DEMO_TEACHER_EMAIL ?? "" : process.env.DEMO_EMAIL ?? "", salt,
-      passwordHash: encryptPassword(teacher ? process.env.DEMO_TEACHER_PASSWORD ?? "Docente9!" : process.env.DEMO_PASSWORD ?? "Demo1234!", salt),
+      passwordHash: encryptPassword(credencialInicial(role), salt),
     };
     store.users.set(username, user);
   }

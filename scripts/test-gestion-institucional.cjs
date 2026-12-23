@@ -53,11 +53,11 @@ async function operar(cookie, operacion, status = 200, version) {
 
   // Acceso
   await leer("", 401);
-  const estudiante = await login("12345678", "Demo1234!");
+  const estudiante = await login("12345678", "Contr@26");
   await leer(estudiante, 403);
-  const ua = await login("55555555", "Unidad2026!");
-  const dg = await login("77777777", "Direccion26!");
-  const ti = await login("44444444", "Admin2026!");
+  const ua = await login("55555555", "Contr@26");
+  const dg = await login("77777777", "Contr@26");
+  const ti = await login("44444444", "Contr@26");
   // Ambas interfaces conviven en /api/demo-gestion. El selector no concede permisos.
   for (const [rol, id] of [["secretary","11111111"],["cash","22222222"],["well","33333333"]]) {
     const area = await login(id, "Contr@26");
@@ -150,7 +150,7 @@ async function operar(cookie, operacion, status = 200, version) {
   // Mismo expediente, distintas sesiones y formatos de escritura.
   const academico = cargar("app/api/demo-academico/route");
   const secretaria = await login("11111111", "Contr@26");
-  const profesor = await login("87654321", "Docente9!");
+  const profesor = await login("87654321", "Contr@26");
   async function portal(cookie) {
     return (await academico.GET(request(undefined, cookie))).json();
   }
@@ -224,16 +224,16 @@ async function operar(cookie, operacion, status = 200, version) {
   await operar(ti, { accion:"estadoCuenta", id:"44444444", activo:false }, 400);
   await operar(ti, { accion:"estadoCuenta", id:"55555555", activo:false });
   await leer(ua, 401);
-  await login("55555555", "Unidad2026!", 401);
+  await login("55555555", "Contr@26", 401);
   await operar(ti, { accion:"estadoCuenta", id:"55555555", activo:true });
-  const ua2 = await login("55555555", "Unidad2026!");
+  const ua2 = await login("55555555", "Contr@26");
   assert.ok(ua2);
-  const cambio = await auth.POST(request({ action:"changePassword", current:"Direccion26!", password:"Nueva2026!", confirm:"Nueva2026!" }, dg));
+  const cambio = await auth.POST(request({ action:"changePassword", current:"Contr@26", password:"Nueva2026!", confirm:"Nueva2026!" }, dg));
   assert.equal(cambio.status, 200);
   const restablecido = await operar(ti, { accion:"restablecer", id:"77777777" });
-  assert.ok(!JSON.stringify(restablecido).includes("Direccion26!"), "no expone contraseñas");
+  assert.ok(!JSON.stringify(restablecido).includes("Contr@26"), "no expone contraseñas");
   await login("77777777", "Nueva2026!", 401);
-  await login("77777777", "Direccion26!");
+  await login("77777777", "Contr@26");
   const sinLogin = await operar(ti, { accion:"restablecer", id:"88888888" });
   assert.match(sinLogin.aviso, /no tiene acceso/);
 
