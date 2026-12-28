@@ -1,0 +1,141 @@
+#academicApp {
+  --ac-sidew: 264px !important;
+  background: var(--mc-page-background) !important;
+  color: var(--mc-body);
+  font-family: "Segoe UI", Inter, Arial, sans-serif;
+}
+
+#academicApp.ac-collapsed { --ac-sidew: 62px !important; }
+#academicApp .ac-shell { grid-template-columns: var(--ac-sidew) minmax(0, 1fr) !important; }
+#academicApp .ac-top {
+  height: 60px !important;
+  min-height: 60px !important;
+  margin-left: var(--ac-sidew) !important;
+  padding: 10px 25px !important;
+  background: var(--mc-head) !important;
+  background-image: none !important;
+  border-bottom: 1px solid var(--mc-line) !important;
+  color: var(--mc-ink) !important;
+  box-shadow: none !important;
+}
+#academicApp .ac-top strong,
+#academicApp .mc-header-identity { color: var(--mc-ink) !important; }
+#academicApp .ac-top strong span { color: var(--mc-primary) !important; }
+#academicApp .ac-side {
+  margin-top: -60px !important;
+  height: 100vh !important;
+  background: var(--mc-primary) !important;
+  background-image: none !important;
+  border: 0 !important;
+}
+#academicApp .ac-side-head-title,
+#academicApp .ac-side-foot { color: var(--mc-head) !important; }
+#academicApp .ac-nav,
+#academicApp .ac-nav-icon { color: #fff !important; }
+#academicApp .ac-nav:hover { background: #ffffff1c !important; }
+#academicApp .ac-nav[aria-current="page"],
+#academicApp .ac-nav-group:has(.ac-subnav[aria-current="location"]) > .ac-nav-main {
+  background: var(--mc-gold) !important;
+  color: var(--mc-ink) !important;
+  box-shadow: none !important;
+}
+#academicApp .ac-nav-group:has(.ac-subnav[aria-current="location"]) > .ac-nav-main .ac-nav,
+#academicApp .ac-nav-group:has(.ac-subnav[aria-current="location"]) > .ac-nav-main .ac-expand {
+  color: var(--mc-ink) !important;
+}
+#academicApp .ac-subnav[aria-current="location"] {
+  background: #f6d783 !important;
+  color: var(--mc-ink) !important;
+}
+#academicApp .ac-topright .ac-user {
+  background: #fff !important;
+  border: 1px solid var(--mc-line) !important;
+  color: var(--mc-ink) !important;
+}
+#academicApp .ac-topright .ac-user strong { color: var(--mc-ink) !important; }
+#academicApp .ac-topright #acSalir {
+  background: #fff !important;
+  border: 1px solid var(--mc-line) !important;
+  color: var(--mc-primary) !important;
+}
+#academicApp .ac-content { color: var(--mc-body); }
+#academicApp .ac-heading,
+#academicApp .ac-card h3 { color: var(--mc-ink); }
+#academicApp .ac-card {
+  background: var(--mc-surface);
+  border: 1px solid var(--mc-line);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px #4324310a;
+}
+#academicApp .ac-banner,
+#academicApp .ac-welcome,
+#academicApp .mc-greeting {
+  background: var(--mc-head) !important;
+  border: 1px solid var(--mc-line) !important;
+  color: var(--mc-ink) !important;
+}
+#academicApp .ac-banner h1,
+#academicApp .mc-greeting h1 { color: var(--mc-ink) !important; }
+#academicApp .ac-action {
+  background: var(--mc-primary);
+  color: #fff;
+}
+#academicApp .ac-action:hover { background: var(--mc-primary-dark); }
+#academicApp .ac-action.secondary {
+  background: #fff;
+  color: var(--mc-primary);
+  border: 1px solid #b9858b;
+}
+#academicApp .ac-table th { background: #f3ecdf; color: var(--mc-ink); }
+#academicApp .ac-table th,
+#academicApp .ac-table td { border-color: var(--mc-line); }
+#academicApp .ac-status { background: var(--mc-soft); color: var(--mc-ink); }
+#academicApp .ac-demo { background: var(--mc-soft); color: #805810; border-color: #e9d8a5; }
+#academicApp :is(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid var(--mc-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  #academicApp .ac-shell { display: block !important; }
+  #academicApp .ac-top {
+    height: auto !important;
+    min-height: 60px !important;
+    margin-left: 0 !important;
+    padding: 10px 15px !important;
+    flex-wrap: wrap !important;
+  }
+  #academicApp .ac-side {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    margin-top: 0 !important;
+    width: min(245px, 84vw) !important;
+    height: 100dvh !important;
+    z-index: 80 !important;
+    transform: translateX(-105%) !important;
+    transition: transform 0.2s ease;
+  }
+  #academicApp.ac-mobile-open .ac-side { transform: translateX(0) !important; }
+  #academicApp .ac-menu-toggle { display: grid !important; }
+  #academicApp .ac-nav-backdrop:not([hidden]) {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 70 !important;
+    background: #2317196b !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #academicApp .ac-side { transition: none; }
+}
+
+#academicApp { grid-template-rows:60px minmax(0,1fr)!important; }
+#academicApp .ac-top .ac-user-avatar {background:var(--mc-primary)!important}
+@media (max-width:900px) {
+  #academicApp {grid-template-rows:auto minmax(0,1fr)!important}
+  #academicApp .ac-top {max-height:none!important;width:100%!important}
+  #academicApp .ac-side {visibility:hidden}
+  #academicApp.ac-mobile-open .ac-side {visibility:visible}
+}

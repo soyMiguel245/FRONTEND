@@ -6,15 +6,23 @@ export type Caso={
   etapa?:number; decisiones?:import("./gestion").Decision[];
   id:string;tipo:string;asunto:string;periodo:string;detalle:string;area:string;
   estado:"En evaluación"|"Observado"|"Derivado"|"Aceptado"|"Rechazado";
+  entrega?:Adjunto & {referencia:string;fecha:string};
   plazo?:string;sesionId?:string;respuesta?:string;documentos:Adjunto[];historial:Cambio[];
 };
 export type Nota={ue1:string;ue2:string;final:string};
 export type Acta={estado:EstadoNota;notas:Record<string,Nota>;referencia?:string;observacion?:string;historial:Cambio[]};
 export type SesionClase={id:string;fecha:string;cargaId:string;marcas:Record<string,MarcaAsistencia>;historial:Cambio[]};
 export type Franja={id:string;dia:string;inicio:string;fin:string};
+export type IdentidadPortal={
+  nombre:string;
+  documento?:string;
+  informacionPersonal?:ReadonlyArray<readonly [string,string]>;
+  informacionAcademica?:ReadonlyArray<readonly [string,string]>;
+};
 export type DatosPortal={
+  identidad?:IdentidadPortal;
   asignaciones?:import("@/data/demo/docente").Unidad[];
-  resultados?:{id:string;unidad:string;nota?:Nota;asistencia:{fecha:string;marca:MarcaAsistencia}[]}[];
+  resultados?:{id:string;unidad:string;nota?:Nota;asistencia:{id:string;fecha:string;marca:MarcaAsistencia}[]}[];
   programacion?:Pick<import("./gestion").DatosGestion,"cargas"|"horarios"|"comunicados">;
   cierres?:Record<string,string>;
   matricula:import("@/data/demo/matricula").MatriculaDemo;version:number;actas:Record<string,Acta>;sesiones:SesionClase[];franjas:Franja[];
@@ -23,11 +31,13 @@ export type DatosPortal={
   personal?:Contacto;hogar?:Socio;sustento?:Adjunto;
   contacto?:{correo:string;celular:string};casos:Caso[];leidos:string[];
   confirmacion?:string; revisionEncuesta?:string;
-  recibos:{verificacion?:string;id:string;cupon:string;operacion:string;fecha:string;importe:number;documento:Adjunto;observacion?:string}[];
+  recibos:{devolucion?:{recibo:string;egreso:string;fecha:string};verificacion?:string;id:string;cupon:string;operacion:string;fecha:string;importe:number;documento:Adjunto;observacion?:string}[];
 };
 export type Operacion =
  | {accion:"personal";valor:Contacto}
  | {accion:"hogar";valor:Socio}
+ | {accion:"documentosIngreso"}
+ | {accion:"corregirMatricula";texto:string}
  | {accion:"matricula";valor:import("@/data/demo/matricula").MatriculaDemo}
  | {accion:"asistencia";cargaId:string;fecha:string;marcas:Record<string,MarcaAsistencia>}
  | {accion:"notas";cargaId:string;notas:Record<string,Nota>;cerrar:boolean}
@@ -38,7 +48,7 @@ export type Operacion =
  | {accion:"material";titulo:string;cargaId:string}
  | {accion:"solicitud";tipo:string;asunto:string;detalle:string;periodo:string;sesionId?:string}
  | {accion:"subsanar";id:string;texto:string}
- | {accion:"resolver";id:string;texto:string;decision:"Observar"|"Derivar";horas?:number}
+ | {accion:"resolver";id:string;texto:string;decision:"Observar"|"Derivar"|"Mantener nota";horas?:number}
  | {accion:"lectura";ids:string[]}
  | {accion:"recibo";cupon:string;operacion:string;fecha:string;importe:number};
 

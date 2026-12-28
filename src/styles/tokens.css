@@ -1,7 +1,20 @@
-/* Variables institucionales compartidas del prototipo MiCAMPUS. */
+/* Variables compartidas del diseño MiCAMPUS V9. */
 :root {
-  --mc-primary: #c0000d;
-  --mc-page-background: #f7fafd;
+  --mc-primary: #8b1728;
+  --mc-primary-dark: #701322;
+  --mc-gold: #e4b84e;
+  --mc-page-background: #faf8f3;
+  --mc-head: #f4ebd7;
   --mc-surface: #ffffff;
-  --mc-ink: #0b2c54;
+  --mc-soft: #fff3d7;
+  --mc-ink: #482d31;
+  --mc-body: #41383a;
+  --mc-muted: #73676a;
+  --mc-line: #ded7cc;
+  --mc-sub: #f7f3ea;
+  --mc-green: #27583f;
+  --mc-green-bg: #e5f2e7;
+  --mc-error: #a12632;
+  --mc-error-bg: #fbecef;
+  --mc-focus: #987219;
 }

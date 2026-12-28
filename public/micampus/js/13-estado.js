@@ -85,8 +85,6 @@ const pass = 'Demo2026!';
 
 const tempPass = () => 'Temp-' + Math.random().toString(36).slice(2, 10).toUpperCase() + '!';
 
-const STORE = REVIEW ? 'micampus-v4-review-2026' : 'micampus-v4-functional-2026';
-
 const roleShort = {
   [TIC]: 'Administrador TIC',
   [EST]: 'Estudiante',
@@ -165,14 +163,8 @@ const demoAccounts = [
   ['99000011', 'Pedro Ruiz Soto', [FC]],
 ];
 
-let live;
-
-try {
-  let raw = localStorage.getItem(STORE);
-  live = raw ? JSON.parse(raw) : null;
-} catch (e) {}
-
-if (!live || live.ver !== 3) live = makeDB(false);
+// Solo datos ficticios en memoria: no leer ni persistir cuentas o contraseñas del navegador.
+let live = makeDB(false);
 
 let db = live,
   userId = null,
@@ -220,15 +212,8 @@ let reviewPage = 'gallery',
 
 const isPreview = () => reviewing && reviewPage === 'preview';
 
-const persist = () => {
-  if (db === live) {
-    try {
-      localStorage.setItem(STORE, JSON.stringify(live));
-    } catch (e) {
-      document.body.dataset.memoryOnly = '1';
-    }
-  }
-};
+// Las transiciones se mantienen mientras la pestaña del prototipo está abierta.
+const persist = () => {};
 
 const findUser = (id) => db.accounts.find((x) => x.id === id);
 

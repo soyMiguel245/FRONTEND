@@ -11,6 +11,12 @@ export type EncuestaId = (typeof ENCUESTAS)[number]["id"];
 export type Cupon = { codigo: string; importe: number; descuento: number };
 export type Calendario = {inicio:string;fin:string;extraInicio:string;extraFin:string};
 export type MatriculaDemo = {
+  oferta?:import("@/lib/oferta-matricula").OfertaMatricula;
+  motivoAdelanto?:string;
+  documentosIngreso?:import("@/lib/academico").Adjunto[];
+  observacion?:{motivo:string;plazo:string};
+  historial?:import("@/lib/academico").Cambio[];
+  correcciones?:import("@/lib/academico").Adjunto[];
   calendario?:Calendario;
   autorizacion?:{periodo:string;porcentaje:number;vence:string;expediente:string};
   autorizadoExtra?:boolean;
@@ -20,6 +26,7 @@ export type MatriculaDemo = {
   paso?: number;
   beneficio?: string;
   codigoHermano?: string;
+  declaracionAceptada?: boolean;
   cupon?: Cupon;
   comprobante?: {operacion:string;archivo:string;observacion?:string};
 };

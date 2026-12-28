@@ -17,7 +17,6 @@ export default function VerificationForm() {
     const initial = setTimeout(() => {
       const saved = readDraft();
       setDraft(saved);
-      if (saved?.devCode) { setKind("success"); setToast("Código generado para la demostración local."); }
       setNow(Date.now());
     }, 0);
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -35,7 +34,7 @@ export default function VerificationForm() {
     const result = await authApi({ action: "recovery-verify", requestId: draft.requestId, code });
     setBusy(false);
     if (!result.ok) { alert(String(result.error ?? "Código incorrecto.")); return; }
-    saveDraft({ ...draft, verified: true, devCode: undefined });
+    saveDraft({ ...draft, verified: true});
     router.push("/restablecer-contrasena");
   }
   async function resend() {
@@ -44,16 +43,15 @@ export default function VerificationForm() {
     const result = await authApi({ action: "recovery-resend", requestId: draft.requestId });
     setBusy(false);
     if (!result.ok) { alert(String(result.error ?? "No se pudo reenviar el código.")); if (result.retryAfter) setDraft({ ...draft, nextSendAt: Date.now() + Number(result.retryAfter) * 1000 }); return; }
-    const next = { ...draft, expiresAt: Number(result.expiresAt), nextSendAt: Number(result.nextSendAt), requestsUsed: Number(result.requestsUsed), limitResetAt: Number(result.limitResetAt), devCode: typeof result.devCode === "string" ? result.devCode : undefined };
+    const next = { ...draft, expiresAt: Number(result.expiresAt), nextSendAt: Number(result.nextSendAt), requestsUsed: Number(result.requestsUsed), limitResetAt: Number(result.limitResetAt)};
     setDraft(next); saveDraft(next); setCode(""); alert("Código enviado nuevamente.", "success");
   }
-  return <><div className={styles.card}><h2 className={styles.cardTitle}>Verificar identidad</h2><p className={styles.cardSubtitle}>Ingresa el código de 6 dígitos enviado a tu correo registrado.</p>
+  return <><div className={styles.card}>
     {!draft ? <><p className={styles.error}>Primero solicita la recuperación de contraseña.</p><Link className={styles.backLink} href="/recuperar-contrasena">Recuperar contraseña</Link></> : <form onSubmit={verify} noValidate>
       <label className={styles.label} htmlFor="verify-code">Código de verificación</label>
       <div className={styles.field}><input id="verify-code" className={`${styles.input} ${styles.codeInput}`} placeholder="Ingrese los 6 dígitos" value={code} maxLength={6} inputMode="numeric" autoComplete="one-time-code" onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}/></div>
       <p className={styles.hint}>El código vence a los 10 minutos y puede utilizarse una sola vez.</p>
       <p className={styles.hint}>Máximo 3 solicitudes por hora.</p>
-      {draft.devCode && <p className={styles.devCode}>MODO DEMO — código de prueba: <strong>{draft.devCode}</strong> (sin envío de correo)</p>}
       {expired && <p className={styles.error}>El código venció. Solicita otro.</p>}
       <button className={styles.resendButton} type="button" disabled={!!wait || !!limitSeconds || busy} onClick={() => void resend()}>
         {limitSeconds ? `Reenvío disponible en ${formatDuration(limitSeconds)}` : wait ? `Reenviar código en ${formatDuration(wait)}` : "Reenviar código"}

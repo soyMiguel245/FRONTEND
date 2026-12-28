@@ -5,20 +5,26 @@ import { PERSONAL } from "@/data/demo/estudiante";
 import { periodoDemo } from "@/data/demo/periodo";
 import type { Resultado } from "@/lib/gestion";
 import css from "../gestion/gestion.module.css";
+import { Ventana } from "../gestion/VistasArea";
 
 export default function Calendarios({
   page,
   datos,
   guardar,
   ocupado,
+  mensaje,
+  limpiar,
 }: {
   page: string;
   datos: Resultado;
   guardar: (f: FormData) => Promise<void>;
   ocupado: boolean;
+  mensaje: string;
+  limpiar: () => void;
 }) {
   const carga = datos.cursos ?? inicial;
-  const [curso, elegir] = useState(carga[0].id);
+  const [curso, elegir] = useState(carga[0]?.id);
+  const [abierto, mostrar] = useState(false);
   const fechas = datos.calendario ?? periodoDemo;
   const unidad = carga.find((c) => c.id === curso) ?? carga[0];
   const esAlta = page === "students",
@@ -29,8 +35,17 @@ export default function Calendarios({
       ? "Editar calendario"
       : "Editar fecha de cierre";
   return (
-    <details key={datos.version}>
-      <summary className="mi-btn secondary">{titulo}</summary>
+    <>
+      {esPeriodo && <dl className="mi-period">
+        <div><dt>Matrícula regular</dt><dd>{fechas.inicio} – {fechas.fin}</dd></div>
+        <div><dt>Matrícula extemporánea</dt><dd>{fechas.extraInicio} – {fechas.extraFin}</dd></div>
+      </dl>}
+      {!esAlta && !esPeriodo && !unidad && <p className="mi-empty">No hay unidades disponibles.</p>}
+      <div className={css.foot}>
+        <button className="mi-btn secondary" disabled={ocupado || (!esAlta && !esPeriodo && !unidad)}
+          onClick={()=>{limpiar();mostrar(true)}}>{titulo}</button>
+      </div>
+      {abierto && <Ventana titulo={titulo} ocupado={ocupado} cerrar={()=>mostrar(false)}>
       <form
         className={css.form}
         onSubmit={(e) => {
@@ -135,10 +150,15 @@ export default function Calendarios({
             </label>
           </>
         )}
-        <button className="mi-btn" disabled={ocupado}>
-          Guardar registro
-        </button>
+        {mensaje && <p className={css.error} role="alert">{mensaje}</p>}
+        <div className={css.foot}>
+          <button className="mi-btn secondary" type="button" disabled={ocupado} onClick={()=>mostrar(false)}>Cancelar</button>
+          <button className="mi-btn" disabled={ocupado}>
+            {ocupado?"Guardando…":"Guardar registro"}
+          </button>
+        </div>
       </form>
-    </details>
+      </Ventana>}
+    </>
   );
 }

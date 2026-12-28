@@ -36,3 +36,7 @@
 
 @import "../features/dashboard/dashboard.css";
 @import "../features/cursos-horarios/horarios.css";
+@import "./v9-theme.css";
+@import "../features/situacion-academica/situacion.css";
+@import "../features/matricula/inscripcion.css";
+@import "./estudiante.css";

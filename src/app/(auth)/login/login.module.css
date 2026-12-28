@@ -1,5 +1,4 @@
-/* Hoja compartida de todas las pantallas de autenticación MiCAMPUS.
-   Ajustar medidas y colores contra las capturas originales de Figma. */
+/* Hoja compartida de las pantallas de autenticación MiCAMPUS. */
 .viewport {
   position: relative;
   width: 100%;
@@ -86,7 +85,6 @@
 .hint { font-size: 9px; color: #8b99b0; margin: 11px 0 0; }
 .resendButton { display: block; padding: 0; border: 0; margin: 9px 0 13px; color: #dc354a; background: none; font-size: 10px; text-align: left; cursor: pointer; }
 .resendButton:disabled { cursor: default; opacity: .95; }
-.devCode { padding: 8px 9px; background: #fffbeb; border-radius: 6px; border: 1px solid #e8dbab; font-size: 10px; color: #77592a; }
 .dateInput { font-family: inherit; color: #64748b; }
 .codeInput { padding-left: 2px; }
 .showText { border: 0; padding: 0; color: #006e62; background: none; font-size: 10px; cursor: pointer; }
@@ -195,52 +193,123 @@
 }
 
 @media (max-width:720px) { .card:has(.admission) .primaryButton { height:63px; } }
-
-/* Acceso de escritorio. Las otras vistas de autenticación conservan sus medidas. */
-@media (min-width: 1051px) {
-  .rightZone:has(.admission) {
-    padding: clamp(12px, 2svh, 28px) 24px;
-  }
-  .content:has(.admission) {
-    width: min(100%, 390px);
-    --separacion: clamp(12px, 3svh, 25px);
-  }
-  .content:has(.admission) .logo {
-    width: min(100%, 330px, 42svh);
-    margin-bottom: 6px;
-  }
-  .header:has(+ .card .admission) { margin-bottom: var(--separacion); }
-  .content:has(.admission) .appTitle {
-    font-size: clamp(26px, 2.32vw, 30px);
-    margin-bottom: 9px;
-  }
-  .content:has(.admission) .appSubtitle { font-size: 14.25px; }
-  .card:has(.admission) {
-    padding: clamp(18px, 3.8svh, 31px) 21px clamp(16px, 3.4svh, 27px);
-    border-radius: 17px;
-  }
-  .card:has(.admission) .label {
-    margin: var(--separacion) 0 9px;
-    font-size: 14px;
-  }
-  .card:has(.admission) .label:first-child { margin-top: 0; }
-  .card:has(.admission) .field {
-    height: 53px;
-    padding-inline: 14px;
-    gap: 11px;
-    border-radius: 7px;
-  }
-  .card:has(.admission) .field svg { width: 19px; height: 19px; flex-basis: 19px; }
-  .card:has(.admission) .input { font-size: 14px; }
-  .card:has(.admission) .linkRow { margin: 16px 0 20px; line-height: 18px; }
-  .card:has(.admission) .linkRow a { font-size: 13px; }
-  .card:has(.admission) .primaryButton {
-    height: 53px;
-    font-size: 18px;
-    border-radius: 7px;
-    gap: 17px;
-  }
-  .admission { margin-top: 11px; padding-top: 11px; font-size: 11px; line-height: 14px; }
-  .admission summary, .admission button { margin-top: 6px; font-size: 12px; line-height: 29px; }
-  .content:has(.admission) .footer { margin-top: var(--separacion); font-size: 12px; }
+/* Adaptación de autenticación al tema y a los breakpoints del prototipo V9. */
+.viewport {
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  color: var(--mc-body);
+  background: var(--mc-page-background);
+  font-family: "Segoe UI", Inter, Arial, sans-serif;
 }
+.rightZone { background: var(--mc-page-background); }
+.content, .content:has(.admission) { width: min(100%, 415px); }
+.logo, .content:has(.admission) .logo { width: min(100%, 285px); }
+.appTitle, .content:has(.admission) .appTitle {
+  font-size: clamp(23px, 2vw, 27px);
+  color: var(--mc-ink);
+}
+.appSubtitle { color: var(--mc-muted); font-size: 14px; }
+.card, .card:has(.admission) {
+  padding: 24px 25px 22px;
+  border: 1px solid #d6c9ae;
+  border-radius: 16px;
+  background: var(--mc-head);
+  box-shadow: none;
+}
+.cardTitle { color: var(--mc-ink); font-size: 16px; line-height: 1.3; }
+.cardSubtitle { color: var(--mc-muted); font-size: 12px; }
+.label, .card:has(.admission) .label {
+  color: var(--mc-ink);
+  font-size: 13px;
+  margin: 15px 0 5px;
+}
+.field, .card:has(.admission) .field {
+  height: 47px;
+  padding-inline: 12px;
+  border-color: #cdbda8;
+  border-radius: 8px;
+  color: var(--mc-ink);
+}
+.field:focus-within, .captchaField:focus-within {
+  border-color: var(--mc-focus);
+  box-shadow: 0 0 0 3px #98721933;
+}
+.input { color: var(--mc-body); font-size: 15px; }
+.linkRow, .card:has(.admission) .linkRow {
+  margin: 3px 0 16px;
+  line-height: 1.4;
+}
+.linkRow a, .backLink, .enlace { color: var(--mc-primary); font-size: 13px; }
+.primaryButton, .primaryLink, .boton, .card:has(.admission) .primaryButton {
+  height: 46px;
+  border-radius: 8px;
+  background: var(--mc-primary);
+  box-shadow: none;
+  font-size: 15px;
+}
+.primaryButton:hover:not(:disabled), .primaryLink:hover, .boton:hover {
+  background: var(--mc-primary-dark);
+}
+.iconButton, .showText, .admission summary, .admission button { color: var(--mc-primary); }
+.admission { color: var(--mc-muted); border-color: var(--mc-line); }
+.admission summary, .admission button { border-color: var(--mc-primary); }
+.error, .lockAlert { color: var(--mc-error); }
+.lockAlert { background: var(--mc-error-bg); border-color: #e8bfc4; }
+.footer { color: var(--mc-muted); }
+
+@media (max-width: 900px) {
+  .viewport { grid-template-columns: 45% 55%; }
+  .rightZone { padding: 23px; }
+}
+@media (max-width: 720px) {
+  .viewport { display: flex; flex-direction: column; }
+  .rightZone { padding: 26px 16px 34px; }
+  .logo, .content:has(.admission) .logo { width: min(100%, 285px); }
+  .field, .card:has(.admission) .field { height: 47px; }
+  .primaryButton, .primaryLink, .boton, .card:has(.admission) .primaryButton { height: 46px; }
+}
+@media (max-width: 570px) {
+  .photoZone { display: none; }
+  .rightZone { min-height: 100svh; padding: 24px 18px; }
+  .card, .card:has(.admission) { padding: 24px 20px; }
+}
+
+.viewport {line-height:1.5}
+.header {margin-bottom:27px}
+.logo {margin-bottom:12px}
+.appTitle,.content:has(.admission) .appTitle {font-size:27px;line-height:1.2;margin:0 0 7px;font-weight:700;letter-spacing:normal}
+.card .primaryButton {font-size:15px}
+.card .field {gap:10px}
+.card .field svg {color:var(--mc-ink);height:19px;width:19px;flex-basis:19px}
+.field .iconButton {height:40px;width:39px;margin-right:-9px}
+.field .iconButton svg {color:var(--mc-primary)}
+.field .input::placeholder {color:#746e6e}
+.card .label:first-child {margin-top:0}
+.card .linkRow,.card:has(.admission) .linkRow {margin:15px 0 16px}
+.card .linkRow a,.resendButton {text-decoration:underline;text-underline-offset:3px}
+.admission {border-color:#d8ccb2;margin-top:20px;padding-top:13px;line-height:18px}
+.admission button,.admission summary,.backLink {background:white;border:1px solid var(--mc-primary);color:var(--mc-primary);border-radius:8px;line-height:1.5;padding:9px 12px;font-size:14px;font-weight:600}
+.admission button:hover,.admission summary:hover,.backLink:hover {background:#fff9ed}
+.card:not(:has(.admission)) .primaryButton {margin-top:16px}
+.backLink {margin-top:20px}
+.footer {margin-top:22px;font-size:12px}
+.resendButton,.showText,.toast,.lockAlert,.lockCountdown,.captchaField>span,.hint,.lockAlert span {font-size:13px}
+.resendButton {color:var(--mc-primary)}
+.resendButton:disabled,.hint,.lockAlert span {color:var(--mc-muted)}
+.captchaField {height:auto;padding:10px}
+.captchaField strong,.captchaField input {font-size:14px}
+.captchaField input {height:36px;width:56px}
+.viewport :is(button,a,summary):focus-visible {outline:3px solid var(--mc-focus);outline-offset:3px}
+@media (min-width:901px) {.rightZone {padding:34px}}
+@media (min-width:571px) and (max-width:720px) {
+  .viewport {display:grid;grid-template-columns:45% 55%}
+  .photoZone {height:auto}
+  .photoZone::after {display:none}
+  .rightZone {padding:23px}
+}
+@media (max-width:570px) {
+  .logo,.content:has(.admission) .logo {width:min(240px,100%)}
+  .appTitle,.content:has(.admission) .appTitle {font-size:24px}
+  .card,.card:has(.admission) {padding:20px}
+}
+.designPreview { text-align:center; margin:14px 0 0; font-size:13px; color:var(--mc-muted); }
+.designPreview a { color:var(--mc-primary); text-decoration:underline; text-underline-offset:3px; }

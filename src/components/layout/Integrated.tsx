@@ -27,6 +27,7 @@ const paths = {
   shield:"M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6ZM8 12l3 3 5-6",
   settings:"M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M19 5l-3 3M8 16l-3 3"
 };
-export function Icon({name}:{name:keyof typeof paths}) {
+export type IconName=keyof typeof paths;
+export function Icon({name}:{name:IconName}) {
   return <svg aria-hidden="true" viewBox="0 0 24 24"><path d={paths[name]}/></svg>;
 }

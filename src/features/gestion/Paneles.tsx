@@ -51,10 +51,10 @@ export function Catalogo({curricular}: Pick<Resultado,"curricular">) {
       {curricular?.versiones.filter(v => v.programa === programa).map(v =>
         <p key={v.id}>{v.plan} · {v.desde} – {v.hasta} · {v.referencia}</p>)}
       <Table
-        head={["N.º", "Unidad didáctica"]}
+        head={["Código", "Unidad didáctica", "Ciclo", "Créditos"]}
         rows={(plan[ciclo] ?? []).map((x, i) => {
           const unidad = curricular?.unidades[claveUnidad(programa,ciclo,x)];
-          return [i + 1, unidad ? [unidad.codigo, x, unidad.creditos + " créditos"].join(" · ") : x];
+          return [unidad?.codigo ?? i + 1, x, ciclo, unidad?.creditos ?? "—"];
         })}
       />
     </Card>
@@ -73,6 +73,7 @@ export function Perfil({
 }) {
   return (
     <>
+      <div className={css.split}>
       <Card title="Datos personales">
         <form
           key={datos.version}
@@ -84,8 +85,12 @@ export function Perfil({
         >
           <input type="hidden" name="accion" value="Guardar perfil" />
           <input type="hidden" name="version" value={datos.version} />
+          {datos.identidad && <label>
+            DNI
+            <input className="mi-input" readOnly value={datos.identidad.documento}/>
+          </label>}
           <label>
-            Nombre de usuario
+            Nombres y apellidos
             <input
               className="mi-input"
               name="nombre"
@@ -105,7 +110,7 @@ export function Perfil({
             />
           </label>
           <label>
-            Teléfono
+            Celular
             <input
               className="mi-input"
               name="telefono"
@@ -114,11 +119,20 @@ export function Perfil({
               defaultValue={datos.perfil?.telefono}
             />
           </label>
-          <button className="mi-btn" disabled={ocupado}>
-            Guardar cambios
-          </button>
+          <div className={css.foot}>
+            <button className="mi-btn" disabled={ocupado}>
+              Guardar datos permitidos
+            </button>
+          </div>
         </form>
       </Card>
+      <Card title="Vinculación">
+        <dl className="mi-period">
+          <div><dt>Cargo actual</dt><dd>{roles[rol].label}</dd></div>
+          {datos.identidad && <div><dt>Cuenta</dt><dd>{datos.identidad.nombre}</dd></div>}
+        </dl>
+      </Card>
+      </div>
       <Card title="Seguridad">
         <ChangePassword />
       </Card>
@@ -142,6 +156,9 @@ export function Alta() {
       <label>
         Nombres y apellidos
         <input className="mi-input" name="nombre" required maxLength={90} />
+      </label>
+      <label>Fecha de nacimiento<input className="mi-input" type="date" name="nacimiento" required/></label>
+      <label>Correo institucional<input className="mi-input" type="email" name="institucional" maxLength={120} required/>
       </label>
       <label>
         Programa
@@ -199,7 +216,7 @@ export function Resumen({ rol, filas }: { rol: Area; filas: Fila[] }) {
   return (
     <Card title={titulo}>
       <Table head={head} rows={rows} />
-      <div className="mi-actions">
+      <div className={css.foot}>
         <button className="mi-btn" onClick={exportar}>
           Exportar CSV
         </button>

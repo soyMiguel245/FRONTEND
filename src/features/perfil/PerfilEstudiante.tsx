@@ -5,8 +5,9 @@ import PortalSectionIntro from "@/components/layout/PortalSectionIntro";
 
 import { useState, type FormEvent } from "react";
 import {
-  ACADEMICA, CONTACTO_INICIAL, OPCIONES_CSE, OPCIONES_FAMILIA, OPCIONES_SOSTENIMIENTO,
-  OPCIONES_VIVIENDA, PERSONAL, SOCIO_INICIAL,
+  CONTACTO_INICIAL, OPCIONES_CSE, OPCIONES_FAMILIA, OPCIONES_SOSTENIMIENTO,
+  SOCIO_INICIAL,
+  OPCIONES_VIVIENDA,
   type Contacto, type Socio,
 } from "@/data/demo/estudiante";
 import {Documentacion} from "@/components/Procesos";
@@ -14,6 +15,11 @@ import ChangePassword from "@/components/auth/ChangePassword";
 
 import {useAcademico} from "@/components/layout/AcademicProvider";
 import {Archivo} from "@/components/Procesos";
+
+const CONTACTO_VACIO:Contacto={email:"",telefono:"",direccion:""};
+const SOCIO_VACIO:Socio={familia:"",integrantes:"",vivienda:"",servicios:"",sostenimiento:"",cse:"",sisfoh:""};
+const CAMPOS_PERSONALES_VACIOS:ReadonlyArray<readonly [string,string]>=[["Nombre completo","No disponible"]];
+const CAMPOS_ACADEMICOS_VACIOS:ReadonlyArray<readonly [string,string]>=[["Registro académico","No disponible para esta cuenta de demostración"]];
 
 const iconosPerfil = {
   personal: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0",
@@ -39,21 +45,27 @@ function Selector({ nombre, valor, opciones, alCambiar }: {
   nombre: string; valor: string; opciones: string[]; alCambiar: (valor: string) => void;
 }) {
   return <label>{nombre}<select value={valor} onChange={e => alCambiar(e.target.value)}>
+    {!valor&&<option value="">Selecciona una opción</option>}
     {opciones.map(opcion => <option key={opcion} value={opcion}>{opcion}</option>)}
   </select></label>;
 }
 
 export default function PerfilEstudiante() {
   const {datos,guardar}=useAcademico();
-  const contacto=datos.personal??CONTACTO_INICIAL;
-  const [contactoDraft, setContactoDraft] = useState<Contacto>(CONTACTO_INICIAL);
+  const esCuentaSemilla=datos.identidad?.documento==="12345678";
+  const contacto=datos.personal??(esCuentaSemilla?CONTACTO_INICIAL:CONTACTO_VACIO);
+  const [contactoDraft, setContactoDraft] = useState<Contacto>(CONTACTO_VACIO);
   const [editContacto, setEditContacto] = useState(false);
   const [mensajeContacto, setMensajeContacto] = useState("");
-  const socio=datos.hogar??SOCIO_INICIAL;
-  const [socioDraft, setSocioDraft] = useState<Socio>(SOCIO_INICIAL);
+  const socio=datos.hogar??(esCuentaSemilla?SOCIO_INICIAL:SOCIO_VACIO);
+  const [socioDraft, setSocioDraft] = useState<Socio>(SOCIO_VACIO);
   const [editSocio, setEditSocio] = useState(false);
   const [mensajeSocio, setMensajeSocio] = useState("");
   const [documento, setDocumento] = useState<File | null>(null);
+  const camposPersonales=datos.identidad?.informacionPersonal??(datos.identidad
+    ? [["Nombre completo",datos.identidad.nombre],...(datos.identidad.documento?[["Documento",datos.identidad.documento] as const]:[])]
+    : CAMPOS_PERSONALES_VACIOS);
+  const camposAcademicos=datos.identidad?.informacionAcademica??CAMPOS_ACADEMICOS_VACIOS;
 
   const actualizarContacto = (campo: keyof Contacto, valor: string) => {
     setContactoDraft(v => ({ ...v, [campo]: valor }));
@@ -99,15 +111,15 @@ export default function PerfilEstudiante() {
     <PortalSectionIntro title="Perfil del estudiante" description="Consulta tu información personal, académica, de contacto y socioeconómica." />
     <div className="ac-grid ac-grid-2 mc-profile-stack" id="datos">
       <article className="ac-card mc-profile-main" id="mcPerfilDatos">
-        <div className="mc-profile-title"><span className="ac-card-brow">FICHA DEL ESTUDIANTE</span>
-          <p>Información personal, académica y de contacto del estudiante.</p>
+        <div className="mc-profile-title"><span className="ac-card-brow">Datos personales</span>
+          <p>Información vinculada a tu cuenta.</p>
           {!editContacto && <button className="ac-action secondary" id="mc26ContactoEditar" type="button" onClick={() => {
             setContactoDraft(contacto); setEditContacto(true); setMensajeContacto("");
           }}>Editar datos</button>}
         </div>
         <div className="mc-profile-columns">
-          <Ficha titulo="Información personal" icono="personal" campos={PERSONAL} />
-          <Ficha titulo="Información académica" icono="academica" campos={ACADEMICA} />
+          <Ficha titulo="Información personal" icono="personal" campos={camposPersonales} />
+          <aside className="profile-binding"><h2>Vinculación</h2><p>Cargo actual · Estudiante</p><Ficha titulo="Información académica" icono="academica" campos={camposAcademicos} /></aside>
           <section className="mc-profile-subsection"><h3><span aria-hidden="true" className="mc-profile-sym"><IconoPerfil nombre="contacto" /></span>Información de contacto</h3>
             {!editContacto ? <dl className="mc-profile-fields" id="mc26ContactoVista">
               {([ ["Correo electrónico", contacto.email], ["Teléfono", contacto.telefono], ["Dirección", contacto.direccion] ] as const).map(([nombre, valor]) =>
@@ -116,7 +128,7 @@ export default function PerfilEstudiante() {
               <label>Correo electrónico<input type="email" autoComplete="email" required maxLength={120} value={contactoDraft.email} onChange={e => actualizarContacto("email", e.target.value)} /></label>
               <label>Teléfono<input type="tel" inputMode="tel" required maxLength={14} value={contactoDraft.telefono} onChange={e => actualizarContacto("telefono", e.target.value)} /></label>
               <label>Dirección<input required maxLength={180} value={contactoDraft.direccion} onChange={e => actualizarContacto("direccion", e.target.value)} /></label>
-              <button className="ac-action" type="submit">Guardar cambios</button>
+              <button className="ac-action" type="submit">Guardar datos permitidos</button>
               <button className="ac-action secondary" type="button" onClick={() => { setEditContacto(false); setMensajeContacto(""); }}>Cancelar</button>
             </form>}
             <p className="ac-muted" id="mc26ContactoAviso" role="status">{mensajeContacto}</p>
@@ -133,9 +145,9 @@ export default function PerfilEstudiante() {
         </div>
         {!editSocio ? <div id="mcSocioVista">
           <dl className="mc-profile-fields mc-socio-fields">{([
-            ["Situación familiar", socio.familia], ["Composición del hogar", `${socio.integrantes} integrantes`],
-            ["Situación de vivienda", socio.vivienda], ["Servicios básicos", socio.servicios],
-            ["Sostenimiento económico", socio.sostenimiento], ["Clasificación socioeconómica (SISFOH)", socio.cse],
+            ["Situación familiar", socio.familia||"Sin datos registrados"], ["Composición del hogar", socio.integrantes?`${socio.integrantes} integrantes`:"Sin datos registrados"],
+            ["Situación de vivienda", socio.vivienda||"Sin datos registrados"], ["Servicios básicos", socio.servicios||"Sin datos registrados"],
+            ["Sostenimiento económico", socio.sostenimiento||"Sin datos registrados"], ["Clasificación socioeconómica (SISFOH)", socio.cse||"Sin datos registrados"],
           ] as const).map(([nombre, valor]) => <div key={nombre}><dt>{nombre}</dt><dd>{valor}</dd></div>)}</dl>
           <div className="mc-sisfoh-view"><span className="mc-socio-file-icon" aria-hidden="true"><IconoPerfil nombre="documento" /></span>
             <div><strong>Constancia de clasificación socioeconómica</strong>{datos.sustento&&<Archivo doc={datos.sustento}/>}<p>{socio.sisfoh ? `${socio.sisfoh} (documento seleccionado)` : "Sin documento adjunto"}</p></div>
@@ -154,15 +166,15 @@ export default function PerfilEstudiante() {
             <small>{documento ? `Documento seleccionado: ${documento.name}` : "No se ha seleccionado un documento."}</small>
             <small className="ac-muted">La clasificación es determinada por la autoridad competente; adjuntar una constancia no implica aprobación automática.</small>
           </div>
-          <div className="mc-socio-actions"><button className="ac-action" type="submit">Guardar cambios</button>
+          <div className="mc-socio-actions"><button className="ac-action" type="submit">Guardar datos permitidos</button>
             <button className="ac-action secondary" type="button" onClick={() => { setEditSocio(false); setDocumento(null); setMensajeSocio(""); }}>Cancelar</button></div>
         </form>}
         <p className="mc-socio-feedback" role="status">{mensajeSocio}</p>
       </article>
     </div>
     <div className="campus-personal"><PortalDialog label="Rectificación y actualización documental"><Documentacion/></PortalDialog></div>
-    <div className="ac-card ac-block mc-profile-password" id="contrasena">
-      <span className="ac-card-brow">SEGURIDAD</span><h3>Cambiar contraseña</h3>
+    <div className="ac-card ac-block mc-profile-password" id="contrasena" aria-label="Cambiar contraseña">
+      <h2>Seguridad de la cuenta</h2>
       <p>Ingresa tu contraseña actual y establece una nueva contraseña segura.</p>
       <ChangePassword/>
     </div>

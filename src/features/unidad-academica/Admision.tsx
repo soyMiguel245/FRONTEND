@@ -2,14 +2,16 @@
 import {useState} from "react";
 import {Card,Table} from "@/components/layout/Integrated";
 import {useGestion} from "@/components/layout/GestionProvider";
+import {useBusqueda} from "@/features/gestion/Comunes";
 import {campo} from "@/features/gestion/Dialogos";
 
 export function Admision(){
   const {datos,guardar}=useGestion();
   const [mensaje,setMensaje]=useState("");
   const a=datos.admision;
+  const {resultados,buscador}=useBusqueda(datos.ingresantes,i=>[i.dni,i.nombre,i.programa].join(" "),"Buscar por DNI, nombre o programa…");
   return <>
-    <Card title="Información pública de admisión">
+    <Card title="Información de convocatoria">
       <p className="mi-note">El examen, la entrega de documentos y las demás actividades de admisión se realizan presencialmente.</p>
       <form key={datos.version} onSubmit={async e=>{
         e.preventDefault();
@@ -27,7 +29,8 @@ export function Admision(){
       <p className="mi-note">Las fechas e instrucciones se muestran en la ficha pública de admisión.</p>
     </Card>
     <Card title="Ingresantes registrados presencialmente">
-      <Table head={["DNI","Nombre","Programa"]} rows={datos.ingresantes.map(x=>[x.dni,x.nombre,x.programa])}/>
+      {buscador}
+      <Table head={["DNI","Nombre","Programa"]} rows={resultados.map(x=>[x.dni,x.nombre,x.programa])}/>
       <p className="mi-note">La ficha de admisión se presenta físicamente en el instituto. El registro de ingresantes corresponde al área autorizada.</p>
     </Card>
   </>;

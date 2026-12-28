@@ -15,9 +15,10 @@
     "test:architecture": "node scripts/test-micampus-architecture.cjs",
     "test:registros": "node scripts/test-registros.cjs && node scripts/test-demo-http.cjs",
     "test:gestion": "node scripts/test-gestion-areas.cjs && node scripts/test-gestion-institucional.cjs",
-    "test:all": "npm run test:architecture && npm run test:portal && npm run test:academico && npm run test:matricula && npm run test:auth && npm run test:registros && npm run test:gestion && npm run typecheck",
+    "test:all": "npm run test:diseno && npm run test:architecture && npm run test:portal && npm run test:academico && npm run test:matricula && npm run test:auth && npm run test:registros && npm run test:gestion && npm run typecheck",
     "check:css": "node scripts/check-css-integrity.cjs",
-    "verify": "npm run check:css && npm run test:all && npm run lint && npm run build"
+    "verify": "npm run check:css && npm run test:all && npm run lint && npm run build",
+    "test:diseno": "node scripts/test-diseno-integracion.cjs"
   },
   "dependencies": {
     "next": "16.4.5",

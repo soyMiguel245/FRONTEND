@@ -4,8 +4,9 @@ const ROLES_CON_PORTAL = ["student", "teacher", "secretary", "cash", "well", "ac
 export type ApiResult = {
   ok: boolean;
   error?: string;
-  devCode?: string;
+  email?: string;
   retryAfter?: number;
+  remaining?: number;
   requestId?: string;
   id?: string;
   role?: string;
@@ -26,8 +27,9 @@ function parseApiResult(value: unknown): ApiResult | null {
   if (!isRecord(value)) return null;
   if (typeof value.ok !== "boolean") return null;
   const parsed: ApiResult = { ok: value.ok };
-  const strings = ["error", "devCode", "requestId", "id", "role"] as const;
-  const numbers = ["retryAfter", "expiresAt", "nextSendAt", "requestsUsed", "limitResetAt"] as const;
+  const strings = ["error", "email", "requestId", "id", "role"] as const;
+  const numbers = ["remaining", "retryAfter", "expiresAt", "nextSendAt", "requestsUsed", "limitResetAt"] as const;
+  if ("remaining" in value && !Number.isSafeInteger(value.remaining)) return null;
 
   if ("requireCaptcha" in value) {
     if (typeof value.requireCaptcha !== "boolean") return null;
@@ -77,7 +79,7 @@ export async function authApi(payload: Acceso): Promise<ApiResult> {
   } catch {
     return { ok: false, error: "No se pudo conectar con el servidor. Comprueba que Next.js esté ejecutándose." };
   }
-  if (response.status === 401 && payload.action === "changePassword") {
+  if (response.status === 401 && (payload.action === "changePassword" || payload.action.startsWith("email-"))) {
     salirPorSesion();
     return { ok: false, error: "Sesión vencida." };
   }
@@ -96,7 +98,7 @@ export async function authApi(payload: Acceso): Promise<ApiResult> {
 export const formatDuration = (s: number) => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, "0")}:${String(Math.max(0, s) % 60).padStart(2, "0")}`;
 export const passwordValid = (p: string) => /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%&*?._-])[A-Za-z\d!@#$%&*?._-]{8,15}$/.test(p);
 export const recoveryStorageKey = "micampus_recovery_draft";
-export type RecoveryDraft = { requestId: string; expiresAt: number; nextSendAt: number; requestsUsed: number; limitResetAt?: number; devCode?: string; verified?: boolean };
+export type RecoveryDraft = { requestId: string; expiresAt: number; nextSendAt: number; requestsUsed: number; limitResetAt?: number; verified?: boolean };
 // Solo memoria de la pestaña. La prueba de restablecimiento viaja en cookie HttpOnly.
 let recovery: RecoveryDraft | null = null;
 export function readDraft(){return recovery}

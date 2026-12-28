@@ -2,12 +2,12 @@
 @import "../styles/tokens.css";
 :root { color-scheme: light; }
 html, body { min-height: 100%; margin: 0; }
-body { background: var(--mc-page-background); color: var(--mc-ink); font-family: Inter, "Segoe UI", Arial, sans-serif; }
+body { background: var(--mc-page-background); color: var(--mc-body); font-family: "Segoe UI", Inter, Arial, sans-serif; }
 button, input { font: inherit; }
 
 :where(#academicApp,#mcIntegrated,.mi-card,dialog), :where(#academicApp,#mcIntegrated,dialog) * { box-sizing:border-box }
 :where(#academicApp,#mcIntegrated) :is(input,textarea,select,fieldset,label,form) { min-width:0; max-width:100% }
-:where(#academicApp,#mcIntegrated) button:focus-visible {outline:3px solid #0b98a2;outline-offset:2px}
+:where(#academicApp,#mcIntegrated) button:focus-visible {outline:3px solid var(--mc-focus);outline-offset:2px}
 
 .campus-error{position:fixed;inset:12px 12px auto;z-index:100000;background:#fff1f0;color:#81232b;padding:14px;border:1px solid #cd606a;border-radius:10px}
 .campus-error button{font-weight:700;text-decoration:underline}

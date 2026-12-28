@@ -1,12 +1,14 @@
+import {menusPermitidos} from "@/config/menus";
+import {gestionActual} from "@/lib/demo-enlace";
 import { NextRequest, NextResponse } from "next/server";
-import { sessionUser, changePassword, captchaRequired, checkChallenge, isLoggedIn, login, logout, newChallenge, resendRecovery, resetPassword, startRecovery, verifyRecovery } from "@/lib/demo-auth";
+import { recoveryEmail, sessionUser, changePassword, captchaRequired, checkChallenge, isLoggedIn, login, logout, newChallenge, resendRecovery, resetPassword, startRecovery, verifyRecovery } from "@/lib/demo-auth";
 
 const response = (data: unknown, status = 200) => NextResponse.json(data, { status, headers: { "Cache-Control": "no-store" } });
 export async function GET(request: NextRequest) {
   if (process.env.NODE_ENV !== "development") return response({ error: "Ruta exclusiva de demostración local." }, 404);
   if (request.nextUrl.searchParams.has("session")) {
     const session=sessionUser(request.cookies.get("micampus_session")?.value);
-    return session ? response({role:session.role,remaining:session.expires-Date.now()}) : response({ok:false},401);
+    return session ? response({role:session.role,menus:menusPermitidos(gestionActual()?.menus,session.role,session.username),remaining:session.expires-Date.now()}) : response({ok:false},401);
   }
   return response(newChallenge());
 }
@@ -19,6 +21,11 @@ export async function POST(request: NextRequest) {
   if (!data || typeof data !== "object" || Array.isArray(data)) return response({error:"Solicitud inválida."},400);
   const action = String(data.action ?? "");
   const str = (key: string) => String(data[key] ?? "");
+
+  if (["email-status","email-start","email-confirm"].includes(action)) {
+    const result=await recoveryEmail(request.cookies.get("micampus_session")?.value,action,str("email").trim(),str("current"),str("code"));
+    return response(result,result.status??200);
+  }
   if (action === "changePassword") {
     const result = changePassword(request.cookies.get("micampus_session")?.value, str("current"), str("password"), str("confirm"));
     const reply = response(result, result.ok ? 200 : result.status);

@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { normalizar } from "@/lib/texto";
 import { usePortal } from "@/lib/use-portal";
+import {useAcademico} from "@/components/layout/AcademicProvider";
 import { GRUPOS, opciones, ANCLAS, DESTINOS_BUSQUEDA, RUTAS, SUBMENUS } from "@/config/student-navigation";
 
 
@@ -20,23 +21,27 @@ const icons = {
 
 /** Reproducción en React del encabezado y menú del HTML UI/UX original.
  *  Componente compartido por todos los módulos del Portal del Estudiante. */
-export default function PortalShell({ children }: { children: ReactNode }) {
+export default function PortalShell({ children,iniciales }: { children: ReactNode;iniciales:string[]|null }) {
   const router=useRouter(); const pathname=usePathname();
-  const {open:mobileOpen,setOpen:setMobileOpen,query:search,setQuery:setSearch,error:logoutError,logout}=usePortal("student");
+  const {menus,open:mobileOpen,setOpen:setMobileOpen,query:search,setQuery:setSearch,error:logoutError,logout}=usePortal("student",iniciales);
+  const {datos}=useAcademico();
   const [collapsed,setCollapsed]=useState(false);
+  const nombreEstudiante=datos.identidad?.nombre.trim()||"Estudiante";
+  const inicialesEstudiante=nombreEstudiante.split(/\s+/).slice(0,2).map(parte=>parte.charAt(0).toLocaleUpperCase()).join("");
 
   const active=Object.keys(RUTAS).find(k => RUTAS[k]===pathname) ?? "inicio";
   const [activeSub,setActiveSub]=useState<number>(0);
   const [expanded,setExpanded]=useState<Record<string,boolean>>({[active==="oferta"?"plan":active]:true});
   const query = normalizar(search.trim());
   const searchResults = useMemo(() => DESTINOS_BUSQUEDA
-    .filter(item => normalizar(item.label).includes(query)).slice(0, 7), [query]);
+    .filter(item => (menus===null||menus?.includes(item.key)) && normalizar(item.label).includes(query)).slice(0, 7), [query,menus]);
 
   useEffect(() => {
     function syncLocation() {
       const index = (ANCLAS[active] ?? []).indexOf(window.location.hash.slice(1));
       document.getElementById("acContenido")?.scrollTo({ top: 0 });
       setActiveSub(Math.max(index, 0));
+      if(active==="inicio" && index>0)setExpanded(old=>({...old,servicios:true}));
       setExpanded(old => ({ ...old, [active==="oferta"?"plan":active]: true }));
     }
     const timer = window.setTimeout(syncLocation, 0);
@@ -76,10 +81,7 @@ export default function PortalShell({ children }: { children: ReactNode }) {
       </button>
       <div className="mc-header-identity">
         <strong>
-          {"Tu espacio "}
-          <span>
-            {"MiCAMPUS"}
-          </span>
+          Estudiante / <span>{SUBMENUS[active]?.[activeSub]??"Inicio"}</span>
         </strong>
       </div>
       <div className="mc-top-search" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setSearch(""); }}>
@@ -97,17 +99,17 @@ export default function PortalShell({ children }: { children: ReactNode }) {
       <div className="ac-topright">
         <button className="ac-user mc-user-button" id="acPerfilRapido" aria-label="Ir a mi perfil" type="button" onClick={() => go("perfil", 0)}>
           <span className="ac-user-avatar">
-            {"VQ"}
+            {inicialesEstudiante}
           </span>
           <span>
-            <strong id="acNombre" title="VALERIA QUISPE HUAMÁN">
-              {"VALERIA QUISPE HUAMÁN"}
-            </strong>
+            <strong id="acNombre" title={nombreEstudiante}>
+              {nombreEstudiante}
+            </strong><small>Estudiante</small>
           </span>
         </button>
         <button className="ac-action secondary" id="acSalir" type="button" onClick={logout} aria-label="Cerrar sesión">
           <span>
-            {"Cerrar sesión"}
+            {"Salir"}
           </span>
           <svg aria-hidden="true" className="mc-logout-icon" fill="none" height="18" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9" viewBox="0 0 24 24" width="18">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4">
@@ -145,10 +147,10 @@ export default function PortalShell({ children }: { children: ReactNode }) {
             </svg>
           </button>
         </div>
-        <div className="mc-fixed-inicio">
+        <div className="mc-fixed-inicio" hidden={menus!==null && !menus?.includes("inicio")}>
           <div className="ac-nav-group" data-ac-group="inicio">
             <div className="ac-nav-main">
-              <button className="ac-nav" data-ac-target="inicio" title="Inicio" type="button" aria-current={active === "inicio" ? "page" : undefined} onClick={() => go("inicio", 0)}>
+              <button className="ac-nav" data-ac-target="inicio" title="Inicio" type="button" aria-current={active === "inicio" && activeSub===0 ? "page" : undefined} onClick={() => go("inicio", 0)}>
                 <span aria-hidden="true" className="ac-nav-icon">
                   <svg fill="none" focusable="false" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24">
                     <path d="m3 10 9-7 9 7">
@@ -167,7 +169,7 @@ export default function PortalShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         <div className="ac-menu-items">
-          {GRUPOS.map(([group,label])=><div key={group} className="ac-nav-group" data-ac-group={group}>
+          {GRUPOS.filter(([group])=>menus===null || opciones(group).some(i=>menus?.includes(i.key))).map(([group,label])=><div key={group} className="ac-nav-group" data-ac-group={group}>
             <div className="ac-nav-main">
               <button className="ac-nav" data-ac-target={group} title={label} aria-expanded={!!expanded[group]} aria-current={(active==="oferta"?"plan":active)===group?"page":undefined} onClick={()=>toggle(group)}>
                 <span aria-hidden="true" className="ac-nav-icon">{icons[group]}</span><span className="ac-nav-label">{label}</span>
@@ -177,9 +179,21 @@ export default function PortalShell({ children }: { children: ReactNode }) {
               </button>
             </div>
             <div className="ac-submenu" id={"sub-"+group} hidden={!expanded[group]}>
-              {opciones(group).map(item=><button key={item.label} className="ac-subnav" data-ac-target={item.key} data-ac-sub={item.sub} aria-current={item.key===active && item.sub===activeSub?"location":undefined} onClick={()=>go(item.key,item.sub)}><span>{item.label}</span></button>)}
+              {opciones(group).filter(i=>menus===null||menus?.includes(i.key)).map(item=><button key={item.label} className="ac-subnav" data-ac-target={item.key} data-ac-sub={item.sub} aria-current={item.key===active && item.sub===activeSub?"location":undefined} onClick={()=>go(item.key,item.sub)}><span>{item.label}</span></button>)}
             </div>
           </div>)}
+          {(menus===null||menus?.includes("inicio")) && <div className="ac-nav-group">
+            <div className="ac-nav-main">
+              <button type="button" className="ac-nav" aria-controls="sub-servicios" aria-expanded={!!expanded.servicios} onClick={()=>toggle("servicios")}>
+                <span aria-hidden="true" className="ac-nav-icon"><svg viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" fill="none"><path d="M3 10v4h4l12 5V5L7 10H3Zm4 4 2 6h3l-2-5M22 10v4"/></svg></span>
+                <span className="ac-nav-label">Servicios y comunicados</span>
+              </button>
+              <button type="button" className="ac-expand" aria-controls="sub-servicios" aria-expanded={!!expanded.servicios} aria-label="Mostrar servicios y comunicados" onClick={()=>toggle("servicios")}>⌄</button>
+            </div>
+            <div id="sub-servicios" className="ac-submenu" hidden={!expanded.servicios}>
+              {SUBMENUS.inicio.slice(1).map((titulo,i)=><button type="button" className="ac-subnav" key={titulo} aria-current={active==="inicio"&&activeSub===i+1?"location":undefined} onClick={()=>go("inicio",i+1)}><span>{titulo}</span></button>)}
+            </div>
+          </div>}
         </div>
         <div className="ac-side-foot">
           {"IESTP Pampas – Tayacaja"}
@@ -193,7 +207,7 @@ export default function PortalShell({ children }: { children: ReactNode }) {
             setActiveSub(index);
             event.currentTarget.scrollTop = 0;
           }
-        }}><PortalPanelTitle.Provider value={SUBMENUS[active]?.[activeSub]}>{children}</PortalPanelTitle.Provider></main>
+        }}><PortalPanelTitle.Provider value={SUBMENUS[active]?.[activeSub]}>{menus===undefined?<p role="status">{logoutError||"Cargando accesos…"}</p>:menus===null||menus.includes(active)?children:<p role="alert">Esta vista no está habilitada. Elige una opción del menú.</p>}</PortalPanelTitle.Provider></main>
       </div>
     </section>
   );

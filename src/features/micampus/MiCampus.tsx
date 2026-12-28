@@ -36,6 +36,7 @@ export default function MiCampus(){
     })();
   },[]);
   return <>
+    <p role="note" className="prototype-notice">Demostración de diseño · Datos ficticios en memoria. No ingreses datos reales.</p>
     {error && <p role="alert">No se pudo cargar MiCAMPUS. Recarga la página.</p>}
     <div id="app" suppressHydrationWarning/>
     <div id="toast" role="status" aria-live="polite" suppressHydrationWarning/>

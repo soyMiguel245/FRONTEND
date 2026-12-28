@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { CREDITOS_CICLO_IV } from "@/data/demo/matricula";
 import { useAcademico } from "@/components/layout/AcademicProvider";
 import { Card, Table } from "@/components/layout/Integrated";
 import PortalSectionIntro from "@/components/layout/PortalSectionIntro";
@@ -103,20 +105,21 @@ export default function CursosHorarios() {
           </select>
         </label>
         <label>Buscar unidad
-          <input id="ofBuscar" autoComplete="off" value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Nombre de la unidad didáctica" />
+          <input id="ofBuscar" type="search" autoComplete="off" value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Nombre de la unidad didáctica" />
         </label>
       </div>
-      <div className="ac-row ac-block-sm"><h3>Resultados del catálogo</h3><span className="ac-status" id="ofTotal">{unidades.length} {unidades.length === 1 ? "unidad" : "unidades"}</span></div>
+      <div className="ac-row ac-block-sm"><h3>Unidades didácticas</h3><span className="ac-status" id="ofTotal">{unidades.length} {unidades.length === 1 ? "unidad" : "unidades"}</span></div>
       <div className="ac-table-wrap mc26-catalog">
-        <table className="ac-table"><thead><tr><th>Ciclo</th><th>Unidad didáctica</th><th>Programación</th><th>Asistencia</th></tr></thead>
+        <table className="ac-table"><thead><tr><th>Ciclo</th><th>Unidad didáctica</th><th>Créditos</th><th>Programación</th><th>Asistencia</th></tr></thead>
           <tbody id="ofTabla">
             {unidades.length ? unidades.map(({ ciclo: c, unidad }, i) => {
               const indice = CATALOGO[plan][c].indexOf(unidad);
               const asistencia = plan === "2024" ? RESULTADOS[c]?.asistencia[indice] : plan === "2022" && c === "I" ? ASISTENCIAS[indice] : undefined;
               return <tr key={`${c}-${unidad}-${i}`}><td>{c}</td><td><span title={unidad}>{unidad}</span></td>
-                <td>{plan === "2024" || (plan === "2022" && c === "I") ? "Consultar horarios" : "Sin programación"}</td>
+                <td>{plan==="2024" && c==="IV"?CREDITOS_CICLO_IV[indice]??"—":"—"}</td>
+                <td>{plan==="2024" ? <Link className="ac-action secondary" href="#horarios" onClick={()=>setPeriodoHorario(PERIODOS[CICLOS.indexOf(c)])}>Consultar horarios</Link> : plan==="2022" && c==="I" ? <Link className="ac-link" href="#horarios">Horario general</Link> : "Sin programación"}</td>
                 <td>{asistencia === undefined ? "—" : <Asistencia valor={asistencia} />}</td></tr>;
-            }) : <tr><td colSpan={4} className="ac-center">No se encontraron unidades didácticas.</td></tr>}
+            }) : <tr><td colSpan={5} className="ac-center">No se encontraron unidades didácticas.</td></tr>}
           </tbody>
         </table>
       </div>

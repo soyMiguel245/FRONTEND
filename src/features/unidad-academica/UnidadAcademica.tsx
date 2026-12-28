@@ -1,8 +1,11 @@
 "use client";
+import { academic } from "@/config/menus";
+import {cuentaConAcceso} from "@/lib/gestion";
 import {useRouter,useSearchParams} from "next/navigation";
 import IntegratedShell from "@/components/layout/IntegratedShell";
 import {Card,Table} from "@/components/layout/Integrated";
 import {useGestion} from "@/components/layout/GestionProvider";
+import "./unidad-academica.css";
 import {PROGRAMAS} from "@/data/demo/gestion";
 import {CatalogoCurricular,Expedientes,Inicio,PerfilGestion,Reportes,SeguimientoAcademico,periodo,type Menu} from "@/features/gestion/Comunes";
 import {DialogoFormulario,campo} from "@/features/gestion/Dialogos";
@@ -11,11 +14,7 @@ import {GestionDocente} from "./Docentes";
 import {Programacion} from "./Programacion";
 import {Admision} from "./Admision";
 
-export const menuUnidad=[
-  ["inicio","Inicio","home"],["planes","Programas y planes de estudios","book"],["docentes","Gestión docente","users"],
-  ["horarios","Horarios y ambientes","cal"],["seguimiento","Seguimiento académico","check"],["admision","Admisión","file"],
-  ["reportes","Reportes","chart"],["expedientes","Expedientes y solicitudes","file"],["perfil","Mi perfil","profile"]
-] as const satisfies Menu;
+export const menuUnidad=academic satisfies Menu;
 
 function Comunicados(){
   const {datos,guardar}=useGestion();
@@ -40,14 +39,40 @@ function Comunicados(){
 
 export default function UnidadAcademica(){
   const params=useSearchParams(),router=useRouter();
-  const {datos}=useGestion();
+  const {datos,identidad,usuario}=useGestion();
   const page=menuUnidad.find(([id])=>id===params.get("vista"))?.[0]??"inicio";
   const go=(vista:string)=>router.push("/unidad-academica?"+new URLSearchParams({vista}));
-  return <IntegratedShell menu={menuUnidad} page={page} onNavigate={go} role="academic" name="UNIDAD ACADÉMICA" periodo={periodo}>
+  const actividadReciente=[
+    ...datos.observaciones.map(x=>({id:"observacion-"+x.id,fecha:x.fecha,titulo:"Observación docente"})),
+    ...datos.comunicados.map(x=>({id:"comunicado-"+x.id,fecha:x.fecha,titulo:"Comunicado académico"})),
+  ].sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,4);
+  return <IntegratedShell menu={menuUnidad} page={page} onNavigate={go} role="academic" name={identidad.nombre} periodo={periodo}>
     {page==="inicio"&&<Inicio rol="academic" menu={menuUnidad} onNavigate={go} kpis={[
-      ["Programas de estudios",PROGRAMAS.length],["Docentes registrados",datos.cuentas.filter(c=>c.rol==="teacher"&&c.activo).length],
+      ["Programas de estudios",PROGRAMAS.length],["Docentes registrados",datos.cuentas.filter(c=>c.rol==="teacher"&&cuentaConAcceso(c)).length],
       ["Horarios publicados",datos.horarios.filter(h=>h.estado==="Publicado").length],["Observaciones docentes",datos.observaciones.length]]}>
-      <Comunicados/>
+      <div className="ua-home-context">
+        <Card title="Actividad reciente">
+          {actividadReciente.length
+            ? <ul className="ua-home-activity">{actividadReciente.map(x=><li key={x.id}>
+                <strong>{x.titulo}</strong><span>{x.fecha}</span>
+              </li>)}</ul>
+            : <div className="mi-empty" role="status">
+                <strong>Sin actividad reciente</strong>
+                <span>Los movimientos de la sesión se mostrarán aquí.</span>
+              </div>}
+        </Card>
+        <Card title="Información institucional">
+          <dl className="mi-period">
+            <div><dt>Institución</dt><dd>IESTP Pampas – Tayacaja</dd></div>
+            <div><dt>Cargo activo</dt><dd>Unidad Académica</dd></div>
+            <div><dt>Cuenta</dt><dd>{usuario}</dd></div>
+          </dl>
+          <div className="mi-actions">
+            <button type="button" className="mi-btn secondary" onClick={()=>go("perfil")}>Mi cuenta</button>
+          </div>
+        </Card>
+        <Comunicados/>
+      </div>
     </Inicio>}
     {page==="planes"&&<CatalogoCurricular>{f=><DatosCurriculares programa={f.programa} ciclo={f.ciclo} unidades={f.unidades}/>}</CatalogoCurricular>}
     {page==="docentes"&&<GestionDocente/>}

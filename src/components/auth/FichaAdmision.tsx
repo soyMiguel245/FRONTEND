@@ -1,5 +1,6 @@
-﻿"use client";
+"use client";
 
+import "./admision.css";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Card, Table } from "@/components/layout/Integrated";
@@ -25,7 +26,10 @@ export default function FichaAdmision({ volver }: { volver: () => void }) {
   }, []);
   const [hoy] = useState(fechaLocal);
   const [datos, setDatos] = useState<Record<string,string>>({});
-  const [vista, setVista] = useState(false);
+  const [vista, setVista] = useState<"inicio"|"resultados"|"ficha"|"generada">("inicio");
+  const [paso, setPaso] = useState(0);
+  const pasos = ["Identificación","Programa y modalidad","Procedencia","Revisión"];
+  const grupos = [[secciones[1]], [secciones[0],secciones[2]], [secciones[3]], []];
   const nacimiento = datos.birth;
   const edad = nacimiento && nacimiento <= hoy
     ? Number(hoy.slice(0,4)) - Number(nacimiento.slice(0,4)) - Number(hoy.slice(5) < nacimiento.slice(5))
@@ -41,57 +45,83 @@ export default function FichaAdmision({ volver }: { volver: () => void }) {
   }));
   const titulo="Ficha de inscripción al examen de admisión";
   const aviso="La descarga de la ficha no acredita inscripción ni vacante. Presente el documento impreso en el instituto.";
-  function cambiarVista(valor:boolean) {
-    setVista(valor);
+  const estado=convocatoria ? convocatoria.abierta ? "Convocatoria abierta" : "Convocatoria cerrada" : fallo ? "Sin información" : "Consultando convocatoria…";
+  const acciones=["Completar la ficha de postulación","Descargar, imprimir y firmar la ficha","Realizar el pago en caja si corresponde","Presentar documentos y rendir el examen presencial"];
+  function mostrar(pagina:typeof vista, indice=0) {
+    setPaso(indice);
+    setVista(pagina);
     window.scrollTo(0,0);
   }
+  function leer(form:HTMLFormElement) {
+    const campos=Object.fromEntries(Array.from(new FormData(form),([k,v])=>[k,String(v)]));
+    const segunda=form.querySelector<HTMLSelectElement>('[name="program2"]');
+    segunda?.setCustomValidity(campos.program===campos.program2 ? "Seleccione un programa distinto de la primera opción." : "");
+    setDatos(prev=>({...prev,...campos}));
+  }
   return <main id="mcPublic">
-    <div className="mi-public-top">
+    <header className="mi-public-top">
       <Image src="/images/logo-micampus-uiux.png" width={1150} height={383} unoptimized alt="MiCAMPUS"/>
-      <button className="mi-btn secondary" onClick={()=>{volver();window.scrollTo(0,0)}}>Volver al inicio</button>
-    </div>
+      <nav aria-label="Admisión">
+        <button onClick={()=>mostrar("inicio")}>Admisión</button>
+        <button onClick={()=>mostrar("resultados")}>Resultados</button>
+        <button className="mi-btn secondary" onClick={()=>{volver();window.scrollTo(0,0)}}>Acceso institucional</button>
+      </nav>
+    </header>
     <div className="mi-public-main">
       {fallo && <p role="alert">No se pudo consultar la convocatoria. Vuelve a abrir la ficha.</p>}
-      {convocatoria && <Card title={convocatoria.abierta ? "Convocatoria de admisión" : "Convocatoria cerrada"}>
-        <p>{convocatoria.fechas}</p><p>{convocatoria.instrucciones}</p>
-      </Card>}
-      {vista ? <>
-        <h1>Vista previa de la ficha de inscripción</h1>
-        {seccionDatos.map(({title,rows})=><Card title={title} key={title}>
-          <Table head={["Campo","Información"]} rows={rows}/>
-        </Card>)}
-        <Card title="Presentación de la ficha">
-          <p className="mi-note">Imprima la ficha, adjunte su fotografía y firme el documento antes de presentarlo en el instituto. La ficha no acredita inscripción ni vacante.</p>
-          <div className="mi-actions">
-            <button className="mi-btn secondary" onClick={()=>cambiarVista(false)}>Corregir datos</button>
-            <button className="mi-btn" onClick={()=>descargarDocumento(titulo,[
-              "IESTP Pampas–Tayacaja · Demostración",aviso,
-              ...seccionDatos.flatMap(s=>[s.title,...s.rows.map(row=>row.join(" · "))]),
-              "Fotografía ____________________       Firma ____________________"
-            ])}>Descargar ficha PDF</button>
+      {vista==="inicio" && <>
+        <section className="ad-hero">
+          <div>
+            <span className="mi-tag">{estado}</span>
+            <h1>Admisión institucional</h1>
+            <p>Inicia tu postulación al IESTP Pampas – Tayacaja. Consulta las fechas, completa la ficha y preséntala en la institución.</p>
+            <div className="mi-actions">
+              <button className="mi-btn" disabled={!convocatoria?.abierta} onClick={()=>mostrar("ficha")}>Llenar ficha de inscripción</button>
+              <button className="mi-btn secondary" onClick={()=>mostrar("resultados")}>Consultar resultados</button>
+            </div>
           </div>
+          <div className="ad-photo" role="img" aria-label="Campus institucional"/>
+        </section>
+        <div className="ad-columns ad-start">
+          <Card title="Proceso de inscripción"><ol>{acciones.map(a=><li key={a}>{a}</li>)}</ol></Card>
+          <Card title="Información de la convocatoria">
+            <dl>
+              <div><dt>Estado</dt><dd>{estado}</dd></div>
+              <div><dt>Fechas</dt><dd>{convocatoria?.fechas || "—"}</dd></div>
+              <div><dt>Modalidad</dt><dd>Según convocatoria</dd></div>
+            </dl>
+            <p>{convocatoria?.instrucciones}</p><p className="mi-note">{aviso}</p>
+          </Card>
+        </div>
+      </>}
+      {vista==="resultados" && <>
+        <h1>Resultados de admisión</h1>
+        <p>Los resultados oficiales se consultan en la página institucional.</p>
+        <Card title="Consulta de referencia">
+          <p className="mi-note">La evaluación y publicación oficial se realizan fuera de MiCAMPUS.</p>
+          <a className="mi-btn" target="_blank" rel="noopener noreferrer" href="https://iestppampastayacaja.edu.pe/">Ir a la página institucional ↗</a>
         </Card>
-      </> : <>
-        <div className="mi-welcome"><h1>{titulo}</h1><p className="mi-muted">IESTP Pampas–Tayacaja</p></div>
-        <Card title="Información de admisión">
-          <p>Fechas de admisión pendientes de publicación</p>
-          <p className="mi-note">Presentar la ficha impresa y continuar el proceso presencial.</p>
-          <p className="mi-note">{aviso}</p>
-        </Card>
-        <Card title="Ficha de inscripción">
-          <form autoComplete="off" onInput={e=>{
-            const form=e.currentTarget;
-            const valores = new FormData(form);
-            const segunda = form.querySelector<HTMLSelectElement>('[name="program2"]');
-            segunda?.setCustomValidity(valores.get("program")===valores.get("program2") ? "Seleccione un programa distinto de la primera opción." : "");
-            setDatos(Object.fromEntries(Array.from(valores,([k,v])=>[k,String(v)])));
-          }} onSubmit={e=>{
-            e.preventDefault();
-            setDatos(Object.fromEntries(Array.from(new FormData(e.currentTarget),([k,v])=>[k,String(v)])));
-            cambiarVista(true);
-          }}>
-            {secciones.map(({title,fields})=><section key={title}>
-              <h3>{title}</h3>
+      </>}
+      {vista==="ficha" && <>
+        <div className="ad-title">
+          <div><h1>Ficha de inscripción</h1><p>{pasos[paso]}</p></div>
+          <button onClick={()=>mostrar("inicio")}>← Volver a admisión</button>
+        </div>
+        <div className="ad-columns">
+          <section className="mi-card">
+            <ol className="ad-steps">{pasos.map((nombre,i)=><li key={nombre} aria-current={paso===i?"step":undefined} data-ready={i<=paso}>{nombre}</li>)}</ol>
+            <form key={paso} autoComplete="off" onInput={e=>leer(e.currentTarget)} onSubmit={e=>{
+              e.preventDefault();
+              leer(e.currentTarget);
+              if(paso===3) mostrar("generada");
+              else mostrar("ficha",paso+1);
+            }}>
+              {paso===3 && seccionDatos.map(({title,rows},i)=><section key={title}>
+                <h3>{title}</h3>
+                <Table head={["Campo","Información"]} rows={rows}/>
+                <button type="button" onClick={()=>mostrar("ficha",grupos.findIndex(grupo=>grupo.includes(secciones[i])))}>Corregir datos</button>
+              </section>)}
+            {grupos[paso].map(({title,fields})=><section key={title}>
               <div className="mi-fields">
                 {fields.filter(f=>visible(f.key)).map(f=><label key={f.key} className={f.full?"full":undefined}>
                   {f.label}
@@ -105,10 +135,46 @@ export default function FichaAdmision({ volver }: { volver: () => void }) {
                 </label>)}
               </div>
             </section>)}
-            <div className="mi-actions"><button className="mi-btn">Revisar ficha</button></div>
-          </form>
-        </Card>
+              <div className="mi-actions">
+                {paso>0 && <button className="mi-btn secondary" type="button" onClick={()=>mostrar("ficha",paso-1)}>Anterior</button>}
+                <button className="mi-btn" type="submit">{paso===3?"Generar ficha":"Continuar"}</button>
+              </div>
+            </form>
+          </section>
+          <Card title="Antes de continuar">
+            <p className="mi-note">Utiliza datos ficticios para esta demostración. No se envían datos a la institución.</p>
+            <dl>
+              <div><dt>Paso</dt><dd>{paso+1} de 4</dd></div>
+              <div><dt>Estado</dt><dd>Borrador de ficha</dd></div>
+            </dl>
+          </Card>
+        </div>
+      </>}
+      {vista==="generada" && <>
+        <h1>Ficha de inscripción generada</h1>
+        <p>Presenta la ficha y los documentos requeridos en el instituto.</p>
+        <div className="ad-columns">
+          <Card title="Ficha de postulación">
+            <p className="mi-note">{aviso}</p>
+            <dl>
+              <div><dt>Postulante</dt><dd>{datos.names} {datos.last}</dd></div>
+              <div><dt>DNI</dt><dd>{datos.dni}</dd></div>
+              <div><dt>Programa</dt><dd>{datos.program}</dd></div>
+              <div><dt>Estado</dt><dd>Ficha generada</dd></div>
+            </dl>
+            <div className="mi-actions">
+              <button className="mi-btn" onClick={()=>descargarDocumento(titulo,[
+                "IESTP Pampas–Tayacaja · Demostración",aviso,
+                ...seccionDatos.flatMap(s=>[s.title,...s.rows.map(row=>row.join(" · "))]),
+                "Fotografía ____________________       Firma ____________________"
+              ])}>Descargar ficha PDF</button>
+              <button className="mi-btn secondary" onClick={()=>mostrar("inicio")}>Volver a admisión</button>
+            </div>
+          </Card>
+          <Card title="Siguientes pasos"><ol>{acciones.slice(1).map(a=><li key={a}>{a}</li>)}</ol></Card>
+        </div>
       </>}
     </div>
+    <footer>IESTP Pampas – Tayacaja · Admisión institucional</footer>
   </main>;
 }

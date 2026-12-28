@@ -1,4 +1,7 @@
 // DEMOSTRACIÓN LOCAL de gestión institucional. No utilizar como autoridad institucional.
+import {validarPeriodo} from "./periodos";
+import {accesoGestion} from "./acceso-menu";
+import {opcionesMenu} from "@/config/menus";
 import {permitted,roles,type ActiveRole,type RoleId} from "@/config/roles";
 import {conRegistros} from "@/data/demo/escenario";
 import {cargaVigente} from "./demo-carga";
@@ -10,21 +13,21 @@ import {
 } from "@/data/demo/gestion";
 import {fechaValida, type DatosPortal} from "./academico";
 import {
-  HORA,claveUnidad,dniValido,entero,etapaActual,hayCruce,texto,urlInstitucional,
+  HORA,cuentaConAcceso,claveUnidad,dniValido,entero,etapaActual,buscarCruce,texto,urlInstitucional,
   type DatosGestion,type OperacionGestion,type Seguimiento
 } from "./gestion";
 
 export type DatosGestionDemo=DatosGestion & {docente:{nombre:string;especialidad:string;condicion:string;formacion:string;documentos:string[]}};
 /** Efecto que el adaptador aplica sobre las cuentas de inicio de sesión demo. */
-export type Efecto={tipo:"estado";id:string;activo:boolean}|{tipo:"restablecer";id:string};
+export type Efecto={tipo:"estado";id:string;activo:boolean}|{tipo:"revocar"|"desbloquear"|"restablecer";id:string};
 
 const permisos:Record<OperacionGestion["accion"],string>={
   version:"plan.edit",unidad:"plan.edit",carga:"load.assign",quitarCarga:"load.assign",
   horario:"schedule.edit",quitarHorario:"schedule.edit",publicarHorarios:"schedule.publish",
   responderObservacion:"teacher.review",revisarRectificacion:"teacher.review",revisarDocumento:"teacher.review",
   admision:"admission.edit",comunicado:"announcement.publish",atender:"case.attend",
-  cuenta:"account.manage",editarCuenta:"account.manage",estadoCuenta:"account.manage",restablecer:"account.manage",
-  configuracion:"settings.edit",sigaest:"settings.edit",perfil:"profile.edit",exportar:"report.read"
+  padron:"account.manage",cuenta:"account.manage",editarCuenta:"account.manage",estadoCuenta:"account.manage",restablecer:"account.manage",revocar:"account.manage",desbloquear:"account.manage",
+  periodo:"settings.edit",activarPeriodo:"settings.edit",heredarMenus:"account.manage",menus:"account.manage",configuracion:"settings.edit",sigaest:"settings.edit",perfil:"profile.edit",exportar:"report.read"
 };
 const permisoExportar={auditoria:"audit.read",respaldo:"backup.export",reporte:"report.read"} as const;
 
@@ -40,14 +43,14 @@ const unidadesDe=(p:Programa,c:Ciclo)=>CATALOGO[p][c];
 
 export function inicialGestion():DatosGestionDemo {
   return {
-    version:0,
+    version:0,periodos:[],
     cuentas:CUENTAS_SEMILLA.map(c=>({id:c.id,nombre:c.nombre,rol:c.rol,activo:true,origen:"semilla"})),
     horarios:[],cargas:[],versiones:[],unidades:{},
     observaciones:conRegistros?[{id:"OBS-01",fecha:"2026-11-08",texto:"Solicito revisar el cruce del laboratorio 1 los lunes."}]:[],
     rectificaciones:conRegistros?[{id:"REC-01",fecha:"2026-11-09",campo:"Especialidad",valor:"Ingeniería de sistemas",estado:"Pendiente"}]:[],
     revision:{},
     admision:{fechas:"Fechas de admisión pendientes de publicación",instrucciones:"Presentar la ficha impresa y continuar el proceso presencial.",abierta:true},
-    ingresantes:conRegistros?[{dni:"70000001",nombre:"Carlos Ñaupari Rojas",programa:"Arquitectura de Plataformas y Servicios de TI"}]:[],
+    ingresantes:conRegistros?[{dni:"70000001",correo:"ingresante@example.invalid",nombre:"Carlos Ñaupari Rojas",programa:"Arquitectura de Plataformas y Servicios de TI"}]:[],
     comunicados:[],
     expedientes:EXPEDIENTES_SEMILLA.map(x=>({...x,ruta:RUTAS_TRAMITE[x.tipo],estado:"En evaluación",decisiones:[]})),
     configuracion:{institucion:"IESTP Pampas–Tayacaja",sigaest:""},
@@ -59,8 +62,8 @@ export function inicialGestion():DatosGestionDemo {
 /** Datos que cada rol puede leer. El administrador técnico no recibe expedientes académicos. */
 export function vistaPara(d:DatosGestionDemo,rol:ActiveRole):DatosGestionDemo {
   const copia=structuredClone(d);
-  copia.expedientes=rol==="admin"?[]:copia.expedientes.filter(x=>x.ruta.includes(rol));
-  if(rol!=="admin"){copia.cuentas=copia.cuentas.filter(c=>c.rol==="teacher");copia.auditoria=[]}
+  copia.expedientes=rol==="admin"?[]:copia.expedientes.filter(x=>x.ruta.slice(0,x.etapa+1).includes(rol));
+  if(rol!=="admin"){copia.ingresantes=[];delete copia.menus;copia.cuentas=copia.cuentas.filter(c=>c.rol==="teacher");copia.auditoria=[]}
   copia.perfiles={};
   return copia;
 }
@@ -68,13 +71,13 @@ export function vistaPara(d:DatosGestionDemo,rol:ActiveRole):DatosGestionDemo {
 export function aplicarGestion(d:DatosGestionDemo,rol:ActiveRole,usuario:string,op:OperacionGestion,hoy:string):Efecto|undefined {
   exigir(op && typeof op==="object" && Object.hasOwn(permisos,op.accion),"Operación no permitida.");
   const permiso=op.accion==="exportar" ? permisoExportar[op.tipo] : permisos[op.accion];
-  exigir(permiso && permitted(rol,permiso),"Operación no permitida.");
+  exigir(permiso && permitted(rol,permiso) && accesoGestion(d.menus,rol,usuario,op.accion),"Operación no permitida.");
   let efecto:Efecto|undefined;
   const registrar=(accion:string)=>{
     d.auditoria.unshift({fecha:hoy,usuario,rol:roles[rol].label,accion});
     d.auditoria=d.auditoria.slice(0,250);
   };
-  const docenteActivo=(id:string)=>d.cuentas.some(c=>c.id===id && c.rol==="teacher" && c.activo);
+  const docenteActivo=(id:string)=>d.cuentas.some(c=>c.id===id && c.rol==="teacher" && cuentaConAcceso(c));
   switch(op.accion){
     case "version":{
       exigir(esPrograma(op.programa) && texto(op.plan,60) && entero(op.desde,1900,2100) && entero(op.hasta,1900,2100) && op.desde<=op.hasta,"Verifique la vigencia del plan.");
@@ -120,7 +123,15 @@ export function aplicarGestion(d:DatosGestionDemo,rol:ActiveRole,usuario:string,
       exigir((DIAS as readonly string[]).includes(op.dia) && HORA.test(op.inicio) && HORA.test(op.fin) && op.inicio<op.fin,"Verifica la hora final.");
       exigir(texto(op.ambiente,60),"Indique el aula o laboratorio.");
       const nuevo={id:uid(),programa:op.programa,ciclo:op.ciclo,unidad:op.unidad,docenteId:op.docenteId,dia:op.dia,inicio:op.inicio,fin:op.fin,ambiente:op.ambiente.trim(),estado:"Borrador" as const};
-      exigir(!hayCruce(nuevo,d.horarios),"Existe un cruce de docente, ambiente o ciclo.");
+      const cruce=buscarCruce(nuevo,d.horarios);
+      if(cruce){
+        const causas=[
+          cruce.docenteId===nuevo.docenteId && "docente",
+          cruce.ambiente.trim().toLowerCase()===nuevo.ambiente.toLowerCase() && "ambiente "+cruce.ambiente,
+          cruce.programa===nuevo.programa && cruce.ciclo===nuevo.ciclo && "grupo "+cruce.programa+" "+cruce.ciclo
+        ].filter(Boolean);
+        throw Error("Cruce de "+causas.join(", ")+" con "+cruce.unidad+" · "+cruce.dia+" "+cruce.inicio+"–"+cruce.fin+".");
+      }
       d.horarios.push(nuevo);registrar("Creó asignación en borrador");break;
     }
     case "quitarHorario":
@@ -128,6 +139,7 @@ export function aplicarGestion(d:DatosGestionDemo,rol:ActiveRole,usuario:string,
       d.horarios=d.horarios.filter(x=>x.id!==op.id);registrar("Retiró asignación en borrador");break;
     case "publicarHorarios":
       exigir(d.horarios.some(x=>x.estado==="Borrador"),"No hay asignaciones en borrador.");
+      exigir(d.horarios.every(x=>x.estado!=="Borrador" || docenteActivo(x.docenteId)),"Revise los docentes inactivos antes de publicar.");
       for(const x of d.horarios)x.estado="Publicado";
       registrar("Publicó programación académica");break;
     case "responderObservacion":{
@@ -173,8 +185,20 @@ export function aplicarGestion(d:DatosGestionDemo,rol:ActiveRole,usuario:string,
         x.respuesta=op.respuesta.trim();
         if(x.etapa>=x.ruta.length-1)x.estado="Aceptado";else x.etapa++;
       }
-      x.decisiones.push({rol,fecha:hoy,respuesta:op.respuesta.trim(),referencia:referencia||undefined});
+      x.decisiones.push({rol,fecha:hoy,decision:op.decision,plazo:op.decision==="observar"?op.plazo:undefined,respuesta:op.respuesta.trim(),referencia:referencia||undefined});
       registrar("Atendió expediente "+x.id);break;
+    }
+    case "padron":{
+      const pendientes=d.ingresantes.filter(i=>!d.cuentas.some(c=>c.id===i.dni));
+      exigir(pendientes.length>0,"No hay ingresantes pendientes.");
+      exigir(new Set(pendientes.map(i=>i.dni)).size===pendientes.length &&
+        pendientes.every(i=>dniValido(i.dni) && texto(i.nombre,120) && i.correo && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.correo)),
+        "Secretaría debe completar los datos y correos del padrón.");
+      for(const i of pendientes){
+        d.cuentas.push({id:i.dni,nombre:i.nombre,rol:"student",activo:true,origen:"directorio"});
+      }
+      registrar("Registró padrón de ingresantes en directorio · "+pendientes.length);
+      break;
     }
     case "cuenta":{
       exigir(dniValido(op.id) && texto(op.nombre,120) && esRol(op.rol),"Verifique DNI, nombre y rol.");
@@ -186,7 +210,7 @@ export function aplicarGestion(d:DatosGestionDemo,rol:ActiveRole,usuario:string,
         nombre=ingresante.nombre;
       }
       d.cuentas.push({id:op.id,nombre,rol:op.rol,activo:true,origen:"directorio"});
-      registrar((["student","teacher"].includes(op.rol)?"Habilitó cuenta académica ":"Creó cuenta ")+op.id);break;
+      registrar("Registró en directorio pendiente de activación "+op.id);break;
     }
     case "editarCuenta":{
       const c=d.cuentas.find(x=>x.id===op.id);
@@ -194,6 +218,7 @@ export function aplicarGestion(d:DatosGestionDemo,rol:ActiveRole,usuario:string,
       if(op.rol!==undefined && op.rol!==c.rol){
         exigir(esRol(op.rol) && !["student","teacher"].includes(op.rol) && !["student","teacher"].includes(c.rol),"El rol académico no se modifica desde esta opción.");
         exigir(c.id!==usuario && c.origen==="directorio","El rol de esta cuenta depende del servicio de autenticación.");
+        if(c.rol!=="admin"){const reglas=d.menus?.[c.rol];if(reglas) delete reglas.personas[c.id];}
         c.rol=op.rol;
       }
       c.nombre=op.nombre.trim();registrar("Editó usuario "+c.id);break;
@@ -203,12 +228,65 @@ export function aplicarGestion(d:DatosGestionDemo,rol:ActiveRole,usuario:string,
       exigir(c && typeof op.activo==="boolean","Cuenta inexistente.");
       exigir(c.id!==usuario,"No puede desactivar su propia cuenta.");
       c.activo=op.activo;efecto={tipo:"estado",id:c.id,activo:op.activo};
-      registrar((op.activo?"Activó ":"Desactivó ")+c.id);break;
+      registrar((op.activo?"Activó ":"Desactivó ")+(c.origen==="directorio"?"registro del directorio ":"")+c.id);break;
+    }
+    case "desbloquear":
+    case "revocar":{
+      const c=d.cuentas.find(x=>x.id===op.id);
+      exigir(c && c.origen==="semilla" && c.id!==usuario && c.activo,"Cuenta no administrable.");
+      efecto={tipo:op.accion,id:c.id};
+      registrar((op.accion==="revocar"?"Revocó sesiones de ":"Desbloqueó acceso de ")+c.id);
+      break;
     }
     case "restablecer":{
       const c=d.cuentas.find(x=>x.id===op.id);
       exigir(c,"Cuenta inexistente.");
       efecto={tipo:"restablecer",id:c.id};registrar("Restableció cuenta "+c.id);break;
+    }
+    case "heredarMenus":{
+      const cuenta=d.cuentas.find(c=>c.id===op.persona);
+      exigir(cuenta && cuenta.rol!=="admin","Cuenta no configurable.");
+      const reglas=d.menus?.[cuenta.rol];
+      exigir(reglas && Object.hasOwn(reglas.personas,cuenta.id),"Sin excepción individual.");
+      delete reglas.personas[cuenta.id];
+      registrar("Restableció menús del rol para "+cuenta.id);
+      break;
+    }
+    case "menus":{
+      exigir(esRol(op.rol) && !Object.is(op.rol,"admin"),"Rol no configurable.");
+      const persona=op.persona;
+      if(persona!==undefined) exigir(dniValido(persona) && d.cuentas.some(c=>c.id===persona && c.rol===op.rol),"Crea la cuenta del trabajador antes de asignar menús.");
+      const catalogo=opcionesMenu(op.rol);
+      exigir(Array.isArray(op.seleccion) && op.seleccion.length>0,"Selecciona al menos un menú.");
+      exigir(op.seleccion.length<=catalogo.length && new Set(op.seleccion).size===op.seleccion.length &&
+        op.seleccion.every(id=>catalogo.some(m=>m.key===id)),"Menú inválido o duplicado.");
+      d.menus??={};
+      const reglas=d.menus[op.rol]??{personas:{}};
+      if(persona) reglas.personas[persona]=[...op.seleccion];
+      else reglas.rol=[...op.seleccion];
+      d.menus[op.rol]=reglas;
+      registrar("Configuró menús de "+(persona??op.rol)+" · "+op.seleccion.join(", "));
+      break;
+    }
+    case "periodo":{
+      const anterior=d.periodos.find(p=>p.id===op.id);
+      exigir(op.id===undefined || anterior,"Periodo inexistente.");
+      exigir(!anterior?.activo,"Calendario activo. Las rectificaciones requieren autorización institucional.");
+      const aviso=validarPeriodo(op.valor,d.periodos,op.id);
+      exigir(!aviso,aviso);
+      const nuevo={...op.valor,nombre:op.valor.nombre.trim().toUpperCase(),id:anterior?.id??uid(),activo:false};
+      if(anterior) Object.assign(anterior,nuevo);
+      else d.periodos.push(nuevo);
+      registrar("Guardó calendario "+nuevo.nombre+" en revisión");break;
+    }
+    case "activarPeriodo":{
+      const p=d.periodos.find(x=>x.id===op.id);
+      exigir(p && !p.activo,"Selecciona un periodo en revisión.");
+      const aviso=validarPeriodo(p,d.periodos,p.id);
+      exigir(!aviso,aviso);
+      exigir(p.nombre===periodoGestion,"La demostración solo tiene oferta para "+periodoGestion+". La activación de otros periodos requiere datos institucionales.");
+      p.activo=true;
+      registrar("Activó calendario "+p.nombre);break;
     }
     case "configuracion":
       exigir(texto(op.institucion,120),"Indique la institución.");
@@ -258,7 +336,7 @@ export function construirSeguimiento(cuentas:Iterable<[string,{datos:DatosPortal
     const cupon=c.datos.matricula?.cupon;
     if(!cupon)return [];
     const recibo=c.datos.recibos.find(r=>r.cupon===cupon.codigo);
-    const pago=recibo?.verificacion?"Acreditado":recibo?.observacion?"Observado":recibo?"Comprobante presentado":"Pendiente";
+    const pago=recibo?.devolucion?"Devuelto":recibo?.verificacion?"Acreditado":recibo?.observacion?"Observado":recibo?"Comprobante presentado":"Pendiente";
     const estado=c.datos.confirmacion?"Confirmada":"Prematrícula";
     return [{estudiante:k.split(":")[1]===PERSONAL[1][1]?PERSONAL[0][1]:"Estudiante "+k.split(":")[1],cupon:cupon.codigo,importe:"S/ "+cupon.importe.toFixed(2),pago,estado}];
   });

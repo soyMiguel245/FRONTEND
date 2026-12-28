@@ -1,8 +1,7 @@
 "use client";
 import {useState} from "react";
 import {useAcademico} from "./layout/AcademicProvider";
-import {conRegistros} from "@/data/demo/escenario";
-import {avisos} from "@/data/demo/periodo";
+import {avisosPortal} from "@/lib/avisos";
 import {PERIODO_MATRICULA} from "@/data/demo/matricula";
 import {fechaLocal,type Caso,type Adjunto} from "@/lib/academico";
 import {descargarDocumento} from "@/lib/documentos";
@@ -18,9 +17,8 @@ export function Aula(){
 }
 export function Avisos({rol}:{rol:"teacher"|"student"}){
   const {datos,guardar,busy}=useAcademico();
-  const nuevos = datos.programacion?.comunicados.map(c => ({id:c.id,fecha:c.fecha,texto:c.titulo+" · "+c.texto})) ?? [];
-  if (!conRegistros && !nuevos.length) return <section className="mi-card"><h2>Comunicados académicos</h2><div className="mi-empty">No hay registros disponibles.</div></section>;
-  const lista=[...nuevos,...(conRegistros ? avisos.filter(a=>a.rol==="todos"||a.rol===rol) : [])];
+  const lista=avisosPortal(datos,rol);
+  if (!lista.length) return <section className="mi-card"><h2>Comunicados académicos</h2><div className="mi-empty">No hay registros disponibles.</div></section>;
   return <section className="campus-box"><h2>Comunicados académicos</h2>
     {lista.map(x=><p key={x.id}><time>{x.fecha}</time> · {x.texto} <strong>{datos.leidos.includes(x.id)?"Leído":"Nuevo"}</strong></p>)}
     <button className="campus-btn" disabled={busy||lista.every(a=>datos.leidos.includes(a.id))} onClick={()=>guardar({accion:"lectura",ids:lista.map(a=>a.id)})}>Marcar avisos como leídos</button>
@@ -31,11 +29,12 @@ export function Expediente({caso,docente=false}:{caso:Caso;docente?:boolean}){
   const practica=caso.tipo.includes("EFSRT");
   const responder=docente && caso.area==="Docente" && caso.estado==="En evaluación";
   const corregir=(!docente || caso.area!=="Docente") && caso.estado==="Observado" && !!caso.plazo && caso.plazo>=fechaLocal();
-  const filas=[caso.id,caso.tipo,caso.asunto,caso.periodo,caso.detalle,caso.estado+" · "+caso.area,...caso.historial.map(x=>[x.fecha,x.actor,x.texto].join(" · "))];
+  const filas=[caso.id,caso.tipo,caso.asunto,caso.periodo,caso.detalle,caso.estado+" · "+caso.area,...(caso.plazo?["Plazo de subsanación · "+caso.plazo]:[]),...caso.historial.map(x=>[x.fecha,x.actor,x.texto].join(" · "))];
   return <details className="campus-case"><summary>{caso.asunto} · {caso.estado}</summary>
     <p>{caso.id} · {caso.periodo} · {caso.area}</p><p>{caso.tipo} · {caso.detalle}</p>
     {caso.sesionId && <p>Sesión · {caso.sesionId}</p>}
     {caso.documentos.map(doc=><p key={doc.id}><Archivo doc={doc}/></p>)}
+    {caso.entrega && <p>Documento de respuesta · Demostración sin validez oficial · {caso.entrega.fecha} · {caso.entrega.referencia} · <Archivo doc={caso.entrega}/></p>}
     {caso.respuesta && <p>Respuesta · {caso.respuesta}</p>}
     {caso.plazo && <p>{caso.plazo<fechaLocal()?"Plazo vencido":"Subsanar hasta"} · {caso.plazo}</p>}
     <h4>Historial de decisiones</h4>
@@ -45,13 +44,13 @@ export function Expediente({caso,docente=false}:{caso:Caso;docente?:boolean}){
       e.preventDefault();
       const f=e.currentTarget,fd=new FormData(f),texto=String(fd.get("texto")).trim();
       const ok=corregir?await guardar({accion:"subsanar",id:caso.id,texto},fd.getAll("archivo").filter((x):x is File=>x instanceof File&&x.size>0)):
-        await guardar({accion:"resolver",id:caso.id,texto,decision:fd.get("decision")==="Observar"?"Observar":"Derivar",horas:Number(fd.get("horas"))});
+        await guardar({accion:"resolver",id:caso.id,texto,decision:fd.get("decision")==="Mantener nota"?"Mantener nota":fd.get("decision")==="Observar"?"Observar":"Derivar",horas:Number(fd.get("horas"))});
       if(ok)f.reset();
     }}>
       <label>{corregir?"Corrección realizada":practica?"Evaluación y respuesta":"Respuesta fundamentada"}<textarea name="texto" required maxLength={1200}/></label>
       {corregir?<label>Documentación corregida<input name="archivo" type="file" multiple accept=".pdf,.jpg,.jpeg,.png"/></label>:<>
         {practica&&<label>Horas acreditadas<input type="number" min="1" name="horas"/></label>}
-        <label>Decisión<select name="decision"><option>Observar</option><option>Derivar</option></select></label>
+        <label>Decisión<select name="decision"><option>Observar</option><option>Derivar</option>{caso.tipo==="Revisión de calificación" && <option>Mantener nota</option>}</select></label>
       </>}
       <button className="campus-btn" disabled={busy}>{corregir?"Subsanar y reenviar":"Registrar decisión"}</button>
     </form>}

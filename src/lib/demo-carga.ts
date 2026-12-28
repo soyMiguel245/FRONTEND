@@ -33,5 +33,10 @@ export function cargaVigente(est?:DatosPortal, gestion?:DatosGestion):Unidad[] {
       }
     }
   }
+  const calendario=gestion?.periodos?.find(p=>p.activo);
+  if(calendario) for(const curso of cursos){
+    curso.apertura=calendario.inicio;
+    curso.cierre=calendario.cierre;
+  }
   return cursos;
 }

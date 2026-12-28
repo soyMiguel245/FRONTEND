@@ -1,3 +1,4 @@
+import {ausencias} from "@/data/demo/periodo";
 import { alumnoDemo, cargaVigente, unidadOferta } from "./demo-carga";
 import { DOCENTE_DEMO } from "@/data/demo/gestion";
 import { roles, type RoleId } from "@/config/roles";
@@ -56,11 +57,37 @@ export function pendientes(): ExpedienteInstitucional[] {
   });
 }
 
+export function historialArea(rol:"academic"|"director"){
+  return [...(estudianteDemo()?.datos.casos??[]),...(docenteDemo()?.datos.casos??[])].flatMap(c=>{
+    const decisiones=c.decisiones?.filter(d=>d.rol===rol);
+    if(!decisiones?.length || (c.area===nombre(rol) && ["En evaluación","Observado"].includes(c.estado)))return [];
+    const ultima=decisiones.at(-1)!;
+    const estado:ExpedienteInstitucional["estado"]=c.estado==="Derivado"?"En evaluación":c.estado;
+    const ruta=rutaCaso(c);
+    const etapa=ruta.findIndex(r=>nombre(r)===c.area);
+    const fila:ExpedienteInstitucional={
+      id:c.id,tipo:c.tipo,estudiante:c.id,asunto:c.asunto,motivo:"Historial de decisiones del área",
+      fecha:ultima.fecha,ruta,etapa,estado,decisiones,respuesta:ultima.respuesta
+    };
+    return [fila];
+  });
+}
+
 export function confirmarDecision(x: ExpedienteInstitucional) {
   const datos = (x.docente ? docenteDemo() : estudianteDemo())?.datos;
   const caso = datos?.casos.find(c => c.id === x.id);
   const decision = x.decisiones.at(-1);
   if (!datos || !caso || !decision || caso.area !== nombre(decision.rol)) throw Error("Etapa inválida");
+  if(caso.sesionId && caso.tipo===NOMBRES_TRAMITE.justificacion && x.estado==="Aceptado"){
+    const docente=docenteDemo()?.datos;
+    const sesion=docente?.sesiones.find(s=>s.id===caso.sesionId);
+    if(sesion && docente){
+      if(sesion.marcas[alumnoDemo]!=="Ausente") throw Error("La asistencia cambió.");
+      sesion.marcas[alumnoDemo]="Justificado";
+      sesion.historial.push({fecha:decision.fecha,actor:nombre(decision.rol),texto:"Justificación · "+caso.id});
+      docente.version++;
+    }else if(!ausencias.some(a=>a.id===caso.sesionId)) throw Error("Sesión ausente.");
+  }
   Object.assign(caso, {estado:x.estado, etapa:x.etapa, area:nombre(x.ruta[x.etapa]),
     respuesta:x.respuesta, plazo:x.plazo, decisiones:x.decisiones});
   caso.historial.push({fecha:decision.fecha, actor:nombre(decision.rol),
@@ -69,7 +96,7 @@ export function confirmarDecision(x: ExpedienteInstitucional) {
 }
 
 export function paraDocente(datos: DatosPortal, gestion?: DatosGestion): DatosPortal {
-  const casos = estudianteDemo()?.datos.casos.filter(c => c.area === "Docente" && c.estado === "En evaluación") ?? [];
+  const casos = estudianteDemo()?.datos.casos.filter(c => c.area === "Docente") ?? [];
   return {...datos, asignaciones:cargaVigente(estudianteDemo()?.datos, gestion), casos:[...casos, ...datos.casos], programacion:gestion && {
     cargas:gestion.cargas.filter(c => c.docenteId === DOCENTE_DEMO.id),
     horarios:gestion.horarios.filter(h => h.docenteId === DOCENTE_DEMO.id && h.estado === "Publicado"),
@@ -87,7 +114,7 @@ export function paraEstudiante(datos: DatosPortal): DatosPortal {
       return {id:c.id, unidad:c.unidad,
         nota:acta?.estado === "Publicado" ? acta.notas[alumnoDemo] : undefined,
         asistencia:docente?.sesiones.filter(s => s.cargaId === c.id && s.marcas[alumnoDemo])
-          .map(s => ({fecha:s.fecha,marca:s.marcas[alumnoDemo]})) ?? []};
+          .map(s => ({id:s.id,fecha:s.fecha,marca:s.marcas[alumnoDemo]})) ?? []};
     }),
     programacion:{
       cargas:[],

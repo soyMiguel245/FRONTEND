@@ -1,0 +1,24 @@
+﻿.tic-columns,.tic-backups {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.tic-backups {grid-template-columns:repeat(2,minmax(0,1fr))}
+.tic-backups .mi-actions {display:grid;justify-items:start}
+.tic-backups label,.tic-backups input {min-width:0;width:100%}
+.tic-backups [role=alert] {grid-column:1/-1;color:var(--mc-primary)}
+.tic-register {display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.tic-register .mi-tag {margin-right:auto}
+.tic-register [role=status]:empty {display:none}
+.tic-menus,.tic-calendar {min-width:0;margin:18px 0;padding:16px;border:1px solid var(--mc-line);border-radius:10px}
+.tic-menus legend {color:var(--mc-ink);font-weight:700;padding-inline:8px}
+.tic-menus .mi-fields label {display:flex;flex-direction:row;align-items:center;gap:10px;padding:10px;border:1px solid var(--mc-line);border-radius:8px;cursor:pointer}
+.tic-menus .mi-fields label:has(input:checked) {background:var(--mc-soft);border-color:#e4d5a5}
+.tic-menus input {accent-color:var(--mc-primary);width:18px;height:18px;flex:none}
+.tic-calendar .mi-actions,.tic-columns .mi-actions,.tic-menus+.mi-actions {border-top:1px solid var(--mc-line);margin:22px 0 0;padding-top:16px;justify-content:flex-end}
+.tic-calendar h3 {font-size:16px;line-height:1.35;color:var(--mc-ink)}
+.tic-calendar details {min-width:0}
+.tic-calendar summary {color:var(--mc-primary);font-weight:650;cursor:pointer;text-underline-offset:3px}
+.tic-calendar details[open] {min-width:180px;padding:8px 10px;border:1px solid var(--mc-line);border-radius:8px;background:var(--mc-surface)}
+.tic-calendar details p {margin:6px 0;font-size:12px}
+.tic-columns .mi-period>div {min-width:0}
+.tic-columns .mi-period dt {min-width:0;flex:1}
+.tic-columns .mi-period dd {min-width:0;max-width:55%}
+.tic-register :focus-visible,.tic-calendar :focus-visible,.tic-menus :focus-visible,.tic-columns :focus-visible,.tic-backups :focus-visible {outline:3px solid var(--mc-focus);outline-offset:2px}
+@media(max-width:1100px){.tic-columns,.tic-backups{grid-template-columns:minmax(0,1fr);gap:0}}

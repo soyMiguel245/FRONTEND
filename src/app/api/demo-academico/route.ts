@@ -1,3 +1,7 @@
+import {calendarioMatricula} from "@/lib/periodos";
+import {accesoAcademico} from "@/lib/acceso-menu";
+import {menusPermitidos} from "@/config/menus";
+import {avisosPortal} from "@/lib/avisos";
 import { cargaVigente } from "@/lib/demo-carga";
 import { cambioDeCasos, estudianteDemo, gestionActual, paraDocente, paraEstudiante } from "@/lib/demo-enlace";
 import {conRegistros} from "@/data/demo/escenario";
@@ -5,10 +9,28 @@ import {NextRequest,NextResponse} from "next/server";
 import {sessionUser} from "@/lib/demo-auth";
 import {aplicar,inicial} from "@/lib/demo-registros";
 import {fechaLocal,type DatosPortal} from "@/lib/academico";
+import {CUENTAS_SEMILLA} from "@/data/demo/gestion";
+import {ACADEMICA,PERSONAL} from "@/data/demo/estudiante";
 
 type Cuenta={datos:DatosPortal;archivos:Map<string,File>};
 declare global { var campusCuentas: Map<string,Cuenta>|undefined }
 const cuentas=globalThis.campusCuentas??=new Map<string,Cuenta>();
+function identidadPortal(username:string,role:"student"|"teacher"):NonNullable<DatosPortal["identidad"]>{
+  const cuenta=gestionActual()?.cuentas.find(c=>c.id===username&&c.rol===role)
+    ??CUENTAS_SEMILLA.find(c=>c.id===username&&c.rol===role);
+  const nombre=cuenta?.nombre??(role==="teacher"?"Docente":"Estudiante");
+  const identidad:NonNullable<DatosPortal["identidad"]>={
+    nombre,
+    ...( /^\d{8}$/.test(username)?{documento:username}:{}),
+  };
+  if(role==="student"&&username==="12345678"){
+    identidad.informacionPersonal=PERSONAL.map(([campo,valor])=>[
+      campo,campo==="Nombre completo"?nombre:campo==="Documento"?username:valor,
+    ] as const);
+    identidad.informacionAcademica=ACADEMICA;
+  }
+  return identidad;
+}
 function json(value:unknown,status=200){
   return NextResponse.json(value,{status,headers:{"Cache-Control":"private, no-store"}});
 }
@@ -16,12 +38,20 @@ async function atender(req:NextRequest){
   if(process.env.NODE_ENV!=="development")return json({},404);
   const sesion=sessionUser(req.cookies.get("micampus_session")?.value);
   if(!sesion)return json({error:"Sesión vencida."},401);
-  if(sesion.role!=="student" && sesion.role!=="teacher")return json({},403);
-  const key=[sesion.role,sesion.username,conRegistros].join(":");
+  const role=sesion.role;
+  if(role!=="student" && role!=="teacher")return json({},403);
+  const key=[role,sesion.username,conRegistros].join(":");
   const cuenta=cuentas.get(key)??{datos:inicial(sesion.role),archivos:new Map<string,File>()};
   cuenta.datos.matricula ??= inicial(sesion.role).matricula;
+  const activo=gestionActual()?.periodos?.find(p=>p.activo);
+  if(activo && sesion.role==="student")cuenta.datos.matricula.calendario??=calendarioMatricula(activo);
   cuentas.set(key,cuenta);
-  const vista = () => sesion.role === "teacher" ? paraDocente(cuenta.datos, gestionActual()) : paraEstudiante(cuenta.datos);
+  const vista = () => {
+    const datos=role==="teacher"
+      ? paraDocente(cuenta.datos,gestionActual())
+      : paraEstudiante(cuenta.datos);
+    return {...datos,identidad:identidadPortal(sesion.username,role)};
+  };
   if(req.method==="GET"){
     const id=req.nextUrl.searchParams.get("archivo");
     if(!id)return json(vista());
@@ -46,12 +76,20 @@ async function atender(req:NextRequest){
     }
     if([...cuenta.archivos.values(),...nuevos.values()].reduce((n,x)=>n+x.size,0)>52428800)return json({error:"Límite de 50 MB de demostración."},413);
     if(String(cuenta.datos.version)!==form.get("version"))return json({error:"El registro cambió en otra pestaña. Recarga para continuar."},409);
+    const menus=menusPermitidos(gestionActual()?.menus,sesion.role,sesion.username);
+    if(!accesoAcademico(menus,role,op.accion))return json({error:"Operación no permitida."},403);
+    if(op.accion==="lectura"){
+      const permitidos=new Set(avisosPortal(vista(),role).map(a=>a.id));
+      if(!Array.isArray(op.ids) || op.ids.some((id:unknown)=>typeof id!=="string" || !permitidos.has(id))) return json({error:"Actualiza los avisos antes de marcarlos como leídos."},400);
+    }
+    if(op.accion==="asistencia" && activo?.sinClases.includes(op.fecha))
+      return json({error:"No se puede registrar asistencia en un día sin clases."},400);
     const datos=structuredClone(cuenta.datos);
     const origen = estudianteDemo()?.datos;
     const vinculado = sesion.role === "teacher" && op.accion === "resolver"
       ? origen?.casos.find(c => c.id === op.id && c.area === "Docente" && c.estado === "En evaluación") : undefined;
     if (vinculado) datos.casos.unshift(structuredClone(vinculado));
-    aplicar(datos,sesion.role,op,[...nuevos].map(([id,f])=>({id,nombre:f.name})),fechaLocal(),cargaVigente(origen,gestionActual()));
+    aplicar(datos,sesion.role,op,[...nuevos].map(([id,f])=>({id,nombre:f.name})),fechaLocal(),cargaVigente(origen,gestionActual()),op.accion==="solicitud" && op.tipo==="justificacion"?vista().resultados:undefined);
     if(!sessionUser(req.cookies.get("micampus_session")?.value))return json({},401);
     if (vinculado && origen) {
       const resuelto = datos.casos.shift()!;

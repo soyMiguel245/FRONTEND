@@ -1,3 +1,10 @@
+// Transporte aislado. Nunca se envía correo desde la prueba.
+Object.assign(process.env,{DEMO_EMAIL:"demo@example.invalid",RESEND_API_KEY:"test",MAIL_FROM:"test@example.invalid"});
+let captured="";
+global.fetch=async (_,init)=>{
+  captured=JSON.parse(init.body).text.match(/\b\d{6}\b/)[0];
+  return new Response("{}",{status:200});
+};
 // Pruebas de reglas del prototipo (sin servidor web ni base de datos).
 const fs = require("node:fs");
 const path = require("node:path");
@@ -28,6 +35,16 @@ const authClient = clientModule.exports;
   const teacher = api.login("87654321", "Contr@26");
   assert.equal(api.sessionUser(teacher.session).role, "teacher");
   assert.equal(api.sessionUser("invalida"), undefined);
+  const email="nuevo@example.invalid";
+  const other=api.login("87654321","Contr@26");
+  const mail=(action,code="")=>api.recoveryEmail(teacher.session,action,email,"Contr@26",code);
+  assert.equal((await mail("email-start")).ok,true);
+  assert.notEqual((await mail("email-status")).email,email);
+  assert.equal((await mail("email-confirm","error")).ok,false);
+  assert.equal((await mail("email-confirm",captured)).ok,true);
+  assert.equal((await mail("email-confirm",captured)).ok,false);
+  assert.equal((await mail("email-status")).email,email);
+  assert.equal(api.isLoggedIn(other.session),false);
   const student = api.login("12345678", "Contr@26");
   assert.equal(api.sessionUser(student.session).role, "student");
   assert.equal(api.changePassword(teacher.session,"Contr@26","Nueva123!","Nueva123!").ok,true);
@@ -51,11 +68,11 @@ const authClient = clientModule.exports;
   assert.equal((await api.startRecovery("12345678", "2010-01-01")).ok, false, "Fecha errónea");
   const recovery = await api.startRecovery("12345678", "2000-01-01");
   assert.equal(recovery.ok, true);
-  assert.match(recovery.devCode, /^\d{6}$/);
-  assert.equal(api.verifyRecovery(recovery.id, "000000").ok, false, "Código incorrecto");
-  const verify = api.verifyRecovery(recovery.id, recovery.devCode);
+  assert.match(captured, /^\d{6}$/);
+  assert.equal(api.verifyRecovery(recovery.id, captured==="000000"?"111111":"000000").ok, false, "Código incorrecto");
+  const verify = api.verifyRecovery(recovery.id, captured);
   assert.equal(verify.ok, true);
-  assert.equal(api.verifyRecovery(recovery.id, recovery.devCode).ok, false, "Código de un solo uso");
+  assert.equal(api.verifyRecovery(recovery.id, captured).ok, false, "Código de un solo uso");
   assert.equal(api.resetPassword(recovery.id, verify.resetToken, "abc", "abc").ok, false, "Clave débil");
   assert.equal(api.resetPassword(recovery.id, verify.resetToken, "OtraClave2!", "NoCoincide2!").ok, false, "Claves diferentes");
   assert.equal(api.resetPassword(recovery.id, verify.resetToken, "OtraClave2!", "OtraClave2!").ok, true);
@@ -64,18 +81,26 @@ const authClient = clientModule.exports;
   // Probar los límites sin tener que esperar 60 segundos reales.
   const h = globalThis.__micampusDemoState;
   h.requests.clear();
-  const r1 = await api.startRecovery("12345678", "2000-01-01");
+  const [r1, concurrent] = await Promise.all([
+    api.startRecovery("12345678", "2000-01-01"),
+    api.startRecovery("12345678", "2000-01-01"),
+  ]);
+  assert.equal(concurrent.status, 429, "Un solo envío simultáneo por cuenta");
   assert.equal(r1.ok, true);
   assert.equal((await api.resendRecovery(r1.id)).status, 429, "Espera de 60 segundos");
   h.recoveries.get(r1.id).lastSent -= 61_000;
   h.requests.set("12345678", [Date.now() - 61_000]);
-  assert.equal((await api.resendRecovery(r1.id)).ok, true, "Primer reenvío");
+  const [resent, duplicate] = await Promise.all([api.resendRecovery(r1.id), api.resendRecovery(r1.id)]);
+  assert.equal(resent.ok, true, "Primer reenvío");
+  assert.equal(duplicate.status, 429);
   h.recoveries.get(r1.id).lastSent -= 61_000;
   h.requests.set("12345678", [Date.now() - 120_000, Date.now() - 61_000]);
   assert.equal((await api.resendRecovery(r1.id)).ok, true, "Segundo reenvío (tercera solicitud)");
   assert.equal((await api.resendRecovery(r1.id)).status, 429, "Máximo 3 solicitudes por hora");
   const originalFetch = global.fetch;
   try {
+    global.fetch = async () => Response.json({ok:false,remaining:4}, {status:401});
+    assert.equal((await authClient.authApi({action:"login",username:"demo",password:"ficticia"})).remaining,4);
     global.fetch = async () => new Response(JSON.stringify({ok:true,role:"student"}), {status:200});
     assert.deepEqual(await authClient.authApi({action:"login",username:"demo",password:"ficticia"}), {ok:true,role:"student"});
     global.fetch = async () => new Response(JSON.stringify([]), {status:200});

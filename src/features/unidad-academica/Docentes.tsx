@@ -1,13 +1,16 @@
 "use client";
+import {cuentaConAcceso} from "@/lib/gestion";
 import {Card,Table} from "@/components/layout/Integrated";
 import {useGestion} from "@/components/layout/GestionProvider";
-import {InformacionDocente,useFiltroPrograma} from "@/features/gestion/Comunes";
+import {InformacionDocente,useFiltroPrograma,useBusqueda} from "@/features/gestion/Comunes";
 import {Confirmar,DialogoFormulario,Estado,campo,numero} from "@/features/gestion/Dialogos";
 
 function Observaciones(){
   const {datos,guardar}=useGestion();
+  const {resultados,buscador}=useBusqueda(datos.observaciones,o=>[o.fecha,o.texto,o.respuesta].join(" "),"Buscar observación…");
   return <Card title="Observaciones docentes">
-    <Table head={["Fecha","Detalle","Respuesta","Acción"]} rows={datos.observaciones.map(o=>[o.fecha,o.texto,o.respuesta??"Pendiente",
+    {buscador}
+    <Table head={["Fecha","Detalle","Respuesta","Acción"]} rows={resultados.map(o=>[o.fecha,o.texto,o.respuesta??"Pendiente",
       <DialogoFormulario key={o.id} label="Responder" title="Responder observación" onSubmit={f=>guardar({accion:"responderObservacion",id:o.id,respuesta:campo(f,"respuesta")})}>
         <p>{o.texto}</p>
         <div className="mi-fields"><label className="full">Respuesta<textarea name="respuesta" rows={3} required maxLength={600} defaultValue={o.respuesta??""}/></label></div>
@@ -57,7 +60,7 @@ function Rectificaciones(){
 function CargaHoraria(){
   const {datos,guardar}=useGestion();
   const f=useFiltroPrograma();
-  const docentes=datos.cuentas.filter(c=>c.rol==="teacher"&&c.activo);
+  const docentes=datos.cuentas.filter(c=>c.rol==="teacher"&&cuentaConAcceso(c));
   const nombre=(id:string)=>datos.cuentas.find(c=>c.id===id)?.nombre??id;
   return <Card title="Asignaciones y carga horaria">
     {f.filtro}

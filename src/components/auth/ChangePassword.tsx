@@ -1,4 +1,5 @@
 "use client";
+import RecoveryEmail from "./RecoveryEmail";
 import { useState, type FormEvent } from "react";
 import { authApi, limpiarDatosDemo, passwordValid } from "@/lib/auth-client";
 
@@ -20,11 +21,11 @@ export default function ChangePassword() {
     setBusy(false);
     setMessage(result.error ?? "No se guardó ninguna contraseña.");
   }
-  return <form className="ac-form ac-narrow mi-fields" id="acFormClave" onSubmit={submit}>
+  return <><form className="ac-form ac-narrow mi-fields" id="acFormClave" onSubmit={submit}>
     <label>Contraseña actual<input className="mi-input" name="current" autoComplete="current-password" type="password" required/></label>
     <label>Nueva contraseña<input className="mi-input" name="password" autoComplete="new-password" type="password" required/></label>
-    <label>Confirmar nueva contraseña<input className="mi-input" name="confirm" autoComplete="new-password" type="password" required/></label>
-    <button className="ac-action mi-btn" disabled={busy}>Cambiar contraseña</button>
+    <label>Confirmar contraseña<input className="mi-input" name="confirm" autoComplete="new-password" type="password" required/></label>
+    <button className="ac-action mi-btn" disabled={busy}>Guardar contraseña</button>
     <p role="status">{message}</p>
-  </form>;
+  </form><RecoveryEmail/></>;
 }

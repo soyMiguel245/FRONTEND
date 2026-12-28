@@ -1,0 +1,8 @@
+.dg-home-context {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.dg-home-context .mi-card {margin-bottom:0}
+.dg-home-context .mi-btn:focus-visible {outline:3px solid var(--mc-focus);outline-offset:3px}
+.dg-home-context .mi-empty {display:grid;gap:4px;text-align:left;padding:14px 0}
+.dg-home-context .mi-empty span {font-size:13px;line-height:1.5}
+@media(max-width:720px) {
+  .dg-home-context {grid-template-columns:minmax(0,1fr);gap:16px}
+}

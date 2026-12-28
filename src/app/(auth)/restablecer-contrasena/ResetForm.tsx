@@ -28,13 +28,13 @@ export default function ResetForm() {
     saveDraft(null);
     router.push("/contrasena-actualizada");
   }
-  return <><div className={styles.card}><h2 className={styles.cardTitle}>Restablecer contraseña</h2><p className={styles.cardSubtitle}>Crea una contraseña segura y confírmala para terminar.</p>
+  return <><div className={styles.card}>
     <form onSubmit={submit} noValidate>
       <label className={styles.label} htmlFor="new-password">Nueva contraseña</label>
       <div className={styles.field}><input id="new-password" aria-invalid={submitted && !good} className={`${styles.input} ${styles.codeInput}`} type={showPassword ? "text" : "password"} autoComplete="new-password" placeholder="Ingrese su nueva contraseña" value={password} onChange={e => setPassword(e.target.value)}/><button className={styles.showText} type="button" onClick={() => setShowPassword(v => !v)}>{showPassword ? "Ocultar" : "Mostrar"}</button></div>
       <label className={styles.label} htmlFor="confirm-password">Confirmar contraseña</label>
       <div className={styles.field}><input id="confirm-password" aria-invalid={submitted && password !== confirm} className={`${styles.input} ${styles.codeInput}`} type={showConfirm ? "text" : "password"} autoComplete="new-password" placeholder="Confirme su contraseña" value={confirm} onChange={e => setConfirm(e.target.value)}/><button className={styles.showText} type="button" onClick={() => setShowConfirm(v => !v)}>{showConfirm ? "Ocultar" : "Mostrar"}</button></div>
-      <button type="submit" className={styles.primaryButton} disabled={busy}>{busy ? "Actualizando…" : "Restablecer contraseña"}</button>
+      <button type="submit" className={styles.primaryButton} disabled={busy}>{busy ? "Actualizando…" : "Guardar contraseña"}</button>
     </form><Link className={styles.backLink} href="/login">Volver al inicio de sesión</Link>
   </div><Toast message={toast} onClose={() => setToast("")}/></>;
 }

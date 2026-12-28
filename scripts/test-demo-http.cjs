@@ -1,3 +1,10 @@
+// Transporte aislado. Nunca se envía correo desde la prueba.
+Object.assign(process.env,{DEMO_EMAIL:"demo@example.invalid",RESEND_API_KEY:"test",MAIL_FROM:"test@example.invalid"});
+let captured="";
+global.fetch=async (_,init)=>{
+  captured=JSON.parse(init.body).text.match(/\b\d{6}\b/)[0];
+  return new Response("{}",{status:200});
+};
 ﻿// Ejercita los Route Handlers reales en memoria, sin alterar las cuentas del servidor de desarrollo.
 const assert = require("node:assert/strict");
 const { NextRequest } = require("next/server");
@@ -46,6 +53,14 @@ async function probar() {
   const alumno=await iniciar(credenciales);
   const docente=await iniciar({action:"login",username:"87654321",password:"Docente9!"});
   assert.equal((await registros.GET(request())).status,401);
+  const identidadAlumno=(await leer(alumno)).identidad;
+  assert.equal(identidadAlumno.nombre,"VALERIA QUISPE HUAMÁN");
+  assert.equal(identidadAlumno.documento,"12345678");
+  const identidadDocente=(await leer(docente)).identidad;
+  assert.equal(identidadDocente.nombre,"Lucía Mendoza Rojas");
+  assert.equal(identidadDocente.documento,"87654321");
+  assert.equal(identidadDocente.informacionPersonal,undefined);
+  assert.equal(identidadDocente.informacionAcademica,undefined);
   for(const accion of ["contacto","asistencia","notas","disponibilidad","observacion","material","retirar","quitarMaterial","resolver","publicar"]) {
     await enviar(alumno,{accion},403);
   }
@@ -64,11 +79,11 @@ async function probar() {
   assert.equal(guardado.sesiones.length,1);
   assert.equal(guardado.actas[cargaId].notas["EST-01"].final,"17");
   assert.equal((await leer(alumno)).sesiones.length,0);
-  const paso=(paso,cupon)=>enviar(alumno,{accion:"matricula",valor:{paso,seleccion:["DA04"],cupon,beneficio:"fut",encuestas:{bienestar:["Sí","No","Sí"]}}});
+  const paso=(paso,cupon)=>enviar(alumno,{accion:"matricula",valor:{paso,declaracionAceptada:!!cupon,seleccion:["DA04"],cupon,beneficio:"",encuestas:{bienestar:["Sí","No","Sí"]}}});
   await paso(1);await paso(2);await paso(3);await paso(3,{importe:1});
   const cupon=(await leer(alumno)).matricula.cupon;
-  assert.equal(cupon.importe,60);
-  const pago={accion:"recibo",operacion:"12345",cupon:cupon.codigo,importe:60,fecha:hoy};
+  assert.equal(cupon.importe,120);
+  const pago={accion:"recibo",operacion:"12345",cupon:cupon.codigo,importe:120,fecha:hoy};
   const pdf=contenido=>new File([contenido],"prueba.pdf",{type:"application/pdf"});
   const archivo=pdf("%PDF-1.4\n%%EOF");
   await enviar(alumno,pago,400,[pdf("inválido")]);
@@ -100,7 +115,8 @@ async function probar() {
   }
   await acceso(credenciales,423);
   const recovery=await (await acceso({action:"recovery-start",username:"12345678",birthDate:"2000-01-01"})).json();
-  const verify={action:"recovery-verify",requestId:recovery.id,code:recovery.devCode};
+  assert.equal("devCode" in recovery,false);
+  const verify={action:"recovery-verify",requestId:recovery.id,code:captured};
   const token=(await acceso(verify)).cookies.get("micampus_reset");
   assert.ok(token.httpOnly);
   const reset={action:"recovery-reset",requestId:verify.requestId,password:"Nueva123!",confirm:"Nueva123!"};

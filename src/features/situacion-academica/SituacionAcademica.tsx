@@ -1,11 +1,13 @@
 "use client";
-import {periodoVisible} from "@/data/demo/escenario";
+import {CICLOS as ciclosPlan, RESULTADOS, notaFinal} from "@/data/demo/academicos";
+import {conRegistros,periodoVisible} from "@/data/demo/escenario";
+import {Fragment} from "react";
 
 import PortalSectionIntro from "@/components/layout/PortalSectionIntro";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PERIODO_MATRICULA } from "@/data/demo/matricula";
-import {periodoDemo,requisitos as evaluar} from "@/data/demo/periodo";
+import {periodoAplicable,requisitos as evaluar} from "@/data/demo/periodo";
 import {fechaLocal} from "@/lib/academico";
 import {useAcademico} from "@/components/layout/AcademicProvider";
 import { useMatriculaDemo } from "@/lib/use-matricula-demo";
@@ -17,7 +19,18 @@ type Requisito={ nombre: string; estado: string; area: string };
 export default function SituacionAcademica(){
   const router=useRouter(); const [periodo,setPeriodo]=useState<string>(PERIODO_MATRICULA);
   const {datos}=useAcademico();
+  const informacionAcademica=datos.identidad?.informacionAcademica??[];
   const [matricula] = useMatriculaDemo();
+  const calendario=periodoAplicable(matricula);
+  const avances=ciclosPlan.flatMap(ciclo=>{
+    const registro=conRegistros ? RESULTADOS[ciclo] : undefined;
+    if(!registro?.notas.length) return [];
+    const total=registro.notas.length;
+    const aprobadas=registro.notas.filter((_,i)=>(notaFinal(ciclo,i)??0)>=13).length;
+    return [{ciclo,total,aprobadas}];
+  });
+  const cursadas=avances.reduce((total,c)=>total+c.total,0);
+  const aprobadas=avances.reduce((total,c)=>total+c.aprobadas,0);
   const solicitudes=TRAMITES_INICIALES;
   const requisitos=useMemo<Requisito[]>(()=>{
     if (periodo === PERIODO_MATRICULA) return [
@@ -50,58 +63,33 @@ export default function SituacionAcademica(){
               {"Estudiante"}
             </span>
             <strong>
-              {"VALERIA QUISPE HUAMÁN"}
+              {datos.identidad?.nombre??"Estudiante"}
             </strong>
-            <span>
-              {"Documento"}
-            </span>
-            <strong>
-              {"12345678"}
-            </strong>
-            <span>
-              {"Plan de estudios"}
-            </span>
-            <strong>
-              {"Plan 2024 (2024–2026)"}
-            </strong>
-            <span>
-              {"Periodo académico (ciclo)"}
-            </span>
-            <strong>
-              {"III (culminado)"}
-            </strong>
-            <span>
-              {"Periodo académico lectivo"}
-            </span>
-            <strong>
-              {"2026-1"}
-            </strong>
-            <span>
-              {"Periodo de matrícula"}
-            </span>
-            <strong>
-              {"2026-2 - CICLO IV"}
-            </strong>
-            <span>
-              {"Situación actual"}
-            </span>
-            <strong>
-              {"Regular"}
-            </strong>
-            <span>
-              {"Cursos pendientes"}
-            </span>
-            <strong>
-              {"Un curso por recuperar"}
-            </strong>
-          </div>
-          <div id="wfCondition" className="mi-student-extra">
-            <section className="mi-card">
-              <h2>Condición académica</h2>
-              <span className="mi-status ok">{periodoDemo.condicion}</span>
-            </section>
+            {datos.identidad?.documento&&<><span>Documento</span><strong>{datos.identidad.documento}</strong></>}
+            {informacionAcademica.length
+              ? informacionAcademica.map(([campo,valor])=><Fragment key={campo}><span>{campo}</span><strong>{valor}</strong></Fragment>)
+              : <><span>Información académica</span><strong>No disponible para esta cuenta de demostración.</strong></>}
           </div>
         </article>
+        <div className="trajectory">
+          <div className="trajectory-stats">
+            <div>Unidades cursadas<strong>{cursadas}</strong></div>
+            <div>Unidades aprobadas<strong>{aprobadas}</strong></div>
+            <div>Créditos aprobados<strong aria-label="Sin datos">—</strong></div>
+            <div>Créditos por recuperar<strong aria-label="Sin datos">—</strong></div>
+          </div>
+          <article className="ac-card">
+            <h3>Avance de unidades cursadas</h3>
+            {cursadas ? <>
+              <strong>{Math.round(100*aprobadas/cursadas)} %</strong> · {aprobadas} de {cursadas} unidades aprobadas
+              <progress aria-label="Avance total" max={cursadas} value={aprobadas}/>
+              {avances.map(c=><div key={c.ciclo}>Ciclo {c.ciclo} · {c.aprobadas} de {c.total}
+                <progress aria-label={"Ciclo "+c.ciclo} max={c.total} value={c.aprobadas}/>
+              </div>)}
+            </> : <p>No hay unidades cursadas registradas.</p>}
+            <button className="ac-action secondary" onClick={()=>router.push("/notas-historial#historial")}>Ver historial académico</button>
+          </article>
+        </div>
         <article className="ac-card">
           <span className="ac-card-brow">
             {"ANTES DE MATRÍCULA"}
@@ -120,9 +108,10 @@ export default function SituacionAcademica(){
           </button>
         </article>
       </div>
-      <article className="ac-card ac-block" id="requisitos">
+      <div id="requisitos">
+      <article className="ac-card">
         <h3>
-          {"Estado de requisitos"}
+          {"Requisitos de matrícula"}
         </h3>
         <p>
           {"Consulta el estado de cada requisito según el ciclo académico."}
@@ -158,16 +147,16 @@ export default function SituacionAcademica(){
                   {"Requisito"}
                 </th>
                 <th>
-                  {"Estado"}
+                  {"Responsable"}
                 </th>
                 <th>
-                  {"Área responsable"}
+                  {"Estado"}
                 </th>
               </tr>
             </thead>
             <tbody id="reqTabla">
               {requisitos.map((r, i) => (
-                <tr key={`${periodo}-${i}`}><td>{r.nombre}</td><td><span className={`mc-state-badge mc-state-${statusClass(r.estado)}`}>{r.estado}</span></td><td>{r.area}</td></tr>
+                <tr key={`${periodo}-${i}`}><td>{r.nombre}</td><td>{r.area}</td><td><span className={`mc-state-badge mc-state-${statusClass(r.estado)}`}>{r.estado}</span></td></tr>
               ))}
             </tbody>
           </table>
@@ -175,7 +164,24 @@ export default function SituacionAcademica(){
         <p className="ac-muted" id="reqResumen">
           {`Ciclo ${CICLOS[PERIODOS.findIndex(p => p === periodo)]} | Periodo lectivo ${periodoVisible(periodo)} | ${requisitos.filter(r => ["Verificado", "No aplica"].includes(r.estado)).length} de ${requisitos.length - Number(periodo===PERIODO_MATRICULA)} requisitos previos verificados.`}
         </p>
+        {periodo===PERIODO_MATRICULA && <div className="req-actions">
+          <button className="ac-action secondary" onClick={()=>router.push("/matricula#bienestar")}>Encuesta de Bienestar</button>
+          <button className="ac-action" onClick={()=>router.push("/matricula#proceso")}>Realizar matrícula</button>
+        </div>}
       </article>
+      <aside className="ac-card">
+        <h3>Calendario y seguimiento</h3>
+        <div className="ac-data">
+          <span>Periodo</span><strong>{periodoVisible(periodo)}</strong>
+          {periodo===PERIODO_MATRICULA && <>
+            <span>Inicio regular</span><strong>{calendario.inicio}</strong>
+            <span>Fin regular</span><strong>{calendario.fin}</strong>
+            {calendario.autorizadoExtra && <><span>Fin extemporáneo</span><strong>{calendario.extraFin}</strong></>}
+          </>}
+        </div>
+        <button className="ac-action secondary" onClick={()=>router.push("/matricula#seguimiento")}>Historial de matrículas</button>
+      </aside>
+      </div>
     </section>
     </div>
   );

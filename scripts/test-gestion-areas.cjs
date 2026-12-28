@@ -30,7 +30,7 @@ async function test() {
   const alta = new FormData();
   for (const [k, v] of Object.entries({
     accion: "Registrar ingresante",
-    dni: "10000009",
+    dni: "10000009",nacimiento:"2004-01-02",institucional:"demo@example.invalid",
     nombre: "Estudiante de prueba",
     programa: "Electricidad Industrial",
     referencia: "ACTA-12",
@@ -78,6 +78,8 @@ async function test() {
     documento: { id: "1", nombre: "a.pdf" },
   });
   assert.throws(() => enviar("secretary", "MAT-01", "Confirmar matrícula"));
+  enviar("cash","J","Abrir caja");
+  assert.throws(()=>enviar("cash","J","Abrir caja"));
   assert.throws(() => enviar("cash", "P1", "Acreditar"));
   ctx.est.recibos[0].importe = 120;
   assert.throws(() => enviar("well", "P1", "Acreditar"));
@@ -97,6 +99,68 @@ async function test() {
   enviar("cash", "R", "Ingreso");
   assert.throws(() => enviar("cash", "R", "Ingreso"));
   assert.equal(consultar("cash", ctx).saldo, 132.5);
+  const operar=(accion,campos={},archivo)=>{
+    const form=new FormData();
+    for(const [k,v] of Object.entries({id:"J-1",version:consultar("cash",ctx).version,accion,...campos}))form.set(k,v);
+    registrar("cash",ctx,form,archivo);
+  };
+  assert.throws(()=>operar("Cerrar caja",{importe:"144"}),/Diferencia/);
+  const pdf={nombre:"voucher.pdf",id:"V"};
+  operar("Anular recibo",{id:"Ref R",referencia:"Error"},pdf);
+  assert.equal(consultar("cash",ctx).saldo,120);
+  operar("Corregir recibo",{id:"Ref R",referencia:"R2",fecha:"2026-12-17",importe:"10",concepto:"Nuevo"});
+  assert.equal(consultar("cash",ctx).saldo,130);
+  operar("Anular recibo",{id:"R2",referencia:"Devolución"},pdf);
+  const devolver={id:"R2",referencia:"E2",motivo:"Constancia firmada"};
+  operar("Registrar devolución",devolver);
+  assert.throws(()=>operar("Registrar devolución",devolver));
+  assert.equal(consultar("cash",ctx).saldo,120);
+  operar("Cerrar caja",{importe:"132.50"});
+  assert.throws(()=>enviar("cash","otro","Ingreso"),/jornada/);
+  operar("Abrir caja",{importe:"0"});
+  operar("Ingreso",{importe:"5",concepto:"Prueba",referencia:"R3",fecha:"2026-12-17"});
+  operar("Cerrar caja",{id:"J-2",importe:"5"});
+  const deposito={jornadas:"J-2",importe:"125",fecha:"2026-12-17",operacion:"OP1"};
+  assert.throws(()=>operar("Registrar depósito",deposito),/voucher/);
+  operar("Registrar depósito",deposito,pdf);
+  assert.throws(()=>operar("Registrar depósito",deposito,pdf));
+  operar("Informar diferencia",{referencia:"No figura en extracto"});
+  operar("Conciliar",{referencia:"Banco aclaró la fecha"});
+  assert.equal(consultar("cash",ctx).filas.find(f=>f.id==="J-1").estado,"Conciliada");
+  assert.equal(consultar("cash",ctx).filas.find(f=>f.id==="J-2").estado,"Conciliada");
+  const pagoDevuelto={id:"P1",motivo:"Duplicado",referencia:"EG-D",constancia:"Firma 1"};
+  operar("Abrir caja",{importe:"120"});
+  const confirmado=ctx.est.confirmacion;
+  const movimientoAntes=structuredClone(ctx.libro.movimientos);
+  const reciboAntes=structuredClone(ctx.est.recibos[0]);
+  assert.throws(()=>operar("Devolver pago acreditado",pagoDevuelto,pdf),/autorización institucional verificable/);
+  assert.throws(()=>operar("Devolver pago acreditado",{...pagoDevuelto,autorizacion:"Aut-1"},pdf),/autorización institucional verificable/);
+  assert.deepEqual(ctx.libro.movimientos,movimientoAntes);
+  assert.deepEqual(ctx.est.recibos[0],reciboAntes);
+  assert.equal(ctx.est.confirmacion,confirmado);
+  ctx.libro.jornadas.find(j=>j.id==="J-1").deposito=undefined;
+  operar("Devolver pago acreditado",pagoDevuelto,pdf);
+  assert.equal(ctx.est.confirmacion,confirmado);
+  assert.equal(ctx.est.recibos[0].verificacion,undefined);
+  assert.equal(ctx.est.recibos[0].devolucion.egreso,"EG-D");
+  assert.equal(consultar("cash",ctx).saldo,5);
+  assert.throws(()=>operar("Devolver pago acreditado",{...pagoDevuelto,autorizacion:"Aut-1"},pdf));
+  for(const decision of ["Aprobar","Rechazar"]){
+    const form=new FormData();
+    for(const [k,v] of Object.entries({accion:"Evaluar exoneración",dni:"10000001",ficha:decision,decision,sustento:"Partida",referencia:"Motivo",version:consultar("well",ctx).version}))form.set(k,v);
+    assert.throws(()=>registrar("cash",ctx,form));
+    registrar("well",ctx,form);
+    form.set("version",consultar("well",ctx).version);
+    assert.throws(()=>registrar("well",ctx,form),/decisión/);
+    const fila=consultar("cash",ctx).filas.find(x=>x.id===decision.toUpperCase());
+    assert.match(fila.estado,decision==="Aprobar"?/aprobada/:/pagar/);
+    assert.ok(!fila.detalle.includes("Partida"));
+  }
+  const registro=consultar("secretary",ctx).filas.find(f=>f.vista==="registry");
+  enviar("secretary",registro.id,"Registrar errores");
+  assert.throws(()=>enviar("cash",registro.id,"Anotar confirmación"));
+  enviar("secretary",registro.id,"Anotar confirmación");
+  assert.match(consultar("secretary",ctx).filas.find(f=>f.vista==='registry' && f.id===registro.id).estado,/sin validar/);
   console.log(
     "OK: acceso cruzado, revocación, pago, matrícula, encuesta, acta, duplicados y versiones.",
   );
@@ -165,6 +229,28 @@ function probarIntegracion() {
   assert.equal(caso.area, "Secretaría Académica");
   enviar("secretary", "Aceptar", paso);
   assert.equal(caso.estado, "Aceptado");
+  assert.equal(entorno.libro.pagosTramite, undefined);
+  const nuevo = (id) => {
+    const expediente = { ...caso, id, etapa: 0, estado: "En evaluación", historial: [] };
+    entorno.est.casos.push(expediente);
+    enviar("secretary", "Aceptar", { ...paso, id });
+    return expediente;
+  };
+  const primero = nuevo("EXP-15");
+  const segundo = nuevo("EXP-14");
+  const pago = { ...paso, id: primero.id, monto: "12.35", recibo: "RC-13" };
+  enviar("cash", "Aceptar", pago);
+  assert.equal(entorno.libro.pagosTramite[0].centimos, 1235);
+  assert.match(primero.historial.at(-1).texto, /Pago verificado/);
+  const previo = structuredClone(entorno);
+  assert.throws(() => enviar("cash", "Aceptar", {
+    ...pago, id: segundo.id, recibo: " rc-13 ",
+  }), /ya tiene un pago/);
+  assert.deepEqual(entorno, previo);
+  enviar("cash", "Observar", { id: segundo.id, referencia: "Revisar recibo", plazo: "2099-12-31" });
+  assert.equal(segundo.estado, "Observado");
+  assert.equal(entorno.libro.pagosTramite.length, 1);
+  assert.equal(entorno.libro.movimientos.length, 0);
   const apoyo = {
     ...caso,
     id: "EXP-13",
@@ -173,9 +259,13 @@ function probarIntegracion() {
     tipo: "Apoyo económico",
     estado: "En evaluación",
     historial: [],
-    documentos: [{ id: "D1", nombre: "sustento.pdf" }],
+    documentos: [{ id: "D1", nombre: "sustento.pdf" },{id:"D2",nombre:"dni.pdf"}],
   };
   entorno.est.casos.push(apoyo);
+  const duplicado = { ...caso, id: apoyo.id };
+  entorno.est.casos.push(duplicado);
+  assert.throws(() => enviar("well", "Aceptar", { ...paso, id: apoyo.id }), /ambiguo/);
+  entorno.est.casos.pop();
   const beneficio = {
     id: apoyo.id,
     referencia: "Informe",
@@ -185,9 +275,15 @@ function probarIntegracion() {
   assert.throws(() =>
     enviar("well", "Aceptar", { ...beneficio, porcentaje: "120" }),
   );
-  enviar("well", "Aceptar", beneficio);
+  assert.throws(()=>enviar("well","Aceptar",beneficio));
   const { aplicar } = cargar("lib/demo-registros");
-  for (let paso = 1; paso <= 3; paso++)
+  for (const paso of [1,2]) aplicar(entorno.est,"student",{accion:"matricula",valor:{
+    paso,seleccion:["DA04"],encuestas:{bienestar:["Sí","Sí","Sí"]}
+  }},[],"2026-12-17");
+  assert.throws(()=>enviar("well","Aceptar",{...beneficio,porcentaje:"120"}));
+  enviar("well", "Aceptar", beneficio);
+  assert.match(apoyo.historial.at(-1).texto,/90.00/);
+  for (const [paso, confirmar] of [[3,false],[3,true]])
     aplicar(
       entorno.est,
       "student",
@@ -196,7 +292,8 @@ function probarIntegracion() {
         valor: {
           paso,
           seleccion: ["DA04"],
-          cupon: paso === 3 ? {} : undefined,
+          cupon: confirmar ? {} : undefined,
+          declaracionAceptada: confirmar,
           beneficio: "fut",
           encuestas: { bienestar: ["Sí", "Sí", "Sí"] },
         },
@@ -214,12 +311,24 @@ function probarIntegracion() {
     fecha: "2026-12-17",
     documento: { nombre: "pago.pdf", id: "F1" },
   });
+  enviar("cash","Abrir caja",{importe:"0"});
   enviar("cash", "Acreditar", { id: "R1", referencia: "Caja-1" });
+  const revisar={id:"MAT-01",referencia:"Corregir datos",plazo:"2026-12-18"};
+  assert.throws(()=>enviar("secretary","Observar",{...revisar,plazo:"2026-12-16"}));
+  enviar("secretary","Observar",revisar);
+  assert.throws(()=>enviar("secretary","Confirmar matrícula",revisar));
+  const corregir={accion:"corregirMatricula",texto:"Datos rectificados"};
+  assert.throws(()=>aplicar(entorno.est,"student",corregir,[],"2026-12-19"));
+  aplicar(entorno.est,"student",corregir,[{id:"F2",nombre:"cambio.pdf"}],"2026-12-18");
+  assert.equal(entorno.est.matricula.correcciones.length,1);
+  assert.throws(()=>aplicar(entorno.est,"student",corregir,[],"2026-12-18"));
   enviar("secretary", "Confirmar matrícula", {
     id: "MAT-01",
     referencia: "REG-1",
   });
   assert.equal(entorno.est.confirmacion, "REG-1");
+  assert.equal(consultar("secretary",entorno).filas.find(f=>f.vista==="registry").periodo,"2026-II");
+  assert.equal(consultar("secretary",entorno).filas.find(f=>f.vista==="registry").estado,"Pendiente de acuse de REGISTRA");
   const { construirSeguimiento, inicialGestion } = cargar("lib/demo-gestion");
   const { conRegistros } = cargar("data/demo/escenario");
   const informe = construirSeguimiento([["student:12345678:"+conRegistros,{datos:entorno.est}]],inicialGestion());
@@ -237,6 +346,7 @@ function probarIntegracion() {
   }
   entorno.doc.cierres = {[cargaId]:"2026-12-31"};
   aplicar(entorno.doc,"teacher",{accion:"asistencia",cargaId,fecha:"2026-12-17",marcas},[],"2026-12-17",cursos);
+  aplicar(entorno.doc,"teacher",{accion:"asistencia",cargaId,fecha:"2026-12-16",marcas:{...marcas,[alumnoDemo]:"Ausente"}},[],"2026-12-17",cursos);
   aplicar(entorno.doc,"teacher",{accion:"notas",cargaId,notas,cerrar:true},[],"2026-12-17",cursos);
   const {paraEstudiante} = cargar("lib/demo-enlace");
   const clave = "teacher:87654321:"+conRegistros;
@@ -245,7 +355,26 @@ function probarIntegracion() {
   globalThis.campusCuentas.set(clave,{datos:entorno.doc});
   const resultado = () => paraEstudiante(entorno.est).resultados[0];
   assert.equal(resultado().nota,undefined);
-  assert.equal(resultado().asistencia[0].marca,"Presente");
+  assert.equal(resultado().asistencia.find(a=>a.fecha==="2026-12-17").marca,"Presente");
+  const claveEst="student:12345678:"+conRegistros;
+  const anteriorEst=globalThis.campusCuentas.get(claveEst);
+  globalThis.campusCuentas.set(claveEst,{datos:entorno.est});
+  const {avisosPortal}=cargar("lib/avisos");
+  const {confirmarDecision,pendientes}=cargar("lib/demo-enlace");
+  const falta=resultado().asistencia.find(a=>a.marca==="Ausente");
+  const avisada=()=>avisosPortal(paraEstudiante(entorno.est),"student").some(a=>a.id==="falta:"+falta.id);
+  assert.ok(avisada());
+  const justificar=sesionId=>aplicar(entorno.est,"student",{accion:"solicitud",tipo:"justificacion",sesionId,periodo:"2026-II",asunto:"Justificación",detalle:"Sustento"},[{id:"J1",nombre:"prueba.pdf"}],"2026-12-17",cursos,[resultado()]);
+  assert.throws(()=>justificar("sesion-ajena"),/Falta/);
+  justificar(falta.id);
+  assert.throws(()=>justificar(falta.id),/Falta/);
+  const solicitud=pendientes().find(x=>x.id===entorno.est.casos[0].id);
+  assert.ok(solicitud.motivo.includes("2026-12-16"));
+  confirmarDecision({...solicitud,estado:"Aceptado",decisiones:[{rol:"academic",fecha:"2026-12-17",decision:"aceptar",respuesta:"Sustento válido"}]});
+  assert.equal(resultado().asistencia.find(a=>a.id===falta.id).marca,"Justificado");
+  assert.equal(avisada(),false);
+  if(anteriorEst) globalThis.campusCuentas.set(claveEst,anteriorEst);
+  else globalThis.campusCuentas.delete(claveEst);
   enviar("secretary","Publicar",{id:cargaId,referencia:"ACTA-FINAL"});
   assert.deepEqual(resultado().nota,notas[alumnoDemo]);
   if (cuentaPrevia) globalThis.campusCuentas.set(clave,cuentaPrevia);

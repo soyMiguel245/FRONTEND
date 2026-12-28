@@ -1,0 +1,8 @@
+.scroll {max-width:100%;overflow:auto}
+.grid {width:100%;min-width:650px;border-collapse:separate;border-spacing:6px;table-layout:fixed;font-size:12px}
+.grid thead th {text-align:center;color:var(--mc-ink);padding:7px;background:var(--mc-head);border-radius:5px}
+.grid th:first-child {width:75px}
+.grid tbody th {color:var(--mc-muted);padding:7px 2px;vertical-align:top;font-weight:400}
+.grid td {height:83px;vertical-align:top;border:1px solid #e8e1d4;border-radius:7px;padding:6px;background:#fbfaf6;overflow-wrap:anywhere}
+.grid .filled {background:var(--mc-soft);border-color:#e4d5a5;color:var(--mc-ink)}
+.filled>div+div {margin-top:8px;border-top:1px solid #e4d5a5;padding-top:8px}

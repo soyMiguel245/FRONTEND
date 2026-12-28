@@ -56,3 +56,32 @@
 
 #academicApp #ac-perfil .mc-profile-stack { grid-template-columns: minmax(0, 1fr); }
 #academicApp #ac-perfil :is(.mc-profile-main, .mc-socio-card) { min-width: 0; }
+
+#academicApp #ac-perfil #mcPerfilDatos .mc-profile-columns {
+  display:grid;
+  grid-template-columns:minmax(0,2fr) minmax(0,1fr);
+  gap:16px;
+  margin-top:16px;
+}
+#academicApp #ac-perfil .profile-binding {grid-column:2;grid-row:1/span 2;align-self:start;min-width:0;background:var(--mc-surface);padding:20px;border:1px solid var(--mc-line);border-radius:12px}
+#academicApp #ac-perfil .profile-binding p {margin:10px 0 15px;color:var(--mc-muted)}
+#academicApp #ac-perfil :is(#contrasena,.profile-binding) h2 {font-size:19px;line-height:1.3;font-weight:700;margin-bottom:16px;color:var(--mc-ink)}
+#academicApp #ac-perfil .mc-profile-columns>.mc-profile-subsection .mc-profile-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#academicApp #ac-perfil #mcPerfilDatos .mc-profile-columns>.mc-profile-subsection .mc-profile-fields>div {display:block;border:0;padding:0}
+#academicApp #ac-perfil #mcPerfilDatos .mc-profile-columns>.mc-profile-subsection dd {background:var(--mc-sub);border:1px solid var(--mc-line);padding:10px 12px;border-radius:8px;font-size:14px;font-weight:400;min-height:42px;margin-top:5px}
+#academicApp #ac-perfil #mcPerfilDatos .mc-profile-fields dt {color:var(--mc-ink);font-weight:600}
+#academicApp #ac-perfil #mcPerfilDatos .mc-profile-fields dd {color:var(--mc-body)}
+#academicApp #ac-perfil :is(.mc-profile-sym,.mc-socio-file-icon) {color:var(--mc-primary);background:var(--mc-soft)}
+#academicApp #ac-perfil #contrasena {max-width:750px}
+#academicApp #ac-perfil :is(#acFormClave,#acFormContacto) {display:grid;max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}
+#academicApp #ac-perfil #acFormClave label:first-child,#academicApp #ac-perfil #acFormContacto label:nth-child(3) {grid-column:1/-1}
+#academicApp #ac-perfil #contrasena details {border-top:1px solid var(--mc-line);margin-top:16px;padding-top:16px}
+#academicApp #ac-perfil #contrasena summary {cursor:pointer;color:var(--mc-primary);font-weight:600}
+@media(max-width:900px) {
+  #academicApp #ac-perfil #mcPerfilDatos .mc-profile-columns {grid-template-columns:minmax(0,1fr)}
+  #academicApp #ac-perfil .profile-binding {grid-column:auto;grid-row:auto;order:1}
+}
+@media(max-width:570px) {
+  #academicApp #ac-perfil .mc-profile-columns>.mc-profile-subsection .mc-profile-fields,
+  #academicApp #ac-perfil :is(#acFormClave,#acFormContacto) {grid-template-columns:minmax(0,1fr)}
+}

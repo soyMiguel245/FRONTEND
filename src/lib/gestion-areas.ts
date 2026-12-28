@@ -1,9 +1,13 @@
+import {filasCaja, gestionarCaja, type Jornada} from "./jornadas";
 import { catalogoAreas } from "@/data/demo/catalogo-areas";
 import { carga, periodo } from "@/data/demo/docente";
-import { periodoAplicable } from "@/data/demo/periodo";
+import {restriccionApoyo} from "./tramites";
+import { periodoAplicable, restriccionExtra } from "@/data/demo/periodo";
 import { PERSONAL } from "@/data/demo/estudiante";
 export type PerfilArea = { nombre: string; correo: string; telefono: string };
 type Ingresante = {
+  correo:string;
+  nacimiento:string;
   dni: string;
   nombre: string;
   programa: string;
@@ -16,14 +20,21 @@ import {
   requisitos,
   seleccionValida,
 } from "@/data/demo/periodo";
-import { ENCUESTAS, IMPORTE_MATRICULA } from "@/data/demo/matricula";
+import { ENCUESTAS, IMPORTE_MATRICULA, PERIODO_MATRICULA } from "@/data/demo/matricula";
 import { catalogoTramites } from "@/data/demo/tramites";
 import { permitted, roles } from "@/config/roles";
+
+const tramitesConEntrega = new Set([
+  "Constancia de notas","Certificado de estudios","Certificado modular","Constancia de idiomas",
+  "Constancia de no adeudo","Convalidación","Reserva de matrícula","Licencia de estudios","Reincorporación",
+  "Retiro voluntario","Traslado interno","Traslado externo","Prácticas preprofesionales (EFSRT)","Titulación"
+]);
 
 export type Area = "secretary" | "cash" | "well";
 export type Fila = {
   id: string;
   vista: string;
+  periodo?: string;
   titulo: string;
   detalle: string;
   estado: string;
@@ -31,6 +42,11 @@ export type Fila = {
   archivos?: Adjunto[];
 };
 export type Movimiento = {
+  jornada:string;
+  manual:boolean;
+  origen?:string;
+  reembolso?:{egreso:string;motivo:string;archivo:Adjunto};
+  anulado?:{motivo:string;archivo:Adjunto;correccion?:string;devolucion?:string};
   tipo: "Ingreso" | "Egreso";
   referencia: string;
   concepto: string;
@@ -38,15 +54,20 @@ export type Movimiento = {
   fecha: string;
 };
 export type Libro = {
+  jornadas?:Jornada[];
+  exoneraciones?:{dni:string;ficha:string;motivo:string;sustento:string;fecha:string;usuario:string;aprobada:boolean}[];
+  pagosTramite?: { expediente: string; recibo: string; centimos: number; fecha: string }[];
   version: number;
   movimientos: Movimiento[];
   perfiles?: Partial<Record<Area, PerfilArea>>;
   ingresantes?: Ingresante[];
   revisionHogar?: string;
   registros?: Fila[];
+  acuses?: {registro:string;estado:string;detalle:string}[];
 };
-export type Contexto = { cursos?:typeof carga; est: DatosPortal; doc: DatosPortal; libro: Libro };
+export type Contexto = { usuario?:string; cursos?:typeof carga; est: DatosPortal; doc: DatosPortal; libro: Libro };
 export type Resultado = {
+  identidad?:{nombre:string;documento:string};
   cursos?:{id:string;unidad:string;apertura:string;cierre:string}[];
   resultados?:{alumno:string;unidad:string;final:string;estado:string}[];
   comunicados?:import("./gestion").Comunicado[];
@@ -66,6 +87,7 @@ export function consultar(rol: Area, { est, doc, libro }: Contexto): Resultado {
   const perfil = libro.perfiles?.[rol];
   const version = [est.version, doc.version, libro.version].join("-");
   const m = est.matricula;
+  const observada=m.observacion;
   const pago = est.recibos.find(
     (r) => r.verificacion && r.cupon === m.cupon?.codigo,
   );
@@ -81,10 +103,22 @@ export function consultar(rol: Area, { est, doc, libro }: Contexto): Resultado {
         ...c.historial.map((h) => h.fecha + " · " + h.texto),
       ].join(" · "),
       estado: c.estado,
-      archivos: c.documentos,
+      archivos: c.entrega?[...c.documentos,c.entrega]:c.documentos,
       acciones:
-        c.estado === "En evaluación" ? ["Aceptar", "Observar", "Rechazar"] : [],
+        c.estado === "En evaluación" ? ["Aceptar", "Observar", "Rechazar"] :
+        rol==="secretary" && c.estado==="Aceptado" && !c.entrega && tramitesConEntrega.has(c.tipo) ? ["Entregar PDF"] : [],
     });
+  }
+  for(const e of libro.exoneraciones??[]){
+    filas.push({id:e.ficha,vista:rol==="cash"?"payments":rol==="secretary"?"students":"workflows",
+      titulo:"Exoneración de admisión",estado:e.aprobada?"Exoneración aprobada":"No procede · debe pagar",
+      detalle:[e.dni,e.fecha,...(rol==="well"?[e.motivo,e.sustento,e.usuario]:[])].join(" · "),acciones:[]});
+  }
+  if((rol==="secretary" || rol==="cash") && m.autorizacion){
+    const b=m.autorizacion;
+    filas.push({vista:rol==="cash"?"payments":"enroll",id:b.expediente,titulo:"Beneficio autorizado por Bienestar",
+      detalle:[b.periodo,b.porcentaje+" %","Hasta "+b.vence].join(" · "),
+      estado:b.vence>=fechaLocal() && b.periodo===periodo?"Vigente":"Vencido",acciones:[]});
   }
   if (rol === "secretary") {
     filas.push({
@@ -94,7 +128,7 @@ export function consultar(rol: Area, { est, doc, libro }: Contexto): Resultado {
       detalle:
         "Arquitectura de Plataformas y Servicios de TI · " +
         (m.seleccion.join(", ") || "Sin unidades seleccionadas"),
-      estado: est.confirmacion ? "Matriculado" : "Activo",
+      estado: observada ? (observada.plazo<fechaLocal()?"Anulada por vencimiento":"Observada") : est.confirmacion ? "Matriculado" : "Activo",
       acciones: [],
     });
     for (const x of libro.ingresantes ?? [])
@@ -102,11 +136,24 @@ export function consultar(rol: Area, { est, doc, libro }: Contexto): Resultado {
         id: x.dni,
         vista: "students",
         titulo: x.nombre,
-        detalle: x.programa + " · Acta " + x.referencia,
+        detalle: x.programa + " · "+x.correo+" · Acta " + x.referencia,
         estado: "Registrado",
         acciones: [],
       });
-    filas.push(...(libro.registros ?? []));
+    for(const x of libro.ingresantes??[])filas.push({
+      id:"Ingreso-"+x.dni,periodo:PERIODO_MATRICULA,vista:"registry",titulo:"Ingresantes",
+      detalle:[PERIODO_MATRICULA,x.programa,x.referencia].join(" · "),
+      estado:"Pendiente de acuse de REGISTRA",acciones:[]
+    });
+    filas.push(...(libro.registros ?? []).map(r=>({...r})));
+    for(const fila of filas.filter(f=>f.vista==="registry")){
+      const eventos=libro.acuses?.filter(a=>a.registro===fila.id)??[];
+      for(const evento of eventos){
+        fila.estado=evento.estado;
+        fila.detalle+=" · "+evento.detalle;
+      }
+      fila.acciones=["Registrar recepción","Registrar errores","Anotar confirmación"];
+    }
     for (const a of m.antecedentes ?? [])
       filas.push({
         id: a.periodo,
@@ -123,20 +170,26 @@ export function consultar(rol: Area, { est, doc, libro }: Contexto): Resultado {
     )
       .filter((r) => !r.ok)
       .map((r) => r.nombre);
-    if (!seleccionValida(m.seleccion)) faltan.push("Selección de unidades");
+    if (!seleccionValida(m.seleccion,m)) faltan.push("Selección de unidades");
     if (!pago) faltan.push("Acreditación de Caja");
+    if (pago && m.cupon && pago.importe!==IMPORTE_MATRICULA-descuentoVigente(
+      m.beneficio??"",m.codigoHermano??"",fechaLocal(),periodoAplicable(m)
+    )) faltan.push("Revisar vigencia del beneficio e importe");
+
     filas.push({
       id: "MAT-01",
       vista: "enroll",
       titulo: m.cupon?.codigo ?? "Matrícula",
-      detalle: est.confirmacion || faltan.join(" · ") || m.seleccion.join(", "),
-      estado: est.confirmacion
+      archivos: [...m.documentosIngreso??[],...m.correcciones??[]],
+      detalle: [est.confirmacion, ...faltan, m.oferta?.modalidad,m.motivoAdelanto,m.seleccion.join(", "), ...(m.historial??[]).map(h=>h.fecha+" · "+h.actor+" · "+h.texto)].filter(Boolean).join(" · "),
+      estado: est.confirmacion && !pago && est.recibos.some(r=>r.devolucion)?"Confirmada · revisar devolución":
+        observada ? (observada.plazo<fechaLocal()?"Anulada por vencimiento":"Observada") : est.confirmacion
         ? "Confirmada"
         : faltan.length
           ? "Pendiente"
           : "Conforme",
       acciones:
-        !est.confirmacion && !faltan.length ? ["Confirmar matrícula"] : [],
+        !est.confirmacion && !observada && !faltan.length ? ["Confirmar matrícula","Observar"] : [],
     });
     for (const [id, a] of Object.entries(doc.actas)) {
       if (a.estado === "Borrador") continue;
@@ -243,7 +296,7 @@ export function consultar(rol: Area, { est, doc, libro }: Contexto): Resultado {
           .filter(Boolean)
           .join(" · "),
         archivos: [r.documento],
-        estado: r.verificacion
+        estado: r.devolucion?"Devuelto":r.verificacion
           ? "Verificado"
           : r.observacion
             ? "Observado"
@@ -251,27 +304,36 @@ export function consultar(rol: Area, { est, doc, libro }: Contexto): Resultado {
               ? "En revisión"
               : "Reemplazado",
         acciones:
-          !pago && !r.observacion && r === est.recibos[0]
+          r.verificacion && libro.movimientos.some(x=>x.referencia===r.verificacion && !x.reembolso)
+            ? ["Devolver pago acreditado"]
+            : !pago && !r.observacion && r === est.recibos[0]
             ? ["Acreditar", "Observar"]
             : [],
       });
+    filas.push(...filasCaja(libro));
     let ingresos = 0,
       egresos = 0;
     for (const x of libro.movimientos) {
-      if (x.tipo === "Ingreso") ingresos += x.centimos;
-      else egresos += x.centimos;
+      if (!x.anulado || x.anulado.devolucion) {
+        if (x.tipo === "Ingreso") ingresos += x.centimos;
+        else egresos += x.centimos;
+      }
       filas.push({
         id: x.referencia,
         vista: "movements",
         titulo: x.tipo,
         detalle:
-          x.concepto +
+          [x.jornada,x.reembolso?.motivo,x.reembolso?.egreso,x.origen && "Recibo original "+x.origen,x.anulado?.motivo,x.anulado?.correccion,x.anulado?.devolucion,x.concepto].filter(Boolean).join(" · ") +
           " · " +
           x.fecha +
           " · S/ " +
           (x.centimos / 100).toFixed(2),
-        estado: "Registrado",
-        acciones: [],
+        estado:x.reembolso?"Devuelto":x.anulado?.devolucion?"Devuelto":x.anulado?.correccion?"Corregido":x.anulado?"Anulado":"Registrado",
+        archivos:x.reembolso?[x.reembolso.archivo]:x.anulado?[x.anulado.archivo]:[],
+        acciones:x.manual && libro.jornadas?.some(j=>j.id===x.jornada && j.contado===undefined)
+          ? !x.anulado?["Anular recibo"]:x.tipo==="Ingreso" && !x.anulado.correccion && !x.anulado.devolucion
+            ? ["Corregir recibo","Registrar devolución"]:[]
+          :[],
       });
     }
     return {
@@ -294,7 +356,7 @@ export function consultar(rol: Area, { est, doc, libro }: Contexto): Resultado {
   return { version, filas, perfil };
 }
 
-export function registrar(rol: Area, ctx: Contexto, form: FormData) {
+export function registrar(rol: Area, ctx: Contexto, form: FormData, documento?:Adjunto) {
   const { est, doc, libro } = ctx;
   const actual = consultar(rol, ctx);
   const campo = (k: string) => String(form.get(k) ?? "").trim();
@@ -352,6 +414,10 @@ export function registrar(rol: Area, ctx: Contexto, form: FormData) {
     doc.version++;
     return;
   }
+  if(rol==="cash" && ["Abrir caja","Cerrar caja","Registrar depósito","Informar diferencia","Conciliar"].includes(accion)){
+    if(referencia.length>240)throw Error("Motivo demasiado largo.");
+    return gestionarCaja(libro,form,fecha,ctx.usuario??"Caja",documento);
+  }
   if (!referencia || referencia.length > 240)
     throw Error("Escribe una referencia o motivo válido.");
   if (rol === "secretary" && accion === "Antecedente") {
@@ -377,6 +443,16 @@ export function registrar(rol: Area, ctx: Contexto, form: FormData) {
     est.version++;
     return;
   }
+  if(rol==="well" && accion==="Evaluar exoneración"){
+    const dni=campo("dni"), ficha=campo("ficha").toUpperCase(), sustento=campo("sustento"), decision=campo("decision");
+    if(!/^\d{8}$/.test(dni) || !ficha || ficha.length>80 || !sustento || sustento.length>240 ||
+      !["Aprobar","Rechazar"].includes(decision))throw Error("Revisa DNI, ficha, documentos y decisión.");
+    if(libro.exoneraciones?.some(e=>e.ficha===ficha))throw Error("La ficha ya tiene decisión.");
+    libro.exoneraciones??=[];
+    libro.exoneraciones.unshift({dni,ficha,motivo:referencia,sustento,fecha,usuario:ctx.usuario??"Bienestar",aprobada:decision==="Aprobar"});
+    libro.version++;
+    return;
+  }
   if (rol === "secretary" && accion === "Registrar ingresante") {
     const dni = campo("dni"),
       programa = campo("programa"),
@@ -393,13 +469,23 @@ export function registrar(rol: Area, ctx: Contexto, form: FormData) {
     )
       throw Error("Revisa el nombre y el programa.");
     libro.ingresantes ??= [];
-    libro.ingresantes.push({ dni, programa, nombre, referencia });
+    const correo=campo("institucional").toLowerCase(), nacimiento=campo("nacimiento");
+    if(!fechaValida(nacimiento) || nacimiento>=fecha || correo.length>120 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo) ||
+      libro.ingresantes.some(i=>i.correo===correo))throw Error("Revisa la fecha de nacimiento y el correo institucional único.");
+    libro.ingresantes.push({ dni, programa, nombre, referencia,correo,nacimiento });
     libro.version++;
     return;
   }
   const f = actual.filas.find(
     (x) => x.id === id && x.acciones.includes(accion),
   );
+  if(rol==="cash" && accion==="Anular recibo" && f){
+    const m=libro.movimientos.find(x=>x.referencia===id && x.manual && !x.anulado);
+    if(!m || !documento)throw Error("Adjunta el sustento de la anulación.");
+    m.anulado={archivo:documento,motivo:[referencia,ctx.usuario??"Caja",new Date().toISOString()].join(" · ")};
+    libro.version++;
+    return;
+  }
   function movimiento(tipo: Movimiento["tipo"], centimos: number) {
     if (
       !Number.isSafeInteger(centimos) ||
@@ -409,12 +495,17 @@ export function registrar(rol: Area, ctx: Contexto, form: FormData) {
       )
     )
       throw Error("Importe inválido o referencia duplicada.");
-    const manual = accion !== "Acreditar",
-      concepto = manual ? campo("concepto") : "Matrícula",
+    const manual = !["Acreditar","Registrar devolución","Devolver pago acreditado"].includes(accion),
+      concepto = tipo==="Egreso" && !manual?"Devolución · "+campo("motivo"):manual ? campo("concepto") : "Matrícula",
       dia = manual ? campo("fecha") : fecha;
     if (!concepto || concepto.length > 120 || !fechaValida(dia) || dia > fecha)
       throw Error("Revisa concepto y fecha del movimiento.");
+    const jornada=libro.jornadas?.find(j=>j.contado===undefined);
+    if(!jornada)throw Error("Abre una jornada de caja primero.");
+    if(/^J-\d+$/i.test(referencia))throw Error("Referencia reservada para jornadas.");
     libro.movimientos.unshift({
+      jornada:jornada.id,manual,
+      origen:accion==="Devolver pago acreditado"?est.recibos.find(r=>r.id===id)?.verificacion:["Corregir recibo","Registrar devolución"].includes(accion)?id:undefined,
       tipo,
       centimos,
       referencia,
@@ -422,6 +513,42 @@ export function registrar(rol: Area, ctx: Contexto, form: FormData) {
       concepto,
     });
     libro.version++;
+  }
+  if(rol==="cash" && f?.vista==="payments" && accion==="Devolver pago acreditado"){
+    const r=est.recibos.find(x=>x.id===id);
+    const ingreso=libro.movimientos.find(x=>x.referencia===r?.verificacion && x.tipo==="Ingreso" && !x.manual);
+    const jornada=libro.jornadas?.find(j=>j.id===ingreso?.jornada);
+    const motivo=campo("motivo");
+    if(!r?.verificacion || r.devolucion || !ingreso || ingreso.reembolso || !jornada ||
+      ingreso.centimos!==Math.round(r.importe*100) || est.matricula.cupon?.codigo!==r.cupon ||
+      !documento || !motivo || !campo("constancia") || campo("constancia").length>120)
+      throw Error("Verifica el pago, el motivo, el sustento y la constancia firmada.");
+    if(jornada.deposito)throw Error("Pago depositado: el egreso queda bloqueado porque no hay una autorización institucional verificable.");
+    const recibo=r.verificacion;
+    movimiento("Egreso",ingreso.centimos);
+    ingreso.reembolso={egreso:referencia,archivo:documento,
+      motivo:[motivo,campo("constancia"),fecha,ctx.usuario??"Caja"].join(" · ")};
+    r.devolucion={recibo,egreso:referencia,fecha};
+    delete r.verificacion;
+    r.observacion="Devuelto · "+recibo+" · Egreso "+referencia;
+    (est.matricula.historial??=[]).push({actor:"Caja",fecha,texto:r.observacion+
+      (est.confirmacion?" · Revisar matrícula confirmada en Secretaría":" · Acreditación pendiente")});
+    est.version++;
+    return;
+  }
+  if(rol==="cash" && f && (accion==="Corregir recibo" || accion==="Registrar devolución")){
+    const original=libro.movimientos.find(x=>x.referencia===id);
+    if(!original?.anulado)throw Error("Selecciona un recibo anulado.");
+    if(accion==="Registrar devolución"){
+      if(!campo("motivo"))throw Error("Indica la constancia firmada.");
+      movimiento("Egreso",original.centimos);
+      original.anulado.devolucion=referencia;
+    }else{
+      if(!/^\d{1,9}([.]\d{1,2})?$/.test(campo("importe")))throw Error("Importe inválido.");
+      movimiento("Ingreso",Math.round(Number(campo("importe"))*100));
+      original.anulado.correccion=referencia;
+    }
+    return;
   }
   if (rol === "cash" && (accion === "Ingreso" || accion === "Egreso")) {
     if (!/^\d{1,9}([.]\d{1,2})?$/.test(campo("importe")))
@@ -438,13 +565,23 @@ export function registrar(rol: Area, ctx: Contexto, form: FormData) {
   function anotar(tipo: string) {
     libro.registros ??= [];
     libro.registros.unshift({
-      id: referencia,
+      id: [PERIODO_MATRICULA,tipo,id].join("-"),
       titulo: tipo,
-      detalle: fecha + " · " + id,
-      estado: "Confirmado",
+      detalle: [PERIODO_MATRICULA,fecha,id,referencia].join(" · "),
+      estado: "Pendiente de acuse de REGISTRA",
       acciones: [],
+      periodo: PERIODO_MATRICULA,
       vista: "registry",
     });
+  }
+  if(rol==="secretary" && f.vista==="registry"){
+    const estado=accion==="Registrar errores"?"Errores comunicados":accion==="Registrar recepción"?"Recepción informada":"Confirmación declarada sin validar";
+    const detalle=[fecha,ctx.usuario??"Secretaría",estado,referencia].join(" · ");
+    libro.acuses??=[];
+    if(libro.acuses.some(a=>a.registro===id && a.detalle===detalle))throw Error("Respuesta ya registrada.");
+    libro.acuses.push({registro:id,estado,detalle});
+    libro.version++;
+    return;
   }
   if (f.vista === "socio" && rol === "well") {
     libro.revisionHogar = referencia;
@@ -452,11 +589,24 @@ export function registrar(rol: Area, ctx: Contexto, form: FormData) {
     return;
   }
   if (f.vista === "workflows" && permitted(rol, "case.review")) {
-    const c = est.casos.find((x) => x.id === id)!;
+    const coincidencias = est.casos.filter((x) => x.id === id);
+    if (coincidencias.length !== 1) throw Error("Identificador de expediente ambiguo.");
+    const [c] = coincidencias;
+    if(accion==="Entregar PDF"){
+      if(rol!=="secretary" || !documento || c.estado!=="Aceptado" || c.entrega)
+        throw Error("Revisa el documento y el expediente aceptado.");
+      if(est.casos.some(x=>x.entrega?.referencia.toUpperCase()===referencia.toUpperCase()))
+        throw Error("La referencia documental ya se utilizó.");
+      c.entrega={...documento,referencia,fecha};
+      c.historial.push({...cambio,texto:"Documento disponible en demostración · "+referencia});
+      est.version++;
+      return;
+    }
     if (accion === "Observar") {
       const plazo = campo("plazo");
       if (!fechaValida(plazo) || plazo < fecha)
         throw Error("Indica un plazo vigente.");
+      cambio.texto += " · Subsanar hasta " + plazo;
       c.plazo = plazo;
       c.estado = "Observado";
     } else if (accion === "Rechazar") c.estado = "Rechazado";
@@ -470,9 +620,9 @@ export function registrar(rol: Area, ctx: Contexto, form: FormData) {
         const porcentaje = Number(campo("porcentaje")),
           vence = campo("vence");
         if (
-          est.matricula.cupon ||
+          restriccionApoyo(est.matricula,fecha) ||
           c.periodo !== periodo ||
-          !c.documentos.length ||
+          new Set(c.documentos.map(d=>d.id)).size<2 ||
           !Number.isFinite(porcentaje) ||
           porcentaje <= 0 ||
           porcentaje > 100 ||
@@ -488,22 +638,34 @@ export function registrar(rol: Area, ctx: Contexto, form: FormData) {
           vence,
           expediente: c.id,
         };
-        cambio.texto += " · " + porcentaje + " % hasta " + vence;
+        const rebaja = descuentoVigente("fut", "", fecha, periodoAplicable(est.matricula));
+        cambio.texto += " · " + porcentaje + " % hasta " + vence + " · Total con beneficio S/ " + (IMPORTE_MATRICULA - rebaja).toFixed(2);
       }
-      if (
-        rol === "secretary" &&
-        c.tipo === "Matrícula extemporánea" &&
-        c.periodo === periodo
-      )
-        est.matricula.autorizadoExtra = true;
-      if (rol === "cash") {
+      if(rol==="secretary" && c.tipo==="Matrícula extemporánea"){
+        const aviso=restriccionExtra(est.matricula,fecha);
+        if(aviso || c.periodo!==periodo || !c.documentos.length)throw Error(aviso||"Revisa periodo y sustento de matrícula extemporánea.");
+        est.matricula.autorizadoExtra=true;
+        cambio.texto+=" · Autorizada hasta "+periodoAplicable(est.matricula).extraFin;
+      }
+      if (rol === "cash" && c.tipo !== "Consulta de pagos") {
         if (
           !/^\d{1,9}([.]\d{1,2})?$/.test(campo("monto")) ||
           !campo("recibo") ||
           campo("recibo").length > 80
         )
           throw Error("Indica referencia e importe de verificación.");
-        cambio.texto += " · " + campo("recibo") + " · S/ " + campo("monto");
+        const recibo = campo("recibo");
+        const centimos = Math.round(Number(campo("monto")) * 100);
+        // Verificar un recibo no implica un segundo ingreso de efectivo.
+        if (centimos > 0) {
+          const pagos = libro.pagosTramite ?? [];
+          if (pagos.some(p => p.recibo.toUpperCase() === recibo.toUpperCase() || p.expediente === id))
+            throw Error("El recibo o el expediente ya tiene un pago verificado.");
+          libro.pagosTramite = [...pagos, { expediente: id, recibo, centimos, fecha }];
+          libro.version++;
+          cambio.texto += " · Pago verificado";
+        }
+        cambio.texto += " · " + recibo + " · S/ " + (centimos / 100).toFixed(2);
       }
       const siguiente = ruta[etapa + 1];
       if (siguiente) {
@@ -547,13 +709,23 @@ export function registrar(rol: Area, ctx: Contexto, form: FormData) {
         m.cupon.importe !== r.importe ||
         est.recibos
           .slice(1)
-          .some((x) => x.operacion === r.operacion && !x.observacion)
+          .some((x) => x.operacion.trim() === r.operacion.trim() && !x.observacion)
       )
         throw Error("Revisa cupón, importe, duplicados y beneficio.");
       movimiento("Ingreso", Math.round(r.importe * 100));
       r.verificacion = referencia;
     }
   } else if (f.vista === "enroll" && permitted(rol, "enroll.confirm")) {
+    const m=est.matricula;
+    if(accion==="Observar"){
+      const plazo=campo("plazo");
+      if(!fechaValida(plazo)||plazo<fecha||!referencia)throw Error("Indica el motivo y un plazo vigente.");
+      m.observacion={plazo,motivo:referencia};
+      (m.historial??=[]).push({...cambio,texto:cambio.texto+" · hasta "+plazo});
+      est.version++;
+      return;
+    }
+    (m.historial??=[]).push(cambio);
     anotar("Matrícula");
     est.confirmacion = referencia;
   } else if (f.vista === "surveys" && permitted(rol, "survey.review"))

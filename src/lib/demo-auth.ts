@@ -2,7 +2,7 @@
 import { createHash, randomBytes, randomInt, scryptSync, timingSafeEqual } from "node:crypto";
 
 export type Role = import("@/config/roles").ActiveRole;
-type Session = { username: string; role: Role; expires: number };
+type Session = { pendingEmail?: { email:string; digest:string; expires:number; attempts:number }; username: string; role: Role; expires: number };
 type User = { role: Role; username: string; birthDate: string; email: string; salt: string; passwordHash: string };
 type Lock = { failed: number; until: number };
 type Challenge = { answer: number; until: number };
@@ -91,6 +91,16 @@ function userByName(name: string) {
 export function accountActive(username: string) {
   return !disabled.has(username.trim());
 }
+export function manageAccess(id:string,action:"desbloquear"|"revocar"){
+  if(!userByName(id))return false;
+  if(action==="desbloquear") store.locks.delete(id);
+  else {
+    for(const [key,session] of store.sessions) if(session.username===id)store.sessions.delete(key);
+    for(const [key,r] of store.recoveries) if(r.username===id)store.recoveries.delete(key);
+  }
+  return true;
+}
+
 /** Activa o desactiva una cuenta del adaptador demo y revoca sus sesiones. */
 export function setAccountActive(username: string, active: boolean) {
   const name = username.trim();
@@ -98,7 +108,7 @@ export function setAccountActive(username: string, active: boolean) {
   if (active) disabled.delete(name);
   else {
     disabled.add(name);
-    for (const [key, session] of store.sessions) if (session.username === name) store.sessions.delete(key);
+    manageAccess(name,"revocar");
   }
   return true;
 }
@@ -172,7 +182,7 @@ export function logout(session?: string) {
 export const passwordPolicy = (value: string) =>
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%&*?._-])[A-Za-z\d!@#$%&*?._-]{8,15}$/.test(value);
 
-async function deliverCode(email: string, code: string): Promise<{ devCode?: string }> {
+async function deliverCode(email: string, code: string): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY;
   const sender = process.env.MAIL_FROM;
   if (apiKey && sender && email) {
@@ -183,11 +193,44 @@ async function deliverCode(email: string, code: string): Promise<{ devCode?: str
       cache: "no-store",
     });
     if (!result.ok) throw new Error("El servicio de correo no pudo enviar el código.");
-    return {};
+    return;
   }
-  if (process.env.NODE_ENV === "development") return { devCode: code };
   throw new Error("El correo institucional todavía no está configurado.");
 }
+
+export async function recoveryEmail(token:string|undefined, action:string, email:string, current:string, code:string) {
+  const session=sessionUser(token);
+  const user=session && store.users.get(session.username);
+  if(!session || !user) return {ok:false,status:401,error:"Sesión vencida."};
+  if(action==="email-status") return {ok:true,email:user.email};
+  if(action==="email-confirm"){
+    const pending=session.pendingEmail;
+    if(!pending || Date.now()>=pending.expires || pending.attempts>=5)
+      return {ok:false,status:400,error:"Solicita otro código."};
+    pending.attempts++;
+    if(!safeEqual(pending.digest,hash(pending.email+code)))
+      return {ok:false,status:400,error:"Código incorrecto."};
+    user.email=pending.email;
+    delete session.pendingEmail;
+    for(const [key,r] of store.recoveries) if(r.username===user.username) store.recoveries.delete(key);
+    for(const [key,r] of store.sessions) if(r.username===user.username && r!==session) store.sessions.delete(key);
+    return {ok:true,email:user.email};
+  }
+  if(!/^\S+@\S+\.\S+$/.test(email)||email.length>150) return {ok:false,status:400,error:"Revisa el correo."};
+  const now=Date.now(), history=requestHistory(user.username);
+  if(history.length>=3 || now-(history.at(-1)??0)<60000)
+    return {ok:false,status:429,error:"Espera un minuto entre solicitudes. Máximo tres por hora."};
+  history.push(now);
+  if(!safeEqual(user.passwordHash,encryptPassword(current,user.salt)))
+    return {ok:false,status:403,error:"Contraseña actual incorrecta."};
+  const otp=generateCode();
+  try { await deliverCode(email,otp); }
+  catch {return {ok:false,status:503,error:"No se pudo enviar el código. Revisa la configuración de correo."};}
+  session.pendingEmail={email,digest:hash(email+otp),expires:now+600000,attempts:0};
+  return {ok:true};
+}
+
+const sendingRecovery = new Set<string>();
 function requestHistory(username: string) {
   const history = (store.requests.get(username) ?? []).filter(t => t > Date.now() - 3_600_000);
   store.requests.set(username, history);
@@ -196,31 +239,40 @@ function requestHistory(username: string) {
 function generateCode() { return String(randomInt(0, 1_000_000)).padStart(6, "0"); }
 export async function startRecovery(username: string, birthDate: string) {
   const user = userByName(username);
-  if (!user || user.birthDate !== birthDate) return { ok: false as const, status: 404, error: "Usuario no encontrado o datos no coincidentes." };
+  if (!user || !accountActive(user.username) || user.birthDate !== birthDate) return { ok: false as const, status: 404, error: "Usuario no encontrado o datos no coincidentes." };
   const history = requestHistory(user.username);
   if (history.length >= 3) return { ok: false as const, status: 429, error: "Se alcanzó el límite de 3 solicitudes por hora.", retryAfter: Math.ceil((history[0] + 3_600_000 - Date.now()) / 1000) };
   const last = history[history.length - 1];
   if (last && Date.now() - last < 60_000) return { ok: false as const, status: 429, error: "Debes esperar antes de solicitar otro código.", retryAfter: Math.ceil((last + 60_000 - Date.now()) / 1000) };
+  const address=user.email;
   const code = generateCode(), now = Date.now(), id = randomBytes(24).toString("hex");
+  if (sendingRecovery.has(user.username)) return {ok:false as const,status:429,error:"Ya hay un envío en curso."};
+  sendingRecovery.add(user.username);
   try {
-    const mail = await deliverCode(user.email, code);
+    await deliverCode(address, code);
+    if(!accountActive(user.username)||user.email!==address)return {ok:false as const,status:409,error:"Los datos de acceso cambiaron."};
     for (const [key, value] of store.recoveries) if (value.username === user.username) store.recoveries.delete(key);
     history.push(now);
     store.recoveries.set(id, { id, username: user.username, codeHash: hash(id + code), expiresAt: now + 600_000, lastSent: now, failedCode: 0 });
-    return { ok: true as const, id, expiresAt: now + 600_000, nextSendAt: now + 60_000, requestsUsed: history.length, limitResetAt: history[0] + 3_600_000, ...mail };
-  } catch (e) { return { ok: false as const, status: 503, error: e instanceof Error ? e.message : "Error enviando correo." }; }
+    return { ok: true as const, id, expiresAt: now + 600_000, nextSendAt: now + 60_000, requestsUsed: history.length, limitResetAt: history[0] + 3_600_000 };
+  } catch { return { ok: false as const, status: 503, error: "No se pudo enviar el código. Verifica el correo de recuperación y el servicio de envío." }; } finally {
+    sendingRecovery.delete(user.username);
+  }
 }
 export async function resendRecovery(id: string) {
   const recovery = store.recoveries.get(id);
-  if (!recovery) return { ok: false as const, status: 404, error: "No existe una solicitud activa." };
+  if (!recovery || recovery.verifiedTokenHash) return { ok: false as const, status: 404, error: "No existe una solicitud activa." };
   const user = userByName(recovery.username);
   if (!user) return { ok: false as const, status: 404, error: "Usuario no encontrado." };
   const history = requestHistory(user.username), now = Date.now();
   if (history.length >= 3) return { ok: false as const, status: 429, error: "Se alcanzó el límite de 3 solicitudes por hora.", retryAfter: Math.ceil((history[0] + 3_600_000 - now) / 1000) };
   if (now - recovery.lastSent < 60_000) return { ok: false as const, status: 429, error: "Debes esperar antes de reenviar el código.", retryAfter: Math.ceil((recovery.lastSent + 60_000 - now) / 1000) };
   const code = generateCode();
+  if (sendingRecovery.has(user.username)) return {ok:false as const,status:429,error:"Ya hay un envío en curso."};
+  sendingRecovery.add(user.username);
   try {
-    const mail = await deliverCode(user.email, code);
+    await deliverCode(user.email, code);
+    if(store.recoveries.get(id)!==recovery || recovery.verifiedTokenHash)return {ok:false as const,status:409,error:"La solicitud ya no está activa."};
     history.push(now);
     recovery.codeHash = hash(id + code);
     recovery.expiresAt = now + 600_000;
@@ -228,13 +280,15 @@ export async function resendRecovery(id: string) {
     recovery.failedCode = 0;
     recovery.verifiedTokenHash = undefined;
     recovery.verifiedUntil = undefined;
-    return { ok: true as const, id, expiresAt: recovery.expiresAt, nextSendAt: now + 60_000, requestsUsed: history.length, limitResetAt: history[0] + 3_600_000, ...mail };
-  } catch (e) { return { ok: false as const, status: 503, error: e instanceof Error ? e.message : "Error enviando correo." }; }
+    return { ok: true as const, id, expiresAt: recovery.expiresAt, nextSendAt: now + 60_000, requestsUsed: history.length, limitResetAt: history[0] + 3_600_000 };
+  } catch { return { ok: false as const, status: 503, error: "No se pudo enviar el código. Verifica el correo de recuperación y el servicio de envío." }; } finally {
+    sendingRecovery.delete(user.username);
+  }
 }
 export function verifyRecovery(id: string, code: string) {
   const recovery = store.recoveries.get(id);
   if (!recovery) return { ok: false as const, status: 404, error: "Solicitud inexistente o vencida." };
-  if (Date.now() > recovery.expiresAt) return { ok: false as const, status: 410, error: "El código venció. Solicita uno nuevo." };
+  if (Date.now() >= recovery.expiresAt) return { ok: false as const, status: 410, error: "El código venció. Solicita uno nuevo." };
   if (recovery.failedCode >= 5) return { ok: false as const, status: 429, error: "Demasiados intentos de verificación." };
   if (!/^\d{6}$/.test(code) || !safeEqual(recovery.codeHash, hash(id + code))) {
     recovery.failedCode++;
@@ -248,7 +302,7 @@ export function verifyRecovery(id: string, code: string) {
 }
 export function resetPassword(id: string, token: string, nextPassword: string, confirm: string) {
   const rec = store.recoveries.get(id);
-  if (!rec || !rec.verifiedTokenHash || !rec.verifiedUntil || rec.verifiedUntil < Date.now() || !safeEqual(rec.verifiedTokenHash, hash(token))) {
+  if (!rec || !rec.verifiedTokenHash || !rec.verifiedUntil || rec.verifiedUntil <= Date.now() || !safeEqual(rec.verifiedTokenHash, hash(token))) {
     return { ok: false as const, status: 403, error: "La verificación no es válida o venció." };
   }
   if (!passwordPolicy(nextPassword)) return { ok: false as const, status: 400, error: "La contraseña debe tener de 8 a 15 caracteres, mayúscula, minúscula, número y símbolo." };

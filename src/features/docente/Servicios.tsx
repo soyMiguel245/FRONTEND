@@ -1,4 +1,5 @@
 import {PortalDialog} from "@/components/layout/PortalDialog";
+import HorarioSemanal from "@/components/HorarioSemanal";
 import {conRegistros} from "@/data/demo/escenario";
 import type {ReactNode} from "react";
 import { descargarDocumento } from "@/lib/documentos";
@@ -9,6 +10,7 @@ import { useState } from "react";
 import { Card, Table } from "@/components/layout/Integrated";
 import ChangePassword from "@/components/auth/ChangePassword";
 import { carga, docente, periodo } from "@/data/demo/docente";
+import {DOCENTE_DEMO} from "@/data/demo/gestion";
 
 export function Horario() {
   const {datos:{franjas,observaciones:obs,programacion},guardar}=useAcademico();
@@ -19,8 +21,8 @@ export function Horario() {
     ...horarios.map(h => ({...h, hora:h.inicio+" – "+h.fin, aula:h.ambiente})),
   ];
   return <>
-    <div className="mi-print"><Card title="Mi horario publicado">
-      <Table head={["Día","Hora","Unidad didáctica","Ambiente"]} rows={publicados.map(c=>[c.dia,c.hora,c.unidad,c.aula])}/>
+    <div className="mi-print"><Card title="Horario semanal">
+      <HorarioSemanal clases={publicados}/>
       <div className="mi-actions"><button className="mi-btn secondary" onClick={()=>descargarDocumento("Horario docente "+periodo,publicados.map(c=>[c.dia,c.hora,c.unidad,c.aula].join(" · ")))}>Descargar horario PDF</button></div>
     </Card></div>
     <Card title="Disponibilidad horaria">
@@ -76,13 +78,18 @@ function Observacion() {
 
 export function Recursos({curso,children}:{curso:Unidad;children:ReactNode}) {
   const {datos,guardar}=useAcademico();
+  const nombreDocente=datos.identidad?.nombre??docente;
   const items=datos.recursos.filter(r=>r.cargaId===curso.id);
   const [error,setError] = useState("");
-  return <><Card title="Información curricular">
+  return <><div className="doc-columns"><Card title="Información curricular">
     {children}
-    <p>Unidad didáctica: {curso.unidad}</p>
+    <dl className="mi-period">
+      <div><dt>Programa</dt><dd>{curso.programa}</dd></div>
+      <div><dt>Ciclo</dt><dd>{curso.ciclo}</dd></div>
+      <div><dt>Horas</dt><dd>{curso.teoria+curso.practica}</dd></div>
+    </dl>
     <p>Consulta la oferta académica del periodo y los recursos institucionales autorizados.</p>
-    <button className="mi-btn secondary" onClick={()=>descargarDocumento("Ficha de unidad didáctica",[curso.unidad,curso.programa,periodo,"Ciclo "+curso.ciclo,docente,curso.teoria+" horas teóricas · "+curso.practica+" horas prácticas"])}>Ficha de unidad PDF</button>
+    <button className="mi-btn secondary" onClick={()=>descargarDocumento("Ficha de unidad didáctica",[curso.unidad,curso.programa,periodo,"Ciclo "+curso.ciclo,nombreDocente,curso.teoria+" horas teóricas · "+curso.practica+" horas prácticas"])}>Ficha de unidad PDF</button>
   </Card>
   <Card title="Aula virtual y carpeta técnico-pedagógica">
     {!items.length && <div className="mi-empty">No hay recursos académicos disponibles.</div>}
@@ -101,15 +108,16 @@ export function Recursos({curso,children}:{curso:Unidad;children:ReactNode}) {
     </form>
     </PortalDialog>
     {items.length>0 && <Table head={["Título","Archivo","Acción"]} rows={items.map(x=>[x.titulo,<Archivo key={x.documento.id} doc={x.documento}/>,<button key="remove" className="mi-btn danger" onClick={()=>guardar({accion:"quitarMaterial",id:x.documento.id})}>Retirar</button>])}/>}
-  </Card><Aula/></>;
+  </Card></div><Aula/></>;
 }
 
 export function Perfil({username}:{username:string}) {
   const {datos,guardar}=useAcademico();
+  const nombreDocente=datos.identidad?.nombre??docente;
   const [mensaje,setMensaje]=useState("");
   return <>
-    <Card title="Identificación y vínculo institucional">
-      <Table head={["Campo","Información"]} rows={[["DNI",username],["Nombres y apellidos",docente],["Condición laboral","Sin registro"],["Especialidad","Tecnologías de la información"],["Formación académica","Sin registro"]]}/>
+    <div className="doc-columns"><Card title="Identificación y vínculo institucional">
+      <Table head={["Campo","Información"]} rows={[["DNI",username],["Nombres y apellidos",nombreDocente],["Condición laboral","Sin registro"],["Especialidad",username===DOCENTE_DEMO.id?DOCENTE_DEMO.especialidad:"Sin registro"],["Formación académica","Sin registro"]]}/>
       <div className="mi-actions"><PortalDialog label="Solicitar rectificación"><Documentacion docente tipoInicial="Rectificación de datos"/></PortalDialog></div>
     </Card>
     <Card title="Datos de contacto">
@@ -119,11 +127,12 @@ export function Perfil({username}:{username:string}) {
         <div className="mi-actions"><button className="mi-btn">Guardar cambios</button><span role="status">{mensaje}</span></div>
       </form>
     </Card>
+    </div><div className="doc-columns">
     <Card title="Expediente docente">
       <Table head={["Documento","Estado"]} rows={datos.casos.flatMap(c=>c.documentos.map(d=>[<Archivo key={d.id} doc={d}/>,c.estado]))}/>
       <PortalDialog label="Solicitar actualización documental"><Documentacion docente tipoInicial="Actualización documental"/></PortalDialog>
     </Card>
     <Card title="Seguridad"><PortalDialog label="Cambiar contraseña"><ChangePassword/></PortalDialog></Card>
-    <Card title="Revisión del expediente"><Table head={["Solicitud","Estado"]} rows={datos.casos.map(c=>[c.tipo,c.estado])}/></Card>
+    </div><Card title="Revisión del expediente"><Table head={["Solicitud","Estado"]} rows={datos.casos.map(c=>[c.tipo,c.estado])}/></Card>
   </>;
 }

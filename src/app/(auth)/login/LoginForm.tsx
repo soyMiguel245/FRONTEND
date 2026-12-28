@@ -78,7 +78,8 @@ export default function LoginForm() {
 
     const message = String(result.error ?? "No se pudo iniciar sesión.");
 
-    setToast(message);
+    setToast(result.remaining === undefined ? message :
+      `${message} ${result.remaining === 1 ? "Queda 1 intento" : `Quedan ${result.remaining} intentos`} antes del bloqueo.`);
 
     if (result.retryAfter && message.includes("bloqueado")) {
       const until = Date.now() + Number(result.retryAfter) * 1000;
@@ -152,7 +153,7 @@ export default function LoginForm() {
           )}
 
           <div className={styles.linkRow}>
-            <Link href="/recuperar-contrasena">ⓘ ¿Olvidaste tu contraseña?</Link>
+            <Link href="/recuperar-contrasena">¿Olvidaste tu contraseña?</Link>
           </div>
 
           {lockSeconds > 0 ? (
@@ -162,7 +163,7 @@ export default function LoginForm() {
           ) : (
             <button type="submit" className={styles.primaryButton}
               disabled={busy || (showCaptcha && !challenge)}>
-              {busy ? "Validando…" : <>Iniciar sesión <span aria-hidden="true">→</span></>}
+              {busy ? "Validando…" : "Iniciar sesión"}
             </button>
           )}
         </form>
@@ -172,6 +173,9 @@ export default function LoginForm() {
             <details><summary>Ficha de admisión</summary>La convocatoria está pendiente de integración.</details>}
         </div>
       </div>
+      {process.env.NODE_ENV === "development" && <div className={styles.designPreview}>
+        <Link href="/demo-diseno" target="_blank" rel="noopener noreferrer">Ver prototipo de diseño (demo)</Link>
+      </div>}
       <Toast message={toast} onClose={() => setToast("")}/>
     </AuthFrame>
   );

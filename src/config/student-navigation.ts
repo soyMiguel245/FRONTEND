@@ -5,12 +5,13 @@ export const RUTAS: Record<string, string> = {
   tramites: "/tramites", perfil: "/perfil",
 };
 export const ANCLAS: Record<string, string[]> = {
+  inicio:["","servicios","comunicados"],
   situacion:["informacion","requisitos"],
   tramites:["nuevo","historial"],
   matricula:["proceso","pagos","bienestar","seguimiento"],
   oferta:["unidades","horarios"],
   plan:["itinerario","unidades"],
-  notas:["boleta","historial"],
+  notas:["boleta","historial","asistencia"],
   perfil:["datos","contrasena"],
 };
 export const BUSQUEDA = [
@@ -21,11 +22,12 @@ export const BUSQUEDA = [
 ];
 
 export const SUBMENUS: Record<string, string[]> = {
+  inicio:["Inicio","Servicios institucionales","Comunicados académicos"],
   situacion: ["Información académica", "Estado de requisitos"],
   matricula: ["Realizar matrícula", "Consulta de pagos", "Encuesta de Bienestar", "Historial de matrículas"],
   oferta: ["Buscar unidades didácticas", "Horarios y docentes"],
   plan: ["Plan de estudios", "Cursos"],
-  notas: ["Boleta de notas", "Historial académico"],
+  notas: ["Boleta de notas", "Historial académico","Asistencia y alertas"],
   tramites: ["Nuevo trámite", "Historial de trámites"],
   perfil: ["Datos personales y socioeconómicos", "Cambiar contraseña"],
 };
@@ -45,24 +47,25 @@ export const GRUPOS = [
 ] as const;
 export function opciones(grupo:string) {
   const items=SUBMENUS[grupo].map((label,sub)=>({label,sub,key:grupo}));
-  if(grupo==="plan") items.push({key:"oferta",sub:1,label:"Horarios y docentes"});
+  if(grupo==="plan") items.push({key:"oferta",sub:0,label:"Buscar unidades didácticas"},{key:"oferta",sub:1,label:"Horarios y docentes"});
   return items;
 }
 
 export const DESCRIPCIONES: Record<string, string> = {
-  "Información académica": "Consulta tu información y situación académica registrada.",
-  "Estado de requisitos": "Revisa las condiciones académicas y administrativas para matricularte.",
+  "Información académica": "Consulta tu trayectoria académica, créditos y unidades didácticas por periodo.",
+  "Estado de requisitos": "Verifica las condiciones para realizar tu matrícula.",
   "Realizar matrícula": "Selecciona tus cursos, revisa los créditos y presenta tu solicitud de matrícula.",
-  "Consulta de pagos": "Consulta la información de pagos vinculada al proceso de matrícula.",
+  "Consulta de pagos": "Consulta las obligaciones y los pagos presenciales registrados.",
   "Encuesta de Bienestar": "Revisa la encuesta institucional de Bienestar Estudiantil.",
-  "Historial de matrículas": "Consulta el historial de tus matrículas.",
+  "Historial de matrículas": "Consulta tus fichas de matrícula y su registro oficial.",
   "Plan de estudios": "Consulta la estructura curricular del plan de estudios por ciclos.",
   "Cursos": "Consulta la condición de cada curso.",
   "Horarios y docentes": "Consulta el horario general y los horarios de ciclos anteriores.",
+  "Asistencia y alertas":"Consulta tus sesiones, faltas y justificaciones por unidad didáctica.",
   "Boleta de notas": "Consulta las boletas de los ciclos culminados.",
   "Historial académico": "Revisa tu historial de periodos académicos.",
   "Nuevo trámite": "Completa el FUT o una solicitud académica en un único formulario.",
-  "Historial de trámites": "Consulta los trámites registrados de los ciclos I al IV.",
+  "Historial de trámites": "Consulta el seguimiento de las solicitudes registradas.",
   "Datos personales y socioeconómicos": "Consulta tu información personal, académica, de contacto y socioeconómica.",
   "Cambiar contraseña": "Gestiona el cambio de contraseña de tu cuenta."
 };

@@ -20,10 +20,10 @@ export default function RecoveryForm() {
     const result = await authApi({ action: "recovery-start", username, birthDate });
     setBusy(false);
     if (!result.ok) { setToast(String(result.error ?? "No se pudo enviar el código.")); return; }
-    saveDraft({ requestId: String(result.id), expiresAt: Number(result.expiresAt), nextSendAt: Number(result.nextSendAt), requestsUsed: Number(result.requestsUsed), limitResetAt: Number(result.limitResetAt), devCode: typeof result.devCode === "string" ? result.devCode : undefined });
+    saveDraft({ requestId: String(result.id), expiresAt: Number(result.expiresAt), nextSendAt: Number(result.nextSendAt), requestsUsed: Number(result.requestsUsed), limitResetAt: Number(result.limitResetAt)});
     router.push("/verificar-identidad");
   }
-  return <><div className={styles.card}><h2 className={styles.cardTitle}>Recuperar contraseña</h2><p className={styles.cardSubtitle}>Ingresa tu usuario y fecha de nacimiento para recuperar tu cuenta institucional.</p>
+  return <><div className={styles.card}>
     <form onSubmit={submit} noValidate>
       <label className={styles.label} htmlFor="recovery-user">Usuario</label>
       <div className={styles.field}><UserIcon className={styles.fieldIcon}/><input id="recovery-user" aria-invalid={submitted && !username.trim()} className={styles.input} placeholder="Ingrese su usuario" value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" /></div>

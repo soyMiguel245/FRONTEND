@@ -1,49 +1,65 @@
 "use client";
-import {conRegistros} from "@/data/demo/escenario";
-import {requisitos} from "@/data/demo/periodo";
+import {conRegistros,periodoVisible} from "@/data/demo/escenario";
+import {periodoAplicable,requisitos} from "@/data/demo/periodo";
 import {fechaLocal} from "@/lib/academico";
+import {useContext} from "react";
+import {PortalPanelTitle} from "@/components/layout/PortalSectionIntro";
 import { Aula, Avisos } from "@/components/Procesos";
 import { useRouter } from "next/navigation";
 import { ANCLAS, RUTAS } from "@/config/student-navigation";
 import { useMatriculaDemo } from "@/lib/use-matricula-demo";
+import {useAcademico} from "@/components/layout/AcademicProvider";
+import {PERIODO_MATRICULA} from "@/data/demo/matricula";
 export default function Inicio(){
   const [matricula] = useMatriculaDemo();
+  const {datos}=useAcademico();
   const router=useRouter();
+  const nombreEstudiante=datos.identidad?.nombre.trim()||"Estudiante";
+  const primerNombre=nombreEstudiante.split(/\s+/)[0];
+  const recibo=matricula.cupon?datos.recibos.find(item=>item.cupon===matricula.cupon?.codigo):undefined;
+  const estadoMatricula=recibo?.devolucion
+    ? datos.confirmacion?"Pago devuelto; matrícula confirmada":"Pago devuelto"
+    : datos.confirmacion?"Confirmada por Secretaría"
+      : recibo?.observacion?"Comprobante observado"
+        : recibo?.verificacion?"Pago acreditado; pendiente de Secretaría"
+          : recibo?"Comprobante en revisión"
+            : matricula.cupon?"Pendiente de pago":"Sin solicitud de matrícula";
   function go(g:string,i:number){ const url=RUTAS[g];if(url)router.push(url+((ANCLAS[g]??[])[i] ? "#"+(ANCLAS[g]??[])[i]:""), { scroll: false });}
+  const panel=useContext(PortalPanelTitle);
+  if(panel==="Servicios institucionales")return <section className="ac-section" id="servicios">
+    <h1 className="ac-heading">{panel}</h1>
+    <div className="student-services">
+      <Aula/>
+      <article className="ac-card">
+        <h3>Correo institucional</h3>
+        <p>{datos.identidad?.informacionPersonal?.find(([campo])=>campo.toLowerCase().includes("correo institucional"))?.[1]||"Sin correo institucional registrado"}</p>
+        <a className="ac-action secondary" href="https://iestppampastayacaja.edu.pe/" target="_blank" rel="noopener noreferrer">Consultar servicios institucionales ↗</a>
+      </article>
+    </div>
+  </section>;
+  if(panel==="Comunicados académicos")return <section className="ac-section" id="comunicados">
+    <h1 className="ac-heading">Comunicados académicos</h1>
+    <Avisos rol="student"/>
+  </section>;
+  const periodo=periodoAplicable(matricula);
+  const controles=requisitos(fechaLocal(),!!matricula.encuestas.bienestar,periodo);
+  const ficha=Object.fromEntries(datos.identidad?.informacionAcademica??[]);
+  const iniciales=nombreEstudiante.split(/\s+/).slice(0,2).map(n=>n[0]).join("");
   return (
     <section className="ac-section" id="ac-inicio">
-      <div className="mc-greeting">
+      <header className="home-title">
         <div>
-          <h1>
-            <svg aria-hidden="true" className="mc-welcome-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24">
-              <path d="m2 10 10-6 10 6-10 6-10-6Z">
-              </path>
-              <path d="M6 12.5V17c3.4 2.6 8.6 2.6 12 0v-4.5">
-              </path>
-              <path d="M22 10v6">
-              </path>
-            </svg>
-            <span>
-              {"¡Hola, VALERIA!"}
-            </span>
-          </h1>
-          <p>
-            {"Consulta tu información académica y gestiona tu matrícula en MiCAMPUS."}
-          </p>
+          <h1>¡Hola, {primerNombre.toUpperCase()}!</h1>
+          <p>Consulta tu información académica y gestiona tus trámites.</p>
         </div>
-      </div>
-      <div className="mc-dash">
-        <div className="mc-section-title">
-          <h2>
-            {"Accesos rápidos"}
-          </h2>
-          <p>
-            {"Todo lo que necesitas, a un clic de distancia."}
-          </p>
-        </div>
-        <div className="mc-fast-grid">
-          <button className="mc-fast" data-mc-go="situacion:0" onClick={() => go("situacion", 0)}>
-            <span aria-hidden="true" className="mc-fast-icon">
+        <span>{periodoVisible(PERIODO_MATRICULA)}</span>
+      </header>
+      <div className="home-grid">
+        <article>
+          <h2>Accesos rápidos</h2>
+          <div className="home-links">
+          <button className="home-tile" data-mc-go="situacion:0" onClick={() => go("situacion", 0)}>
+            <span aria-hidden="true" className="home-icon">
               <svg fill="none" height="25" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="25">
                 <path d="M8 3h9l4 4v14H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z">
                 </path>
@@ -56,15 +72,12 @@ export default function Inicio(){
                 {"Información académica"}
               </strong>
               <small>
-                {"Datos y situación del estudiante"}
+                {"Trayectoria y situación académica"}
               </small>
             </span>
-            <b>
-              {"›"}
-            </b>
           </button>
-          <button className="mc-fast" data-mc-go="situacion:1" onClick={() => go("situacion", 1)}>
-            <span aria-hidden="true" className="mc-fast-icon">
+          <button className="home-tile" data-mc-go="situacion:1" onClick={() => go("situacion", 1)}>
+            <span aria-hidden="true" className="home-icon">
               <svg fill="none" height="25" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="25">
                 <rect height="16" rx="2" width="14" x="5" y="5">
                 </rect>
@@ -77,15 +90,12 @@ export default function Inicio(){
                 {"Estado de requisitos"}
               </strong>
               <small>
-                {"Consulta previa a la matrícula"}
+                {"Revisión previa a la matrícula"}
               </small>
             </span>
-            <b>
-              {"›"}
-            </b>
           </button>
-          <button className="mc-fast" data-mc-go="matricula:0" onClick={() => go("matricula", 0)}>
-            <span aria-hidden="true" className="mc-fast-icon">
+          <button className="home-tile" data-mc-go="matricula:0" onClick={() => go("matricula", 0)}>
+            <span aria-hidden="true" className="home-icon">
               <svg fill="none" height="25" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="25">
                 <path d="M8 4h8l3 3v14H5V4h3Z">
                 </path>
@@ -98,15 +108,12 @@ export default function Inicio(){
                 {"Mi matrícula"}
               </strong>
               <small>
-                {"Proceso e historial de matrículas"}
+                {"Proceso e historial"}
               </small>
             </span>
-            <b>
-              {"›"}
-            </b>
           </button>
-          <button className="mc-fast" data-mc-go="oferta:1" onClick={() => go("oferta", 1)}>
-            <span aria-hidden="true" className="mc-fast-icon">
+          <button className="home-tile" data-mc-go="oferta:1" onClick={() => go("oferta", 1)}>
+            <span aria-hidden="true" className="home-icon">
               <svg fill="none" height="25" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="25">
                 <rect height="16" rx="2" width="18" x="3" y="5">
                 </rect>
@@ -116,18 +123,15 @@ export default function Inicio(){
             </span>
             <span>
               <strong>
-                {"Horarios y docentes"}
+                {"Horario y docentes"}
               </strong>
               <small>
-                {"Clases y asistencia"}
+                {"Clases y ambientes"}
               </small>
             </span>
-            <b>
-              {"›"}
-            </b>
           </button>
-          <button className="mc-fast" data-mc-go="plan:0" onClick={() => go("plan", 0)}>
-            <span aria-hidden="true" className="mc-fast-icon">
+          <button className="home-tile" data-mc-go="plan:0" onClick={() => go("plan", 0)}>
+            <span aria-hidden="true" className="home-icon">
               <svg fill="none" height="25" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="25">
                 <path d="M12 6C8 4 5 4 2 5v14c3-1 6-1 10 1 4-2 7-2 10-1V5c-3-1-6-1-10 1ZM12 6v14">
                 </path>
@@ -141,12 +145,9 @@ export default function Inicio(){
                 {"Estructura curricular"}
               </small>
             </span>
-            <b>
-              {"›"}
-            </b>
           </button>
-          <button className="mc-fast" data-mc-go="tramites:0" onClick={() => go("tramites", 0)}>
-            <span aria-hidden="true" className="mc-fast-icon">
+          <button className="home-tile" data-mc-go="tramites:0" onClick={() => go("tramites", 0)}>
+            <span aria-hidden="true" className="home-icon">
               <svg fill="none" height="25" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="25">
                 <path d="M6 3h9l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z">
                 </path>
@@ -162,103 +163,44 @@ export default function Inicio(){
                 {"Solicitudes y documentos"}
               </small>
             </span>
-            <b>
-              {"›"}
-            </b>
           </button>
-        </div>
-        <div className="mc-dash-cols">
-          <div className="mc-status-card">
-            <div className="mc-status-head">
-              <div>
-                <span className="mc-kicker">
-                  {"RESUMEN ACADÉMICO"}
-                </span>
-                <h2>
-                  {"Mi estado académico"}
-                </h2>
-              </div>
-              <span className="mc-pill">
-                {"Último ciclo culminado: III"}
-              </span>
-            </div>
-            <div className="mc-status-row">
-              <span>
-                {"Situación actual"}
-              </span>
-              <strong>
-                {"Regular"}
-              </strong>
-            </div>
-            <div className="mc-status-row">
-              <span>
-                {"Plan de estudios"}
-              </span>
-              <strong>
-                {"Plan 2024 (2024–2026)"}
-              </strong>
-            </div>
-            <div className="mc-status-row">
-              <span>
-                {"Periodo académico"}
-              </span>
-              <strong>
-                {"2026-1 - CICLO III"}
-              </strong>
-            </div>
-            <button className="mc-inline-link" data-mc-go="situacion:0" onClick={() => go("situacion", 0)}>
-              {"Consultar mi información"}
-              <span>
-                {"→"}
-              </span>
-            </button>
           </div>
-          <div className="mc-status-card">
-            <div className="mc-status-head">
-              <div>
-                <span className="mc-kicker">
-                  {"MATRÍCULA"}
-                </span>
-                <h2>
-                  {"Antes de matricularte"}
-                </h2>
-              </div>
-              <span className="mc-pill mc-pill-gold">
-                {matricula.cupon ? "Cupón generado" : requisitos(fechaLocal(),!!matricula.encuestas.bienestar).every(r=>r.ok) ? "Requisitos verificados" : "Requisitos por completar"}
-              </span>
-            </div>
-            <p className="mc-note">
-              {"Secretaría Académica, Tesorería y Bienestar Estudiantil verifican los requisitos según corresponda."}
-            </p>
-            <div className="mc-requirement">
-              <span>
-                {"01"}
-              </span>
-              {"Situación académica"}
-            </div>
-            <div className="mc-requirement">
-              <span>
-                {"02"}
-              </span>
-              {"Situación administrativa"}
-            </div>
-            <div className="mc-requirement">
-              <span>
-                {"03"}
-              </span>
-              {"Encuesta de bienestar"}
-            </div>
-            <button className="mc-inline-link" data-mc-go="situacion:1" onClick={() => go("situacion", 1)}>
-              {"Ver estado de requisitos"}
-              <span>
-                {"→"}
-              </span>
-            </button>
+        </article>
+        <article>
+          <h2>Mi estado académico</h2>
+          <div className="home-person">
+            <span aria-hidden="true">{iniciales}</span>
+            <div><strong>{nombreEstudiante}</strong><small>{ficha["Programa de estudios"]}</small></div>
           </div>
-        </div>
-        <div className="mc-footer-note">
-          {"© 2026 MiCAMPUS - IESTP Pampas – Tayacaja"}
-        </div>
+          <dl>
+            <div><dt>Situación actual</dt><dd>{ficha["Condición académica"] || "—"}</dd></div>
+            <div><dt>Plan de estudios</dt><dd>{ficha["Plan de estudios"] || "—"}</dd></div>
+            <div><dt>Periodo académico</dt><dd>{ficha["Periodo académico"] || periodoVisible(periodo.id)}</dd></div>
+          </dl>
+          <span className="home-state">{estadoMatricula}</span>
+          <button onClick={()=>go("situacion",0)}>Consultar mi información</button>
+        </article>
+        <article>
+          <h2>Antes de matricularte</h2>
+          <ul>
+            {controles.map(({nombre,ok})=><li key={nombre}>
+              <span className="home-icon" aria-hidden="true">{ok?"✓":"◷"}</span>
+              <strong>{nombre}</strong>
+              <span className="home-state" data-ready={ok}>{ok?"Conforme":"Por completar"}</span>
+            </li>)}
+          </ul>
+          <button onClick={()=>go("situacion",1)}>Ver estado de requisitos</button>
+        </article>
+        <article>
+          <h2>Periodo académico</h2>
+          <dl>
+            <div><dt>Periodo</dt><dd>{periodoVisible(periodo.id)}</dd></div>
+            <div><dt>Inicio de matrícula</dt><dd>{periodo.inicio}</dd></div>
+            <div><dt>Fin de matrícula</dt><dd>{periodo.fin}</dd></div>
+            {periodo.autorizadoExtra && <div><dt>Fin de matrícula extemporánea</dt><dd>{periodo.extraFin}</dd></div>}
+          </dl>
+          {datos.confirmacion && <button onClick={()=>go("matricula",3)}>Ver ficha de matrícula</button>}
+        </article>
       </div>
       <div className="mi-student-extra">
         <article className="mi-card campus-box">

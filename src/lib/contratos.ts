@@ -1,5 +1,8 @@
 /** Operaciones requeridas. El transporte y los DTO definitivos dependen de NestJS. */
 export type Acceso =
+  | {action:"email-status"}
+  | {action:"email-start";email:string;current:string}
+  | {action:"email-confirm";code:string}
   | {action:"login";username:string;password:string;captcha?:string;challengeId?:string}
   | {action:"logout"}
   | {action:"changePassword";current:string;password:string;confirm:string}
@@ -70,4 +73,60 @@ export interface IntegracionInstitucional {
   justificaciones(asistenciaId:string):Promise<Justificacion[]>;
   movimientos(expedienteId:string):Promise<Derivacion[]>;
   notasVisibles(matriculaId:string):Promise<CalificacionInstitucional[]>;
+}
+
+/** Propuesta V5. No asigna URLs ni habilita permisos en el adaptador local. */
+export type CambioVersionado<T> = {id:string;version:number;datos:T};
+export type ErrorServicio = {
+  estado:400|401|403|404|409|413|422|429|503;
+  mensaje:string; campos?:Record<string,string>; reintentarEn?:number;
+};
+export type CuentaInstitucional = {
+  id:string;dni:string;rol:Identidades["rol"];estado:"Pendiente de activación"|"Activa"|"Inactiva"|"Bloqueada";
+  correoVerificado:boolean;version:number;
+};
+export type PoliticaAcceso = {
+  titular:{tipo:"rol";rol:Identidades["rol"]}|{tipo:"persona";usuarioId:string};
+  menus:string[];operaciones:string[];
+};
+export type RegistroExterno = {
+  periodoId:string;tipo:"Ingresantes"|"Matrícula"|"Calificaciones";registros:string[];
+} & ({estado:"Preparación"}|{estado:"Observado";errores:string[]}|{estado:"Aceptado";acuseId:string;reporteId:string});
+export type EventoInstitucional = {
+  id:string;actorId:string;fecha:string;recursoId:string;accion:string;resultado:string;
+};
+export interface ServiciosV5 extends IntegracionInstitucional {
+  cuenta(dni:string):Promise<CuentaInstitucional|null>;
+  invitar(datos:{personaId:string;correo:string;rol:Identidades["rol"]}):Promise<CuentaInstitucional>;
+  activar(invitacion:string,clave:string,confirmacion:string):Promise<void>;
+  accesos(usuarioId:string):Promise<PoliticaAcceso>;
+  actualizarAccesos(cambio:CambioVersionado<PoliticaAcceso>):Promise<void>;
+  revocarSesiones(usuarioId:string):Promise<void>;
+  perfil(id:string):Promise<{id:string;nombre:string;correoContacto:string;version:number}>;
+  verificarCorreo(datos:Extract<Acceso,{action:"email-start"|"email-confirm"|"email-status"}>):Promise<{email?:string}>;
+  oferta(periodoId:string,estudianteId:string):Promise<import("./oferta-matricula").OfertaMatricula>;
+  solicitarMatricula(cambio:CambioVersionado<{periodoId:string;unidades:string[];documentos:string[];motivo?:string}>):Promise<Expediente>;
+  corregirMatricula(cambio:CambioVersionado<{texto:string;documentos:string[]}>):Promise<Expediente>;
+  acreditar(cambio:CambioVersionado<Pago>):Promise<Pago>;
+  solicitarApoyo(cambio:CambioVersionado<{
+    periodoId:string;matriculaId:string;tipoApoyoId:string;motivo:string;documentos:string[];
+  }>):Promise<Expediente>;
+  revisarPagoTramite(cambio:CambioVersionado<{expedienteId:string;ordenId:string;comprobanteId:string} & (
+    {decision:"Verificar";operacion:string;importeCentimos:number} |
+    {decision:"Observar";motivo:string;plazo:string}
+  )>):Promise<Expediente>;
+  subsanarExpediente(cambio:CambioVersionado<{motivo:string;documentos:string[]}>):Promise<Expediente>;
+  guardarPeriodo(cambio:CambioVersionado<import("./periodos").CalendarioInstitucional>):Promise<import("./periodos").PeriodoConfigurado>;
+  activarPeriodo(cambio:CambioVersionado<{periodoId:string}>):Promise<void>;
+  entregarDocumento(cambio:CambioVersionado<{expedienteId:string;documentoId:string;referencia:string}>):Promise<Expediente>;
+  marcarNotificacionesLeidas(ids:string[]):Promise<void>;
+  resolverBeneficio(cambio:CambioVersionado<Beneficio>):Promise<Beneficio>;
+  guardarAsistencia(datos:AsistenciaInstitucional[]):Promise<void>;
+  guardarNotas(datos:CalificacionInstitucional[]):Promise<void>;
+  adjuntar(expedienteId:string,archivo:File):Promise<{documentoId:string}>;
+  derivar(cambio:Derivacion):Promise<Expediente>;
+  registra(cambio:CambioVersionado<RegistroExterno>):Promise<RegistroExterno>;
+  notificaciones():Promise<{id:string;fecha:string;texto:string;recursoId:string}[]>;
+  reporte(periodoId:string,tipo:string,formato:"PDF"|"CSV"):Promise<Blob>;
+  auditoria(desde:string,hasta:string):Promise<EventoInstitucional[]>;
 }

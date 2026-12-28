@@ -1,0 +1,32 @@
+﻿#academicApp #ac-matricula #proceso {background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+#academicApp #ac-matricula :is(.mc-enroll,.mc-enrollment-panels) {grid-template-columns:minmax(0,2.04fr) minmax(0,1fr);align-items:start;gap:16px}
+#academicApp #ac-matricula :is(.enrollment-main,.enrollment-summary,#proceso details) {background:white;border:1px solid #ded7cc;border-radius:12px;padding:20px;box-shadow:0 1px 3px #4324310a;min-width:0;overflow-wrap:anywhere}
+#academicApp #ac-matricula .mc-enroll-step {border:0;border-radius:0;overflow:visible}
+#academicApp #ac-matricula .mc-enroll-step-body {padding:0}
+#academicApp #ac-matricula .enrollment-steps {display:flex;gap:10px;flex-wrap:wrap;list-style:none;margin:0 0 22px;padding:0}
+.enrollment-steps li {display:flex;align-items:center;gap:6px;color:#75686a;font-size:13px;font-weight:600}
+.enrollment-steps li span {display:grid;place-items:center;border-radius:50%;background:#f2eee7;width:28px;height:28px}
+.enrollment-steps [aria-current] {color:#8b1728}
+.enrollment-steps [aria-current] span {background:#8b1728;color:white}
+.enrollment-steps [data-complete=true] span {color:#176244;background:#e3f5eb}
+.enrollment-summary dl {margin-bottom:16px}
+.enrollment-summary dl>div {display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee8df}
+.enrollment-summary dd {text-align:right;font-weight:600;margin:0}
+#academicApp #ac-matricula .enrollment-summary .mc-gestion-box {padding:0;background:transparent;border:0}
+#academicApp #ac-matricula .enrollment-summary .ac-action {margin-block:6px;white-space:normal}
+#academicApp #ac-matricula .mc-enroll-check {border:1px solid #ded7cc;background:white;padding:12px;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+#academicApp #ac-matricula .mc-enroll-check>div {flex:1 1 180px}
+#academicApp #ac-matricula .mc-enroll-choice {background:#fff;border-color:#ded7cc;accent-color:#8b1728}
+#academicApp #ac-matricula .mc-enroll-choice:has(input:checked) {background:#fff8ec;border-color:#b48a39}
+#academicApp #ac-matricula .mc-enroll-total {background:#f4ebd7;color:#482d31}
+#academicApp #ac-matricula .enrollment-main>.ac-row {margin-top:18px;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+#academicApp #acContenido[data-panel=pagos] #pagos>h3,#academicApp #acContenido[data-panel=bienestar] #bienestar>h3 {display:block}
+#acContenido:not([data-panel=pagos]) .payment-channel,#acContenido:not([data-panel=bienestar]) .survey-channel {display:none}
+#academicApp #ac-matricula .payment-channel p {border-left:4px solid #e4b84e;padding:14px;background:#fff7df;margin-bottom:16px}
+#academicApp #ac-matricula #pagoVista {margin-top:14px}
+@media(max-width:1100px){#academicApp #ac-matricula :is(.mc-enroll,.mc-enrollment-panels){grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){
+  #academicApp #ac-matricula :is(.enrollment-main,.enrollment-summary,#proceso details){padding:16px}
+  #academicApp #ac-matricula .enrollment-steps {display:grid;grid-template-columns:1fr 1fr}
+  .enrollment-steps li span {flex:none}
+}

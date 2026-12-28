@@ -1,0 +1,56 @@
+﻿#academicApp #acContenido .ac-section {font:15px/1.5 "Segoe UI",Inter,Arial,sans-serif;color:#41383a}
+#academicApp #acContenido .mc-section-intro {padding:0!important;margin:0 0 20px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#academicApp #acContenido .ac-heading {font:700 clamp(23px,2vw,32px)/1.2 "Segoe UI",Inter,Arial,sans-serif!important;color:#482d31!important;margin:0 0 5px}
+#academicApp #acContenido .ac-lead {color:#706569!important;font-size:15px!important}
+#academicApp #acContenido .ac-card {padding:20px;border:1px solid #ded7cc!important;border-radius:12px!important;box-shadow:0 1px 3px #4324310a!important;min-width:0}
+#academicApp #acContenido :is(.ac-card h3,.mi-card h2,.campus-box h2) {color:#482d31!important;font-size:19px!important;line-height:1.3;font-weight:700}
+#academicApp #acContenido :is(.ac-table-wrap,.mi-table-wrap) {border:1px solid #ded7cc!important;border-radius:8px;overflow-x:auto;max-width:100%}
+#academicApp #acContenido :is(.ac-table,.mi-table,.mc-review-table) :is(th,td) {text-align:left;padding:11px 13px!important;color:#41383a!important;font-size:13px!important;line-height:1.5;border-color:#e6dfd5!important}
+#academicApp #acContenido :is(.ac-table,.mi-table,.mc-review-table) th {background:#f4ebd7!important;color:#482d31!important;font-size:12px!important;font-weight:700}
+#academicApp #acContenido :is(.ac-action,.mi-btn,.campus-btn) {border-radius:8px!important;font-weight:600;cursor:pointer;min-height:38px;max-width:100%;white-space:normal}
+#academicApp #acContenido :is(.ac-action,.mi-btn,.campus-btn):not(.secondary):not(:disabled) {background:#8b1728!important;color:white!important;border-color:#8b1728!important}
+#academicApp #acContenido :is(.ac-action,.mi-btn).secondary {background:white!important;border:1px solid #ded7cc!important;color:#8b1728!important}
+#academicApp #acContenido :is(.ac-action,.mi-btn,.campus-btn):disabled {cursor:not-allowed;opacity:.55}
+#academicApp #acContenido :is(.ac-action,.mi-btn,.campus-btn):enabled:hover {box-shadow:0 1px 4px #43243125;filter:brightness(.96)}
+#academicApp #acContenido :is(.ac-filter-grid,.ac-form,.mc-history-tools,.mc-history-filters,.mc-period-control,.mc-tramite-catalog,.campus-form) :is(input:not([type=checkbox],[type=radio]),select,textarea) {background-color:#fff!important;border:1px solid #cfc5b8!important;border-radius:8px!important;color:#41383a!important;font-size:14px;min-height:40px;padding:9px 12px;min-width:0;max-width:100%}
+#academicApp #acContenido :is(.ac-filter-grid,.ac-form,.mc-history-filters,.campus-form) label {color:#482d31!important;font-size:13px;font-weight:600}
+#academicApp #acContenido :is(.ac-status,.mc-cycle-count) {color:#684f32!important;background:#fff3d7!important;border-radius:30px}
+#academicApp #acContenido dialog {max-width:min(720px,94vw);max-height:90dvh;overflow:auto;margin:auto;border:1px solid #ded7cc;border-radius:14px;padding:22px;background:#fff;color:#41383a;box-shadow:0 20px 60px #301c2333}
+#academicApp #acContenido dialog::backdrop {background:#23171980}
+#academicApp #ac-plan .mc-cycle-details {border:1px solid #ded7cc;border-radius:10px;overflow:hidden;margin-top:12px}
+#academicApp #ac-plan .mc-cycle-details summary {background:#faf8f3!important;color:#482d31!important;padding:14px 16px;cursor:pointer}
+#academicApp #ac-plan .mc-cycle-details summary strong {color:#482d31!important}
+#academicApp #ac-oferta .mc-week-table th {background:#f4ebd7!important;color:#482d31!important}
+#academicApp #ac-oferta .mc-recess {background:#faf8f3!important;color:#716565!important}
+#academicApp #ac-oferta .mc-schedule-title h4 {color:#482d31!important}
+#academicApp #ac-oferta #ofTabla .ac-action {padding:5px 10px;min-height:32px;font-size:12px}
+#academicApp #ac-notas .mc-boleta-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px}
+#academicApp #ac-notas :is(.mc-panel-lite,.mc-history-groups>section,.mi-card) {background:#fff!important;border:1px solid #ded7cc!important;padding:18px;border-radius:12px;min-width:0}
+#academicApp #ac-notas :is(.mc-history-heading,.mc-unit-detail) {color:#482d31!important;background:#faf8f3!important}
+#academicApp #ac-notas :is(.mc-notas-detalle,summary,.mc-summary-dl dd) {color:#8b1728!important}
+#academicApp #acContenido[data-panel=asistencia] #ac-notas>:is(.mi-card),
+#academicApp #acContenido[data-panel=asistencia] #mcBoletaPanel,
+#academicApp #acContenido[data-panel=asistencia] #mcHistorialPanel>:not(#asistencia) {display:none!important}
+#academicApp #acContenido[data-panel=asistencia] #mcHistorialPanel {grid-column:1/-1;padding:0;border:0!important;background:transparent}
+#academicApp #ac-tramites .request-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.request-metrics>div {padding:16px;border:1px solid #ded7cc;border-radius:12px;background:white;color:#65585b}
+.request-metrics strong {display:block;font-size:27px;color:#482d31}
+#academicApp #ac-tramites .mc-history-tools {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+#ac-tramites #trSearch {flex:1 1 220px}
+#academicApp #ac-tramites #trCatalogSearch {width:100%;margin:12px 0}
+#academicApp #ac-tramites .mc-tramite-catalog-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+#academicApp #ac-tramites :is(.mc-tramite-catalog-item,.campus-case) {padding:16px;background:white!important;border:1px solid #ded7cc!important;border-radius:10px;color:#41383a}
+#academicApp #ac-tramites :is(.mc-tramite-catalog-item strong,.campus-case summary) {color:#482d31!important}
+#academicApp #ac-tramites .mc-tramite-catalog-item {display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+#academicApp #ac-tramites .mc-tramite-catalog-item button {margin-top:auto}
+.student-services {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.student-services .campus-box {margin:0}
+#comunicados>section h2 {display:none}
+@media(max-width:900px){
+  #academicApp #ac-notas .mc-boleta-grid,.student-services {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:650px){
+  #academicApp #acContenido .ac-card {padding:16px}
+  #academicApp #ac-tramites .request-metrics {grid-template-columns:1fr;gap:8px}
+  .request-metrics>div {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px}
+}

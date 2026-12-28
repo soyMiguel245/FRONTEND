@@ -1,0 +1,51 @@
+#mcPublic,#mcPublic * {box-sizing:border-box}
+#mcPublic {display:flex;flex-direction:column;font-size:15px;line-height:1.5}
+#mcPublic .mi-public-top {background:white;min-height:76px;border-bottom:1px solid var(--mc-line);padding:14px max(22px,calc((100vw - 1180px)/2));flex-wrap:wrap}
+#mcPublic .mi-public-top img {width:180px;height:auto;padding:0}
+#mcPublic nav,#mcPublic .ad-title {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#mcPublic button:not(.mi-btn) {cursor:pointer;color:var(--mc-primary);font-size:13px;font-weight:600;padding:8px}
+#mcPublic button:not(.mi-btn):hover {text-decoration:underline}
+#mcPublic .mi-public-main {width:100%;max-width:1200px;margin:0 auto;padding:27px 24px 48px;flex:1}
+#mcPublic h1 {font-size:clamp(23px,2vw,32px);margin:0;line-height:1.2}
+#mcPublic .mi-card {padding:20px;margin:0;overflow-wrap:anywhere}
+#mcPublic .mi-card h2 {font-size:19px;line-height:1.3;margin-bottom:16px}
+#mcPublic .mi-public-main>p {margin:5px 0 20px;color:var(--mc-muted)}
+#mcPublic .ad-hero {display:grid;grid-template-columns:1.3fr 1fr;min-height:330px;border-radius:16px;overflow:hidden;border:1px solid var(--mc-line);background:white}
+#mcPublic .ad-hero>div:first-child {padding:33px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:17px}
+#mcPublic .ad-photo {min-height:280px;background:center/cover url("/images/login-instituto-uiux.jpg")}
+#mcPublic .ad-columns {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:16px}
+#mcPublic .ad-start {grid-template-columns:7fr 5fr}
+#mcPublic .mi-fields {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#mcPublic .mi-fields label {display:grid;gap:6px}
+#mcPublic .mi-fields .full {grid-column:1/-1}
+#mcPublic .mi-input {width:100%;min-width:0;min-height:42px}
+#mcPublic form section+section {margin-top:16px}
+#mcPublic form .mi-actions {justify-content:flex-end;margin-top:18px}
+#mcPublic dl>div {display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--mc-line)}
+#mcPublic dd {font-weight:600;text-align:right;margin:0}
+#mcPublic dl {margin-bottom:16px}
+#mcPublic ol {counter-reset:paso}
+#mcPublic li {display:flex;gap:10px;align-items:center;padding:11px 0;font-weight:600;counter-increment:paso}
+#mcPublic li+li {border-top:1px solid var(--mc-line)}
+#mcPublic li::before {content:counter(paso);display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:8px;background:#fff3d7;color:var(--mc-primary)}
+#mcPublic .ad-steps {display:flex;justify-content:space-between;gap:9px;margin-bottom:22px;flex-wrap:wrap}
+#mcPublic .ad-steps li {border:none;gap:6px;font-size:13px;color:var(--mc-muted);padding:0}
+#mcPublic .ad-steps li::before {width:26px;height:26px;border-radius:50%;background:#f1eee7;color:var(--mc-muted)}
+#mcPublic .ad-steps li[data-ready=true] {color:var(--mc-primary)}
+#mcPublic .ad-steps li[data-ready=true]::before {background:var(--mc-primary);color:white}
+#mcPublic footer {text-align:center;padding:19px 14px;color:var(--mc-muted);font-size:12px;background:var(--mc-head);border-top:1px solid var(--mc-line)}
+@media(max-width:900px) {
+  #mcPublic .ad-hero,#mcPublic .ad-columns {grid-template-columns:minmax(0,1fr)}
+  #mcPublic .ad-photo {min-height:190px}
+}
+@media(max-width:570px) {
+  #mcPublic .mi-public-main {padding:15px 13px 35px}
+  #mcPublic .mi-public-top {padding:12px}
+  #mcPublic .mi-public-top img {width:139px}
+  #mcPublic nav {gap:4px}
+  #mcPublic .mi-card {padding:16px}
+  #mcPublic .ad-hero>div:first-child {padding:23px}
+  #mcPublic .mi-fields {grid-template-columns:1fr}
+  #mcPublic .ad-steps li {font-size:11px}
+  #mcPublic .ad-steps li::before {width:23px;height:23px}
+}

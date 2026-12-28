@@ -4,10 +4,11 @@ import {cerrarSesion, salirPorSesion} from "./auth-client";
 import {usePathname} from "next/navigation";
 import type {ActiveRole} from "@/config/roles";
 
-export function usePortal(role:ActiveRole) {
+export function usePortal(role:ActiveRole,iniciales?:string[]|null) {
   const [open,setOpen]=useState(false);
   const [query,setQuery]=useState("");
   const [error,setError]=useState("");
+  const [menus,setMenus]=useState<string[]|null|undefined>(iniciales);
   const path=usePathname();
   useEffect(()=>{
     let mounted=true;
@@ -21,6 +22,8 @@ export function usePortal(role:ActiveRole) {
         const data=await r.json();
         if(!mounted)return;
         if(data.role!==role)return salirPorSesion();
+        if(data.menus!==null && (!Array.isArray(data.menus) || !data.menus.every((x:unknown)=>typeof x==="string"))) throw Error();
+        setMenus(data.menus);
         clearTimeout(timeout);
         timeout=window.setTimeout(check,Math.max(data.remaining,250));
         setError("");
@@ -33,5 +36,5 @@ export function usePortal(role:ActiveRole) {
     window.addEventListener("keydown",escape);
     return ()=>{mounted=false;clearTimeout(timeout);window.removeEventListener("focus",check);window.removeEventListener("pageshow",check);window.removeEventListener("keydown",escape)};
   },[path,role]);
-  return {open,setOpen,query,setQuery,error,logout:async()=>setError(await cerrarSesion())};
+  return {menus,open,setOpen,query,setQuery,error,logout:async()=>setError(await cerrarSesion())};
 }
