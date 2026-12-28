@@ -4,11 +4,14 @@ import IntegratedShell from "@/components/layout/IntegratedShell";
 import {Card,Table} from "@/components/layout/Integrated";
 import {useGestion} from "@/components/layout/GestionProvider";
 import {PROGRAMAS} from "@/data/demo/gestion";
+import {Consulta} from "@/features/unidad-academica/plan/Consulta";
+import {useSelectorPlan} from "@/features/unidad-academica/plan/Selector";
+import {RevisionPlan} from "./RevisionPlan";
 import {CatalogoCurricular,Expedientes,InformacionDocente,Inicio,PerfilGestion,Reportes,SeguimientoAcademico,SeguimientoMatricula,periodo,type Menu} from "@/features/gestion/Comunes";
 import {Estado} from "@/features/gestion/Dialogos";
 
 export const menuDireccion=[
-  ["inicio","Inicio","home"],["institucional","Gestión institucional","book"],["matricula","Seguimiento de matrícula","check"],
+  ["inicio","Inicio","home"],["institucional","Gestión institucional","book"],["plan","Revisión del plan","check"],["matricula","Seguimiento de matrícula","check"],
   ["seguimiento","Seguimiento académico","chart"],["docentes","Información docente","users"],["reportes","Reportes institucionales","file"],
   ["resoluciones","Resoluciones y autorizaciones","file"],["perfil","Mi perfil","profile"]
 ] as const satisfies Menu;
@@ -31,12 +34,14 @@ export default function DireccionGeneral(){
   const params=useSearchParams(),router=useRouter();
   const {datos,seguimiento}=useGestion();
   const page=menuDireccion.find(([id])=>id===params.get("vista"))?.[0]??"inicio";
+  const plan=useSelectorPlan();
   const go=(vista:string)=>router.push("/direccion-general?"+new URLSearchParams({vista}));
   return <IntegratedShell menu={menuDireccion} page={page} onNavigate={go} role="director" name="DIRECCIÓN GENERAL" periodo={periodo}>
     {page==="inicio"&&<Inicio rol="director" menu={menuDireccion} onNavigate={go} kpis={[
       ["Programas",PROGRAMAS.length],["Estudiantes registrados",1+datos.ingresantes.length],
       ["Matrículas registradas",seguimiento.matriculas.filter(m=>m.estado==="Confirmada").length],["Notas publicadas",seguimiento.unidades.filter(u=>u.estado==="Publicado").length]]}/>}
-    {page==="institucional"&&<CatalogoCurricular>{()=><Programacion/>}</CatalogoCurricular>}
+    {page==="institucional"&&<CatalogoCurricular>{()=><><Consulta s={plan}/><Programacion/></>}</CatalogoCurricular>}
+    {page==="plan"&&<RevisionPlan/>}
     {page==="matricula"&&<SeguimientoMatricula/>}
     {page==="seguimiento"&&<SeguimientoAcademico/>}
     {page==="docentes"&&<InformacionDocente/>}
