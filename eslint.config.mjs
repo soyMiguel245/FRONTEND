@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Código del HTML de los diseñadores: archivos que comparten variables globales.
+    "public/micampus/**",
   ]),
 ]);
 

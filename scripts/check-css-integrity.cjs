@@ -29,4 +29,5 @@ function check(file) {
 check('src/app/globals.css');
 check('src/styles/portal.css');
 check('src/styles/integrado.css');
+check('src/styles/micampus.css');
 console.log('OK: ' + count + ' hojas CSS enlazadas; archivos presentes y sin ciclos.');
