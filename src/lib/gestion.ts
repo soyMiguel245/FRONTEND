@@ -2,11 +2,11 @@
  * El adaptador local es demostrativo; NestJS será la autoridad institucional. */
 import type {RoleId} from "@/config/roles";
 import type {Ciclo} from "@/data/demo/gestion";
+import type {Convocatoria,DatosPlan,OperacionPlan} from "./plan-estudios";
 
 export type Cuenta={id:string;nombre:string;rol:RoleId;activo:boolean;origen:"semilla"|"directorio"};
 export type Horario={id:string;programa:string;ciclo:Ciclo;unidad:string;docenteId:string;dia:string;inicio:string;fin:string;ambiente:string;estado:"Borrador"|"Publicado"};
 export type CargaDocente={id:string;docenteId:string;programa:string;ciclo:Ciclo;unidad:string;teoria:number;practica:number;periodo:string};
-export type VersionCurricular={id:string;programa:string;plan:string;desde:number;hasta:number;referencia:string;estado:"En preparación"|"Aprobado"};
 export type DatoUnidad={codigo:string;teoria:number;practica:number;creditos:number};
 export type ObservacionDocente={id:string;fecha:string;texto:string;respuesta?:string};
 export type Rectificacion={id:string;fecha:string;campo:string;valor:string;estado:"Pendiente"|"Aprobado"|"Observado"|"Rechazado";respuesta?:string};
@@ -19,18 +19,17 @@ export type ExpedienteInstitucional={
   docente?:boolean;documentos?:import("./academico").Adjunto[];respuesta?:string;plazo?:string;decisiones:Decision[];
 };
 export type Evento={fecha:string;usuario:string;rol:string;accion:string};
-export type DatosGestion={
+export type DatosGestion=DatosPlan & {
   calendario?:import("@/data/demo/matricula").Calendario;
   version:number;
   cuentas:Cuenta[];
   horarios:Horario[];
   cargas:CargaDocente[];
-  versiones:VersionCurricular[];
   unidades:Record<string,DatoUnidad>;
   observaciones:ObservacionDocente[];
   rectificaciones:Rectificacion[];
   revision:Record<string,RevisionDocumental>;
-  admision:{fechas:string;instrucciones:string;abierta:boolean};
+  admision:{fechas:string;instrucciones:string;abierta:boolean;convocatoria?:Convocatoria};
   ingresantes:{dni:string;nombre:string;programa:string}[];
   comunicados:Comunicado[];
   expedientes:ExpedienteInstitucional[];
@@ -47,7 +46,7 @@ export type Seguimiento={
 export type RespuestaGestion={datos:DatosGestion;seguimiento:Seguimiento;usuario:string};
 
 export type OperacionGestion=
- | {accion:"version";programa:string;plan:string;desde:number;hasta:number;referencia:string;estado:VersionCurricular["estado"]}
+ | OperacionPlan
  | {accion:"unidad";programa:string;ciclo:Ciclo;unidad:string;codigo:string;teoria:number;practica:number;creditos:number}
  | {accion:"carga";programa:string;ciclo:Ciclo;unidad:string;docenteId:string;teoria:number;practica:number}
  | {accion:"quitarCarga";id:string}
@@ -57,7 +56,6 @@ export type OperacionGestion=
  | {accion:"responderObservacion";id:string;respuesta:string}
  | {accion:"revisarRectificacion";id:string;estado:"Aprobado"|"Observado"|"Rechazado";respuesta:string}
  | {accion:"revisarDocumento";documento:string;estado:RevisionDocumental["estado"];motivo:string}
- | {accion:"admision";fechas:string;instrucciones:string;abierta:boolean}
  | {accion:"comunicado";titulo:string;destinatarios:Comunicado["destinatarios"];texto:string}
  | {accion:"atender";id:string;decision:"aceptar"|"observar"|"rechazar";respuesta:string;plazo?:string;referencia?:string}
  | {accion:"cuenta";id:string;nombre:string;rol:RoleId}

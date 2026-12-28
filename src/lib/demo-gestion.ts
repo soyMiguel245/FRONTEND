@@ -9,6 +9,9 @@ import {
   type Ciclo,type Programa
 } from "@/data/demo/gestion";
 import {fechaValida, type DatosPortal} from "./academico";
+import {inicialPlan} from "@/data/demo/plan-estudios";
+import {ACCIONES_PLAN,aplicarPlan,esOperacionPlan} from "./demo-plan";
+import {ErrorGestion,exigir} from "./gestion-error";
 import {
   HORA,claveUnidad,dniValido,entero,etapaActual,hayCruce,texto,urlInstitucional,
   type DatosGestion,type OperacionGestion,type Seguimiento
@@ -19,19 +22,16 @@ export type DatosGestionDemo=DatosGestion & {docente:{nombre:string;especialidad
 export type Efecto={tipo:"estado";id:string;activo:boolean}|{tipo:"restablecer";id:string};
 
 const permisos:Record<OperacionGestion["accion"],string>={
-  version:"plan.edit",unidad:"plan.edit",carga:"load.assign",quitarCarga:"load.assign",
+  ...ACCIONES_PLAN,unidad:"plan.edit",carga:"load.assign",quitarCarga:"load.assign",
   horario:"schedule.edit",quitarHorario:"schedule.edit",publicarHorarios:"schedule.publish",
   responderObservacion:"teacher.review",revisarRectificacion:"teacher.review",revisarDocumento:"teacher.review",
-  admision:"admission.edit",comunicado:"announcement.publish",atender:"case.attend",
+  comunicado:"announcement.publish",atender:"case.attend",
   cuenta:"account.manage",editarCuenta:"account.manage",estadoCuenta:"account.manage",restablecer:"account.manage",
   configuracion:"settings.edit",sigaest:"settings.edit",perfil:"profile.edit",exportar:"report.read"
 };
 const permisoExportar={auditoria:"audit.read",respaldo:"backup.export",reporte:"report.read"} as const;
 
-export class ErrorGestion extends Error {}
-function exigir(ok:unknown,msg="Revisa los datos enviados."):asserts ok {
-  if(!ok) throw new ErrorGestion(msg);
-}
+export {ErrorGestion};
 const uid=()=>crypto.randomUUID().slice(0,8).toUpperCase();
 const esPrograma=(v:unknown):v is Programa=>typeof v==="string" && (PROGRAMAS as readonly string[]).includes(v);
 const esCiclo=(v:unknown):v is Ciclo=>typeof v==="string" && (CICLOS as readonly string[]).includes(v);
@@ -42,7 +42,7 @@ export function inicialGestion():DatosGestionDemo {
   return {
     version:0,
     cuentas:CUENTAS_SEMILLA.map(c=>({id:c.id,nombre:c.nombre,rol:c.rol,activo:true,origen:"semilla"})),
-    horarios:[],cargas:[],versiones:[],unidades:{},
+    ...inicialPlan(),horarios:[],cargas:[],unidades:{},
     observaciones:conRegistros?[{id:"OBS-01",fecha:"2026-11-08",texto:"Solicito revisar el cruce del laboratorio 1 los lunes."}]:[],
     rectificaciones:conRegistros?[{id:"REC-01",fecha:"2026-11-09",campo:"Especialidad",valor:"Ingeniería de sistemas",estado:"Pendiente"}]:[],
     revision:{},
@@ -75,15 +75,12 @@ export function aplicarGestion(d:DatosGestionDemo,rol:ActiveRole,usuario:string,
     d.auditoria=d.auditoria.slice(0,250);
   };
   const docenteActivo=(id:string)=>d.cuentas.some(c=>c.id===id && c.rol==="teacher" && c.activo);
+  if(esOperacionPlan(op)){
+    registrar(aplicarPlan(d,usuario,op,hoy));
+    d.version++;
+    return;
+  }
   switch(op.accion){
-    case "version":{
-      exigir(esPrograma(op.programa) && texto(op.plan,60) && entero(op.desde,1900,2100) && entero(op.hasta,1900,2100) && op.desde<=op.hasta,"Verifique la vigencia del plan.");
-      exigir(["En preparación","Aprobado"].includes(op.estado) && typeof op.referencia==="string" && op.referencia.length<=120);
-      exigir(op.estado!=="Aprobado" || op.referencia.trim(),"Un plan aprobado requiere documento de aprobación.");
-      exigir(!d.versiones.some(x=>x.programa===op.programa && x.plan.toLowerCase()===op.plan.trim().toLowerCase()),"La denominación del plan ya está registrada.");
-      d.versiones.push({id:uid(),programa:op.programa,plan:op.plan.trim(),desde:op.desde,hasta:op.hasta,referencia:op.referencia.trim(),estado:op.estado});
-      registrar("Registró versión curricular "+op.plan.trim());break;
-    }
     case "unidad":{
       exigir(esPrograma(op.programa) && esCiclo(op.ciclo) && unidadesDe(op.programa,op.ciclo).includes(op.unidad),"Unidad didáctica no registrada en el catálogo.");
       exigir(texto(op.codigo,20) && entero(op.teoria) && entero(op.practica) && op.teoria+op.practica>0,"Verifique el código y las horas.");
@@ -121,14 +118,16 @@ export function aplicarGestion(d:DatosGestionDemo,rol:ActiveRole,usuario:string,
       exigir(texto(op.ambiente,60),"Indique el aula o laboratorio.");
       const nuevo={id:uid(),programa:op.programa,ciclo:op.ciclo,unidad:op.unidad,docenteId:op.docenteId,dia:op.dia,inicio:op.inicio,fin:op.fin,ambiente:op.ambiente.trim(),estado:"Borrador" as const};
       exigir(!hayCruce(nuevo,d.horarios),"Existe un cruce de docente, ambiente o ciclo.");
-      d.horarios.push(nuevo);registrar("Creó asignación en borrador");break;
+      d.horarios.push(nuevo);d.horarioConforme=false;registrar("Creó asignación en borrador");break;
     }
     case "quitarHorario":
       exigir(d.horarios.some(x=>x.id===op.id && x.estado==="Borrador"),"Solo se retiran asignaciones en borrador.");
-      d.horarios=d.horarios.filter(x=>x.id!==op.id);registrar("Retiró asignación en borrador");break;
+      d.horarios=d.horarios.filter(x=>x.id!==op.id);d.horarioConforme=false;registrar("Retiró asignación en borrador");break;
     case "publicarHorarios":
       exigir(d.horarios.some(x=>x.estado==="Borrador"),"No hay asignaciones en borrador.");
+      exigir(d.horarioConforme,"Revise la propuesta y dé su conformidad antes de publicar.");
       for(const x of d.horarios)x.estado="Publicado";
+      d.horarioConforme=false;
       registrar("Publicó programación académica");break;
     case "responderObservacion":{
       const x=d.observaciones.find(o=>o.id===op.id);
@@ -149,10 +148,6 @@ export function aplicarGestion(d:DatosGestionDemo,rol:ActiveRole,usuario:string,
     case "revisarDocumento":
       exigir(d.docente.documentos.includes(op.documento) && ["Conforme","Observado"].includes(op.estado) && texto(op.motivo),"Complete la revisión.");
       d.revision[op.documento]={estado:op.estado,motivo:op.motivo.trim(),fecha:hoy};registrar("Revisó expediente docente");break;
-    case "admision":
-      exigir(texto(op.fechas,200) && texto(op.instrucciones,1000) && typeof op.abierta==="boolean","Complete la información de admisión.");
-      d.admision={fechas:op.fechas.trim(),instrucciones:op.instrucciones.trim(),abierta:op.abierta};
-      registrar("Actualizó información de admisión");break;
     case "comunicado":
       exigir(texto(op.titulo,120) && texto(op.texto,1500) && ["Todos","Estudiantes","Docentes"].includes(op.destinatarios),"Complete el comunicado.");
       d.comunicados.unshift({id:uid(),fecha:hoy,titulo:op.titulo.trim(),destinatarios:op.destinatarios,texto:op.texto.trim()});
