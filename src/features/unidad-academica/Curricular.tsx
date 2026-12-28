@@ -1,7 +1,7 @@
 "use client";
 import {Card,Table} from "@/components/layout/Integrated";
 import {useGestion} from "@/components/layout/GestionProvider";
-import {CICLOS_PERIODO,PROGRAMAS,type Ciclo,type Programa} from "@/data/demo/gestion";
+import {CICLOS_PERIODO,type Ciclo,type Programa} from "@/data/demo/gestion";
 import {periodoDemo} from "@/data/demo/periodo";
 import {periodo} from "@/features/gestion/Comunes";
 import {claveUnidad} from "@/lib/gestion";
@@ -19,30 +19,8 @@ export function PeriodoAcademico(){
 
 export function DatosCurriculares({programa,ciclo,unidades}:{programa:Programa;ciclo:Ciclo;unidades:readonly string[]}){
   const {datos,guardar}=useGestion();
-  const versiones=datos.versiones.filter(v=>v.programa===programa);
   return <>
     <PeriodoAcademico/>
-    <Card title="Versiones curriculares registradas">
-      <div className="mi-actions">
-        <DialogoFormulario label="Registrar versión" title="Registrar versión curricular" primary onSubmit={f=>{
-          const estado=campo(f,"estado");
-          if(estado!=="En preparación"&&estado!=="Aprobado")return "Seleccione el estado.";
-          return guardar({accion:"version",programa:campo(f,"programa"),plan:campo(f,"plan"),desde:numero(f,"desde"),hasta:numero(f,"hasta"),referencia:campo(f,"referencia"),estado});
-        }}>
-          <div className="mi-fields">
-            <label>Programa<select name="programa" defaultValue={programa}>{PROGRAMAS.map(p=><option key={p}>{p}</option>)}</select></label>
-            <label>Denominación del plan<input className="mi-input" name="plan" required maxLength={60}/></label>
-            <label>Año de inicio<input className="mi-input" name="desde" type="number" min={1900} max={2100} required/></label>
-            <label>Año de término<input className="mi-input" name="hasta" type="number" min={1900} max={2100} required/></label>
-            <label>Documento de aprobación<input className="mi-input" name="referencia" maxLength={120}/></label>
-            <label>Estado<select name="estado">{["En preparación","Aprobado"].map(x=><option key={x}>{x}</option>)}</select></label>
-          </div>
-          <p className="mi-muted">Un plan aprobado exige la referencia del documento de aprobación.</p>
-        </DialogoFormulario>
-      </div>
-      <Table head={["Programa","Plan","Vigencia","Documento de aprobación","Estado"]}
-        rows={versiones.map(v=>[v.programa,v.plan,v.desde+" – "+v.hasta,v.referencia||"—",<Estado key={v.id} valor={v.estado}/>])}/>
-    </Card>
     <Card title="Datos curriculares de las unidades didácticas">
       <div className="mi-actions">
         <DialogoFormulario label="Registrar datos curriculares" title="Registrar datos de unidad didáctica" primary disabled={!unidades.length} onSubmit={f=>
